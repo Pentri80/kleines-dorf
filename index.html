@@ -153,7 +153,7 @@ h3{font-size:18px;color:var(--gold)}
   </div>
   <div class="row" id="nd" style="display:none"><button class="btn pri" id="ndn">Ja, neu anfangen</button><button class="btn" id="ndx">Abbrechen</button></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 39</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 40</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -177,7 +177,8 @@ const B={
  muehle:{n:'Mühle',f:1,cost:{Bretter:3,Stein:2},w:1,inp:['Getreide'],out:['Mehl'],d:'Getreide → Mehl'},
  brunnen:{n:'Brunnen',cost:{Stein:2},w:1,out:['Wasser'],d:'Schöpft Wasser.'},
  scheune:{n:'Scheune',f:1,cost:{Bretter:4,Stein:1},d:'Zweites Lager. Träger bringen Waren ins nächstgelegene Lager – kurze Wege im großen Dorf.'},
- erzmine:{n:'Erzmine',f:1,cost:{Bretter:3,Stein:2},w:1,out:['Erz'],d:'Der Bergmann geht zur nächsten Erzader (rostrote Felsen) und schlägt Erz.'},
+ erzmine:{n:'Erzmine',f:1,cost:{Bretter:3,Stein:2},w:1,out:['Erz'],d:'Muss am Gebirge stehen. Der Bergmann schlägt Erz aus den rostroten Erzadern.'},
+ geologe:{n:'Geologe',f:1,cost:{Bretter:3,Stein:1},w:1,d:'Durchstreift das Gebirge und findet neue Erzadern – so geht das Erz nie ganz aus.'},
  schmied:{n:'Schmiede',f:1,cost:{Bretter:2,Stein:4},w:1,inp:['Erz','Holz'],out:['Eisen'],d:'Erz + Holz → Eisen'},
  werkzeug:{n:'Werkzeugmacher',cost:{Bretter:3,Stein:2},w:1,inp:['Eisen','Bretter'],out:['Werkzeug'],d:'Eisen + Bretter → Werkzeug. Jeder neue Handwerker braucht eins.'},
  brauerei:{n:'Brauerei',f:1,cost:{Bretter:4,Stein:3},w:1,inp:['Getreide','Wasser'],out:['Bier'],d:'Getreide + Wasser → 2 Bier fürs Gasthaus'},
@@ -189,7 +190,7 @@ const B={
  gasthaus:{n:'Gasthaus',cost:{Bretter:4,Stein:2},w:1,inp:['Wasser','Bier','Brot','Fisch','Wurst'],d:'Der Wirt kocht aus Brot, Fisch und Wurst warme Mahlzeiten – je mehr Zutaten, desto besser. Abends gibt es Bier.'},
  baecker:{n:'Bäckerei',f:1,cost:{Bretter:2,Stein:3},w:1,inp:['Mehl','Wasser'],out:['Brot'],d:'Mehl + Wasser → Brot'},
 };
-const JOBN={traeger:['Träger','Trägerin'],holz:['Holzfäller','Holzfällerin'],foerster:['Förster','Försterin'],saege:['Säger','Sägerin'],stein:['Steinmetz','Steinmetzin'],fischer:['Fischer','Fischerin'],bauer:['Bauer','Bäuerin'],muehle:['Müller','Müllerin'],brunnen:['Brunnenknecht','Brunnenmagd'],baecker:['Bäcker','Bäckerin'],schule:['Lehrer','Lehrerin'],erzmine:['Bergmann','Bergfrau'],schmied:['Schmied','Schmiedin'],werkzeug:['Werkzeugmacher','Werkzeugmacherin'],brauerei:['Brauer','Brauerin'],schweine:['Schweinehirt','Schweinehirtin'],metzger:['Metzger','Metzgerin'],kirche:['Pfarrer','Pfarrerin'],gasthaus:['Wirt','Wirtin'],rentner:['Rentner','Rentnerin'],kind:['Kind','Kind']};
+const JOBN={traeger:['Träger','Trägerin'],holz:['Holzfäller','Holzfällerin'],foerster:['Förster','Försterin'],saege:['Säger','Sägerin'],stein:['Steinmetz','Steinmetzin'],fischer:['Fischer','Fischerin'],bauer:['Bauer','Bäuerin'],muehle:['Müller','Müllerin'],brunnen:['Brunnenknecht','Brunnenmagd'],baecker:['Bäcker','Bäckerin'],schule:['Lehrer','Lehrerin'],erzmine:['Bergmann','Bergfrau'],schmied:['Schmied','Schmiedin'],werkzeug:['Werkzeugmacher','Werkzeugmacherin'],geologe:['Geologe','Geologin'],brauerei:['Brauer','Brauerin'],schweine:['Schweinehirt','Schweinehirtin'],metzger:['Metzger','Metzgerin'],kirche:['Pfarrer','Pfarrerin'],gasthaus:['Wirt','Wirtin'],rentner:['Rentner','Rentnerin'],kind:['Kind','Kind']};
 const NM=['Hans','Konrad','Sepp','Michl','Lorenz','Georg','Xaver','Anton','Korbinian','Wastl','Jakob','Benedikt','Florian','Leonhard','Quirin','Vitus','Kaspar','Lenz'],NF=['Anna','Resi','Vroni','Kathi','Marei','Leni','Burgl','Gretl','Rosl','Zenzi','Agnes','Afra','Cilli','Liesl','Franzi','Wally','Monika','Theres'];
 const ABBR={Holz:'Hz',Bretter:'Br',Stein:'St'};const isSt=b=>b&&b.built&&(b.type==='lager'||b.type==='scheune');
 const beim=b=>(B[b.type].f?'bei der ':'beim ')+B[b.type].n,zum=b=>!b.built?'zur Baustelle':(B[b.type].f?'zur ':'zum ')+B[b.type].n;
@@ -201,6 +202,14 @@ function rngF(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);
 function mkNoise(r,cell){const gw=Math.ceil(W/cell)+4,g=[];for(let i=0;i<gw*gw;i++)g.push(r());return(x,y)=>{x=Math.max(0,x);y=Math.max(0,y);const fx=x/cell,fy=y/cell,ix=Math.floor(fx),iy=Math.floor(fy);let tx=fx-ix,ty=fy-iy;tx=tx*tx*(3-2*tx);ty=ty*ty*(3-2*ty);const a=g[iy*gw+ix],b=g[iy*gw+ix+1],c=g[(iy+1)*gw+ix],d=g[(iy+1)*gw+ix+1];return a+(b-a)*tx+(c-a)*ty+(a-b-c+d)*tx*ty}}
 const tileAt=(x,y)=>Math.max(0,Math.min(H-1,Math.floor(y/T)))*W+Math.max(0,Math.min(W-1,Math.floor(x/T)));
 const pass=i=>!water[i]&&!occ[i];
+const mtn=new Float32Array(N),MR=17;
+function mtF(x,z){if(!G||!G.mt)return 0;const[cx,cy]=G.mt,a=Math.atan2(z-cy,x-cx),d=Math.hypot(x-cx,z-cy)/(MR*(1+.1*Math.sin(a*5+cx)+.06*Math.sin(a*11)));return Math.max(0,1-d)}
+const mtH=(x,z)=>{const f=mtF(x,z);if(f<=0)return 0;const rid=Math.abs(Math.sin(x*.85+z*.37)+Math.sin(x*.33-z*.91)+.6*Math.sin(x*1.7+z*1.3))/2.6;return 6.4*f*f*(3-2*f)*(.7+.6*rid)};
+const isMt=i=>mtn[i]>.1;
+function pickMt(bl){const C=[[-1,-1],[W,-1],[-1,H],[W,H]];let best=C[0],bs=-1e9;for(const c of C){let w=0,dmin=99;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=Math.hypot(x-c[0],y-c[1]);if(d<MR+1&&water[y*W+x])w++}for(const b of bl)dmin=Math.min(dmin,Math.hypot(b.x+1-c[0],b.y+1-c[1]));const sc=Math.min(dmin,MR+8)*3-w*2+Math.random();if(sc>bs){bs=sc;best=c}}return best}
+function oreVein(n,minD){const L=[];for(let i=0;i<N;i++)if(isMt(i)&&mtn[i]>(minD||.25)&&!ore[i]&&!rock[i])L.push(i);if(!L.length)return 0;const c=L[(Math.random()*L.length)|0];let k=0;for(const i of [c,c+1,c-1,c+W,c-W,c+W+1,c-W-1]){if(k>=n)break;if(i>=0&&i<N&&isMt(i)&&!ore[i]&&!occ[i]){ore[i]=10+((Math.random()*9)|0);k++}}return c}
+function applyMtn(fresh){for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;mtn[i]=mtF(x+.5,y+.5);if(isMt(i)){tree[i]=0;water[i]=0;if(field[i]>=0)field[i]=-1}}
+ let oreSum=0;for(let i=0;i<N;i++)if(isMt(i))oreSum+=ore[i];if(fresh||oreSum<20){oreVein(5,.3);oreVein(4,.3)}}
 const hour=()=>((G.time/DAY)%1)*24;
 const nightNow=()=>{const h=hour();return h<6||h>=20.5};
 const nightF=()=>{const h=hour();return h<5?1:h<7?(7-h)/2:h<19.5?0:h<21.5?(h-19.5)/2:1};
@@ -227,8 +236,10 @@ function mkB(type,x,y,built,lvl=1){const b={ix:G.b.length,lvl,upg:null,type,x,y,
 function occupy(b,on){for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++)occ[(b.y+dy)*W+b.x+dx]=on?b.ix+1:0;door[(b.y+2)*W+b.x+1]=on?1:0}
 function canPlace(x,y){
  if(x<0||y<0||x+1>=W||y+2>=H)return false;
- for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){const i=(y+dy)*W+x+dx;if(water[i]||occ[i]||door[i]||tree[i]>0||rock[i]||ore[i]||field[i]>=0)return false}
- const d=(y+2)*W+x+1;return!water[d]&&!occ[d];
+ for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){const i=(y+dy)*W+x+dx;if(water[i]||occ[i]||door[i]||tree[i]>0||rock[i]||ore[i]||field[i]>=0||isMt(i))return false}
+ const d=(y+2)*W+x+1;if(water[d]||occ[d]||isMt(d))return false;
+ if(G.place==='erzmine'){let near=false;for(let dy=-3;dy<=4&&!near;dy++)for(let dx=-3;dx<=4&&!near;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<W&&yy<H&&isMt(yy*W+xx))near=true}if(!near)return false}
+ return true;
 }
 const capOf=b=>(B[b.type].cap||0)+(b.type==='wohnhaus'?((b.lvl||1)-1)*2:0);
 function capTotal(){return G.b.reduce((a,b)=>a+(!b.dead&&b.built?capOf(b):0),0)}
@@ -271,7 +282,7 @@ function* sleep(s){s.act='geht schlafen';yield* enter(s,homeB(s)||nearestHome(s)
 const FMAX=54,plotOf=i=>{const x=i%W,y=(i/W)|0,ax=x-x%3,ay=y-y%3;if(ax+2>=W||ay+2>=H)return null;const o=[];for(let dy=0;dy<3;dy++)for(let dx=0;dx<3;dx++)o.push((ay+dy)*W+ax+dx);return o},nb4=i=>{const x=i%W,o=[];if(x>0)o.push(i-1);if(x<W-1)o.push(i+1);if(i>=W)o.push(i-W);if(i<N-W)o.push(i+W);return o};
 function tilesNear(b,r,f){const cx=b.x+1,cy=b.y+1,out=[];for(let y=Math.max(0,cy-r-1);y<Math.min(H,cy+r+1);y++)for(let x=Math.max(0,cx-r-1);x<Math.min(W,cx+r+1);x++){const i=y*W+x;if(Math.hypot(x+.5-cx,y+.5-cy)<=r&&f(i))out.push(i)}return out}
 function nearest(b,l){let bi=-1,bd=1e9;for(const i of l){const d=Math.hypot(i%W+.5-b.x-1,(i/W|0)+.5-b.y-1);if(d<bd){bd=d;bi=i}}return bi}
-const freeT=i=>!water[i]&&!occ[i]&&!door[i]&&tree[i]===0&&!rock[i]&&!ore[i]&&field[i]<0&&!resv[i]&&wear[i]<120;
+const freeT=i=>!isMt(i)&&!water[i]&&!occ[i]&&!door[i]&&tree[i]===0&&!rock[i]&&!ore[i]&&field[i]<0&&!resv[i]&&wear[i]<120;
 const waterNb=i=>{const x=i%W,y=i/W|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx>=0&&ny>=0&&nx<W&&ny<H&&water[ny*W+nx])return ny*W+nx}return -1};
 const shore=i=>!water[i]&&!occ[i]&&waterNb(i)>=0;
 const ctr=i=>[(i%W+.5)*T,((i/W|0)+.5)*T];
@@ -300,7 +311,7 @@ const JOBS={
    const ix=i%W,iy=i/W|0;l=tilesNear(b,11,j=>freeT(j)&&Math.hypot(j%W-ix,(j/W|0)-iy)<=2.3&&Math.hypot(j%W-ix,(j/W|0)-iy)>=1);i=l.length?l[Math.random()*l.length|0]:-1}
   s.act='geht heim';yield* enter(s,b);s.act='trinkt einen Schluck';yield* wait(s,1.5);return true},
  *erzmine(s,b){yield* enter(s,b);if((b.out.Erz||0)>=3)return yield* selfDeliver(s,b,'Erz');
-  const i=nearest(b,tilesNear(b,30,i=>ore[i]>0&&!resv[i]));if(i<0){b.note='Keine Erzader in der Gegend';s.act='findet kein Erz';return false}
+  const i=nearest(b,tilesNear(b,30,i=>ore[i]>0&&!resv[i]));if(i<0){b.note='Keine Erzader in der Gegend – ein Geologe findet neue';s.act='findet kein Erz';return false}
   b.note='';return yield* gather(s,b,i,6,'pick','Erz',i=>{if(ore[i]>0){ore[i]--;return true}},['geht zur Erzader','schlägt Erz','trägt Erz heim'])},
  *schmied(s,b){return yield* craft(s,b,['Erz','Holz'],'Eisen',1,6,'schmiedet Eisen am Amboss')},
  *werkzeug(s,b){return yield* craft(s,b,['Eisen','Bretter'],'Werkzeug',1,7,'fertigt Werkzeug')},
@@ -309,8 +320,16 @@ const JOBS={
  *metzger(s,b){return yield* craft(s,b,['Schwein'],'Wurst',3,6,'macht Würste')},
  *kirche(s,b){yield* enter(s,b);const h=hour();s.act=h>11.8&&h<12.4?'läutet die Mittagsglocke':rnd(['hält eine Andacht','liest in der Bibel','besucht die Alten']);b.working=true;yield* wait(s,5);b.working=false;return true},
  *stein(s,b){yield* enter(s,b);if((b.out.Stein||0)>=3)return yield* selfDeliver(s,b,'Stein');
-  const i=nearest(b,tilesNear(b,26,i=>rock[i]>0&&!resv[i]));if(i<0){b.note='Kein Fels mehr in der Gegend';s.act='findet keinen Fels';return false}
-  b.note='';return yield* gather(s,b,i,5.5,'pick','Stein',i=>{if(rock[i]>0){rock[i]--;return true}},['geht zum Fels','klopft Steine','trägt Stein heim'])},
+  const i=nearest(b,tilesNear(b,26,i=>rock[i]>0&&!resv[i]));if(i>=0){b.note='';return yield* gather(s,b,i,5.5,'pick','Stein',i=>{if(rock[i]>0){rock[i]--;return true}},['geht zum Fels','klopft Steine','trägt Stein heim'])}
+  const m=nearest(b,tilesNear(b,45,i=>isMt(i)&&mtn[i]<.45&&!ore[i]&&!resv[i]&&!occ[i]));if(m<0){b.note='Kein Fels und kein Gebirge in der Nähe';s.act='findet keinen Fels';return false}
+  b.note='Lose Felsen sind weg – bricht Stein am Berg (dauert länger, geht nie aus)';return yield* gather(s,b,m,9,'pick','Stein',()=>true,['geht zum Steinbruch am Berg','bricht Stein aus dem Fels','trägt Stein heim'])},
+ *geologe(s,b){yield* enter(s,b);let sum=0,v=0;for(let i=0;i<N;i++)if(isMt(i)&&ore[i]){sum+=ore[i];v++}
+  const L=tilesNear(b,45,i=>isMt(i)&&!occ[i]&&!resv[i]);if(!L.length){b.note='Kein Gebirge in der Nähe';s.act='findet kein Gebirge';return false}
+  if(sum>=90){b.note='';s.act='Genug Erz bekannt – ordnet Gesteinsproben';yield* wait(s,6);return true}
+  b.note='';const t=L[(Math.random()*L.length)|0];rsv(s,t);s.act='zieht ins Gebirge';const ok=yield* walkTile(s,t);unrsv(s,t);if(!ok)return false;
+  [s.tx,s.ty]=ctr(t);s.act='klopft Gesteinsproben ab';yield* wait(s,7*hs(s),'pick');s.tx=null;
+  if(Math.random()<.45){const c=oreVein(3+((Math.random()*3)|0),.12);if(c){toast(`${s.name} hat eine neue Erzader im Gebirge gefunden`);chron(`${s.name} findet eine neue Erzader im Gebirge`)}}
+  s.act='geht heim und trägt die Funde ein';yield* enter(s,b);yield* wait(s,2);return true},
  *fischer(s,b){yield* enter(s,b);if((b.out.Fisch||0)>=3)return yield* selfDeliver(s,b,'Fisch');
   const i=nearest(b,tilesNear(b,26,i=>shore(i)&&!resv[i]));if(i<0){b.note='Kein Ufer in der Gegend';s.act='findet kein Ufer';return false}
   b.note='';return yield* gather(s,b,i,7,'fish','Fisch',()=>Math.random()<.8,['geht ans Ufer','angelt','bringt Fisch heim'],waterNb(i))},
@@ -448,19 +467,19 @@ function mkS(x,y,o={}){const f=o.f??Math.random()<.5;const s=Object.assign({ix:G
 function freshG(seed,time,stock){G={seed,time,b:[],s:[],nid:1,stock,lres:{},speed:1,paused:false,hungry:false,foodAcc:0,growT:0,sel:null,place:null,ghost:null,acc:0,happy:55,lastT:time,prio:{},nextImm:900,st:{births:0,wed:0,cwed:0},goals:[],pride:0,immQ:[],chron:[],warnD:0};for(const g of GOODS){G.lres[g]=0;G.stock[g]=G.stock[g]||0}}
 function newGame(hard){
  const seed=(Math.random()*1e9)|0;V.clear();freshG(seed,DAY*7.2/24,{Holz:6,Bretter:22,Stein:12,Fisch:10,Brot:6,Werkzeug:0});
- genWorld(seed);V.world(seed);mkB('lager',27,28,true,0);const[x,y]=doorPx(lager()),P=()=>[x+(Math.random()-.5)*50,y+10+Math.random()*30];
+ genWorld(seed);G.mt=pickMt([{x:27,y:28}]);applyMtn(true);V.world(seed);mkB('lager',27,28,true,0);const[x,y]=doorPx(lager()),P=()=>[x+(Math.random()-.5)*50,y+10+Math.random()*30];
  for(const[ma,fa,kids]of[[34,36,[14,9,5]],[27,29,[3]]]){const m=mkS(...P(),{f:true,age:ma+Math.random()}),v=mkS(...P(),{f:false,age:fa+Math.random()});m.partner=v;v.partner=m;
   for(const ka of kids)mkS(...P(),{age:ka+Math.random()*.5,mom:m,dad:v,skin:rnd([m.skin,v.skin]),hair:rnd([m.hair,v.hair])})}
  chron(`Ankunft: zwei Familien schlagen ihr Zeltlager auf – ${G.s.map(s=>s.name).join(", ")}`);V.center(lager());save();
 }
 let noSave=false;function save(){if(noSave)return;try{const bl=G.b.filter(b=>!b.dead),hi=s=>bl.indexOf(G.b[s.home]),si=s=>s?G.s.indexOf(s):-1;
- const js=JSON.stringify({v:3,ts:Date.now(),prio:G.prio,seed:G.seed,time:G.time,stock:G.stock,hungry:G.hungry,happy:G.happy,gs:G.st,go:G.goals,pr:G.pride,iq:G.immQ,ch:G.chron,
+ const js=JSON.stringify({v:3,ts:Date.now(),prio:G.prio,seed:G.seed,time:G.time,stock:G.stock,hungry:G.hungry,happy:G.happy,mt:G.mt,gs:G.st,go:G.goals,pr:G.pride,iq:G.immQ,ch:G.chron,
  tree:Array.from(tree,v=>Math.round(v*100)/100),rock:Array.from(rock),ore:Array.from(ore),field:Array.from(field),fieldG:Array.from(fieldG,v=>Math.round(v*100)/100),wear:Array.from(wear,v=>Math.round(v)),
  b:bl.map(b=>({t:b.type,x:b.x,y:b.y,built:b.built,prog:b.prog,have:b.have,inp:b.inp,out:b.out,me:b.meals||0,gr:b.graves||0,gn:b.gn||[],lv:b.lvl??1,up:b.upg?{L:b.upg.L,cost:b.upg.cost,have:b.upg.have,prog:b.upg.prog}:null})),
  people:G.s.map(s=>({n:s.name,f:s.f,a:+s.age.toFixed(3),d:+s.death.toFixed(1),sk:s.skin,h:s.hair,tr:s.trou,tu:s.tun,e:+(s.edu||0).toFixed(3),fu:+(s.fun||0).toFixed(2),fx:s.fixed?1:0,tl:s.tools||[],jb:s.job==='traeger'?(s.fixed?'t':-1):G.b.filter(b=>!b.dead).indexOf(G.b.find(b=>b.worker===s)),x:Object.fromEntries(Object.entries(s.xp||{}).map(([k,v])=>[k,+v.toFixed(3)])),ho:hi(s),p:si(s.partner),m:si(s.mom),da:si(s.dad),bv:s.bv?1:0}))});const old=localStorage.getItem('kleinesdorf1');if(old&&G.s.length)localStorage.setItem('kleinesdorf1_bak',old);if(G.s.length)localStorage.setItem('kleinesdorf1',js)}catch(e){}}
 function load(key='kleinesdorf1'){let d;try{d=JSON.parse(localStorage.getItem(key))}catch(e){}if(!d||!d.b)return false;
  V.clear();freshG(d.seed,(d.v||2)<3?d.time/360*DAY:d.time,d.stock);if(d.stock.Werkzeug==null)G.stock.Werkzeug=8;G.prio=d.prio||{};G.hungry=d.hungry;G.happy=d.happy??55;if(d.gs)G.st=d.gs;G.goals=d.go||[];G.pride=d.pr||0;G.immQ=d.iq||[];G.chron=d.ch||[];
- genWorld(d.seed);tree.set(d.tree);rock.set(d.rock);if(d.ore)ore.set(d.ore);field.set(d.field);fieldG.set(d.fieldG);wear.set(d.wear);V.world(d.seed);
+ genWorld(d.seed);tree.set(d.tree);rock.set(d.rock);if(d.ore)ore.set(d.ore);field.set(d.field);fieldG.set(d.fieldG);wear.set(d.wear);G.mt=d.mt||pickMt(d.b);applyMtn(!d.mt);V.world(d.seed);
  for(const o of d.b){const b=mkB(o.t,o.x,o.y,o.built);Object.assign(b,{prog:o.prog,have:o.have||{},inp:o.inp||{},out:o.out||{},meals:o.me||0,graves:o.gr||0,gn:o.gn||[],lvl:o.lv??1,upg:o.up?Object.assign(o.up,{inb:{},builder:null}):null});if((o.lv??1)!==1)V.rebuild(b);if(o.gr)V.graves(b)}
  const[x,y]=doorPx(lager()),P=()=>[x+(Math.random()-.5)*50,y+10+Math.random()*30];
  if(d.people){const ps=d.people.map(o=>mkS(...P(),{name:o.n,f:o.f,age:o.a,death:o.d,skin:o.sk,hair:o.h,trou:o.tr,tun:o.tu,edu:o.e,fun:o.fu,xp:Object.fromEntries(Object.entries(o.x||{}).map(([k,v])=>[k,Math.min(v,Math.max(.05,(o.a-15)*.06))])),tools:o.tl||Object.keys(o.x||{}),home:o.ho>=0?o.ho:null,bv:!!o.bv}));
@@ -586,6 +605,8 @@ function merge(parts){let n=0;const gs=parts.map(p=>{const g=p.g.index?p.g.toNon
 const mesh=(geo,mat,sh=true,ol=.014)=>{const m=new TH.Mesh(geo,mat||vc);m.castShadow=sh;m.receiveShadow=true;if(ol&&(!mat||mat===vc))outline(m,ol);return m};
 
 /* ---------- Gelände ---------- */
+const MTR=new TH.Color('#7d7a74'),MTD=new TH.Color('#5c5955'),SNOW=new TH.Color('#f1f1ee');
+function mtCol(c,mh,x,z){const n=(Math.sin(x*1.7+z*.9)+Math.sin(x*.6-z*1.3))*.25+.5;c.lerp(n>.5?MTR:MTD,Math.min(1,mh/.9));if(mh>4.8)c.lerp(SNOW,Math.min(1,(mh-4.8)/.8))}
 const SEG=2,VW=W*SEG+1;let terr,tGeo,hts=new Float32Array(VW*VW),baseCol,waterM,wGeo,inst={},decoDirty=true;
 function hAt(x,z){const fx=Math.max(0,Math.min(W-.001,x))*SEG,fz=Math.max(0,Math.min(H-.001,z))*SEG,ix=fx|0,iz=fz|0,tx=fx-ix,tz=fz-iz,a=hts[iz*VW+ix],b=hts[iz*VW+ix+1],c=hts[(iz+1)*VW+ix],d=hts[(iz+1)*VW+ix+1];return a+(b-a)*tx+(c-a)*tz+(a-b-c+d)*tx*tz}
 function sampT(f,x,z){const fx=x-.5,fz=z-.5,ix=Math.floor(fx),iz=Math.floor(fz),tx=fx-ix,tz=fz-iz;const g=(a,b)=>f(Math.max(0,Math.min(W-1,a))+Math.max(0,Math.min(H-1,b))*W);return g(ix,iz)*(1-tx)*(1-tz)+g(ix+1,iz)*tx*(1-tz)+g(ix,iz+1)*(1-tx)*tz+g(ix+1,iz+1)*tx*tz}
@@ -596,15 +617,15 @@ function buildWorld(seed){
  tGeo=new TH.PlaneGeometry(W,H,W*SEG,H*SEG);tGeo.rotateX(-Math.PI/2);tGeo.translate(W/2,0,H/2);
  const p=tGeo.attributes.position;baseCol=new Float32Array(p.count*3);const cA=new TH.Color(),sand=new TH.Color('#cfb985'),mud=new TH.Color('#6f6448');
  for(let k=0;k<p.count;k++){const x=p.getX(k),z=p.getZ(k);let ws=0,wt=0;for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const cx=Math.max(0,Math.min(W-1,Math.floor(x)+dx)),cz=Math.max(0,Math.min(H-1,Math.floor(z)+dz)),d=Math.hypot(cx+.5-x,cz+.5-z),w=Math.max(0,1.25-d);ws+=water[cz*W+cx]*w;wt+=w}
-  const wet=wt?ws/wt:0,hn=Math.max(0,(nH(x,z)-.32))*.75;hts[k]=hn*(1-wet)-wet*.6;p.setY(k,hts[k]);
-  const g=nC(x,z);cA.setHSL(.24+g*.05,.42+g*.1,.3+g*.09+(r()-.5)*.03);if(wet>.05)cA.lerp(sand,Math.min(1,wet*2.2));if(wet>.55)cA.lerp(mud,Math.min(1,(wet-.55)*2.5));baseCol[k*3]=cA.r;baseCol[k*3+1]=cA.g;baseCol[k*3+2]=cA.b}
+  const wet=wt?ws/wt:0,hn=Math.max(0,(nH(x,z)-.32))*.75,mh=mtH(x,z);hts[k]=hn*(1-wet)-wet*.6+mh;p.setY(k,hts[k]);
+  const g=nC(x,z);cA.setHSL(.24+g*.05,.42+g*.1,.3+g*.09+(r()-.5)*.03);if(wet>.05)cA.lerp(sand,Math.min(1,wet*2.2));if(wet>.55)cA.lerp(mud,Math.min(1,(wet-.55)*2.5));if(mh>0)mtCol(cA,mh,x,z);baseCol[k*3]=cA.r;baseCol[k*3+1]=cA.g;baseCol[k*3+2]=cA.b}
  tGeo.setAttribute('color',new TH.BufferAttribute(new Float32Array(baseCol),3));tGeo.computeVertexNormals();
  terr=mesh(tGeo,new TH.MeshLambertMaterial({vertexColors:true}),false);world.add(terr);
  {const M=30,c2=new TH.Color(),c3=new TH.Color(),sand2=new TH.Color('#cfb985'),om=new TH.MeshLambertMaterial({vertexColors:true});
-  const oh=(x,z)=>{const ex=Math.max(0,Math.min(W,x)),ez=Math.max(0,Math.min(H,z)),d=Math.hypot(x-ex,z-ez),t=Math.min(1,d/7),sm=t*t*(3-2*t),he=hAt(ex,ez);return he*(1-sm)+sm*(.15+Math.max(0,nH(x*.7,z*.7)-.2)*1.6+Math.min(1.4,d*.04))};V.oh=oh;
+  const oh=(x,z)=>{const ex=Math.max(0,Math.min(W,x)),ez=Math.max(0,Math.min(H,z)),d=Math.hypot(x-ex,z-ez),t=Math.min(1,d/7),sm=t*t*(3-2*t),he=hAt(ex,ez);return he*(1-sm)+sm*(.15+Math.max(0,nH(x*.7,z*.7)-.2)*1.6+Math.min(1.4,d*.04))+(d>0?mtH(x,z)-mtH(ex,ez)*(1-sm):0)};V.oh=oh;
   for(const[x0,z0,x1,z1]of[[-M,-M,W+M,0],[-M,H,W+M,H+M],[-M,0,0,H],[W,0,W+M,H]]){const g=new TH.PlaneGeometry(x1-x0,z1-z0,(x1-x0)*SEG,(z1-z0)*SEG);g.rotateX(-Math.PI/2);g.translate((x0+x1)/2,0,(z0+z1)/2);const op=g.attributes.position,oc=new Float32Array(op.count*3);
    for(let k=0;k<op.count;k++){const x=op.getX(k),z=op.getZ(k),h=oh(x,z);op.setY(k,h);const ex=Math.max(0,Math.min(W,x)),ez=Math.max(0,Math.min(H,z)),d=Math.hypot(x-ex,z-ez),q=(Math.round(ez*SEG))*VW+Math.round(ex*SEG);
-    const n=nC(x,z);c2.setHSL(.24+n*.05,.42+n*.1,.3+n*.09);if(h<.06)c2.lerp(sand2,Math.min(1,(.06-h)*6));if(h<-.25)c2.lerp(mud,Math.min(1,(-.25-h)*3));c3.setRGB(baseCol[q*3],baseCol[q*3+1],baseCol[q*3+2]);c3.lerp(c2,Math.min(1,d/5));c3.multiplyScalar(1-Math.min(.12,d*.006));oc[k*3]=c3.r;oc[k*3+1]=c3.g;oc[k*3+2]=c3.b}
+    const n=nC(x,z);c2.setHSL(.24+n*.05,.42+n*.1,.3+n*.09);if(h<.06)c2.lerp(sand2,Math.min(1,(.06-h)*6));if(h<-.25)c2.lerp(mud,Math.min(1,(-.25-h)*3));c3.setRGB(baseCol[q*3],baseCol[q*3+1],baseCol[q*3+2]);c3.lerp(c2,Math.min(1,d/5));c3.multiplyScalar(1-Math.min(.12,d*.006));{const mh=mtH(x,z);if(mh>0)mtCol(c3,mh,x,z)}oc[k*3]=c3.r;oc[k*3+1]=c3.g;oc[k*3+2]=c3.b}
    g.setAttribute('color',new TH.BufferAttribute(oc,3));g.computeVertexNormals();const m=mesh(g,om,false);m.receiveShadow=true;world.add(m)}}
  wGeo=new TH.PlaneGeometry(W+40,H+40,64,64);wGeo.rotateX(-Math.PI/2);wGeo.translate(W/2,-.1,H/2);waterM=new TH.Mesh(wGeo,new TH.MeshPhongMaterial({color:0x2f72a3,transparent:true,opacity:.84,shininess:110,specular:0xbfd9ee,flatShading:true}));waterM.receiveShadow=true;world.add(waterM);
  const mkI=(geo,n,mat,shadow)=>{const m=new TH.InstancedMesh(geo,mat||white,n);m.castShadow=shadow;m.receiveShadow=true;for(let k=0;k<n;k++){m.setMatrixAt(k,m4.makeScale(0,0,0));m.setColorAt(k,col.set(0xffffff))}world.add(m);return m};
@@ -616,12 +637,16 @@ function buildWorld(seed){
  const rr=rngF(seed+9);V.tuft=[];for(let k=0;k<1800;k++){const x=rr()*W,z=rr()*H;V.tuft.push([x,z,rr()]);}
  V.flower=[];for(let k=0;k<500;k++){const x=rr()*W,z=rr()*H;V.flower.push([x,z,rnd(['#fff6d8','#f7d64a','#b48ae0','#f08a8a','#ffffff'])])}
  // Waldrand außerhalb der Karte
- const fr=[];for(let k=0;k<4000&&fr.length<1700;k++){const x=-26+rr()*(W+52),z=-26+rr()*(H+52);if(x>-.4&&x<W+.4&&z>-.4&&z<H+.4)continue;const ex=Math.max(0,Math.min(W,x)),ez=Math.max(0,Math.min(H,z)),d=Math.hypot(x-ex,z-ez);if(d<1.5&&rr()<.6)continue;const h=V.oh(x,z);if(h<.05)continue;if(rr()>.5+d*.06)continue;fr.push([x,z,rr(),h])}
+ const fr=[];for(let k=0;k<4000&&fr.length<1700;k++){const x=-26+rr()*(W+52),z=-26+rr()*(H+52);if(x>-.4&&x<W+.4&&z>-.4&&z<H+.4)continue;const ex=Math.max(0,Math.min(W,x)),ez=Math.max(0,Math.min(H,z)),d=Math.hypot(x-ex,z-ez);if(d<1.5&&rr()<.6)continue;const h=V.oh(x,z);if(h<.05)continue;if(mtH(x,z)>1&&rr()<.85)continue;if(rr()>.5+d*.06)continue;fr.push([x,z,rr(),h])}
  const fM={trunk:cyl(.06,.1,.6,6).clone().translate(0,.3,0),la:ico(.42,1),lb:ico(.28,1),ca:cone(.42,.7,7),cb:cone(.33,.6,7),cc:cone(.22,.5,7)},fI={};for(const k in fM){fI[k]=new TH.InstancedMesh(fM[k],white,fr.length);fI[k].receiveShadow=true;world.add(fI[k])}
  fr.forEach(([x,z,u,h],k)=>{const sc=1.35*(.75+u*.5),con=((k*7)%10)<4,Z=()=>m4.makeScale(0,0,0);m4.compose(v3.set(x,h,z),q4.setFromEuler(eu.set(0,u*6,0)),sc3.set(sc,sc*(1+u*.2),sc));fI.trunk.setMatrixAt(k,m4);fI.trunk.setColorAt(k,col.set(con?'#5a3a22':'#6b4423'));
   if(con){for(const[n,y]of[['ca',.55],['cb',.88],['cc',1.15]]){m4.compose(v3.set(x,h+y*sc,z),q4,sc3.set(sc,sc,sc));fI[n].setMatrixAt(k,m4);fI[n].setColorAt(k,col.setHSL(.33+u*.03,.5,.19+(n==='cc'?.06:n==='cb'?.03:0)))}fI.la.setMatrixAt(k,Z());fI.lb.setMatrixAt(k,Z())}
   else{m4.compose(v3.set(x,h+.82*sc,z),q4,sc3.set(sc,sc*.9,sc));fI.la.setMatrixAt(k,m4);fI.la.setColorAt(k,col.setHSL(.27+u*.05,.5,.26+u*.04));m4.compose(v3.set(x-.1*sc,h+1.12*sc,z+.08*sc),q4,sc3.set(sc,sc,sc));fI.lb.setMatrixAt(k,m4);fI.lb.setColorAt(k,col.setHSL(.26,.5,.34));for(const n of['ca','cb','cc'])fI[n].setMatrixAt(k,Z())}});
  for(const[k,th]of[['la',.03],['ca',.03],['cb',.03],['trunk',.02]]){const o=new TH.InstancedMesh(smooth(fI[k].geometry),olMat(th),fr.length);o.instanceMatrix=fI[k].instanceMatrix;o.frustumCulled=false;world.add(o)}
+ {const rk=[],cn=[];const rr2=rngF(seed+77);for(let z=-20;z<H+20;z+=.9)for(let x=-20;x<W+20;x+=.9){const f=mtF(x,z);if(f<.08)continue;const u=rr2();const h=x>=0&&x<=W&&z>=0&&z<=H?hAt(x,z):V.oh(x,z);if(x>=0&&x<W&&z>=0&&z<H){const i=(z|0)*W+(x|0);if(ore[i]||rock[i]||occ[i])continue}
+   if(u<.22)rk.push(P(dod(.2+rr2()*.28),rr2()<.5?'#7d7a74':'#6a6763',x+rr2()*.4,h+.05,z+rr2()*.4,1+rr2()*.6,.6+rr2()*.7,1+rr2()*.5,rr2(),rr2()*6,rr2()));
+   else if(f<.45&&u<.42){const sc=.8+rr2()*.6;cn.push(P(cyl(.05,.07,.4,5),'#4a3020',x,h+.2*sc,z,sc,sc,sc),P(cone(.32,.7,7),'#2f5a34',x,h+.6*sc,z,sc,sc,sc),P(cone(.24,.55,7),'#386a3c',x,h+.9*sc,z,sc,sc,sc))}}
+  if(rk.length){const m=mesh(merge(rk));world.add(m)}if(cn.length){const m=mesh(merge(cn));m.castShadow=true;world.add(m)}}
  for(const k in fI){fI[k].frustumCulled=false;fI[k].castShadow=k!=='lb'&&k!=='cc'}
  decoDirty=true;updDeco();updTerrCol();
 }
@@ -638,8 +663,8 @@ function updDeco(){const I=inst;
   if(rock[i]){const s=.55+.5*rock[i]/7;m4.compose(v3.set(x,h+.05,z),q4.setFromEuler(eu.set(.3,i,.2)),sc3.set(s*1.2,s*.8,s));I.rockA.setMatrixAt(i,m4);I.rockA.setColorAt(i,col.setHSL(.58,.04,.48+(i%5)*.03));m4.compose(v3.set(x+.25*s,h+.02,z+.18*s),q4.setFromEuler(eu.set(i,.4,0)),sc3.set(s,s*.7,s));I.rockB.setMatrixAt(i,m4);I.rockB.setColorAt(i,col.setHSL(.6,.05,.56))}
   else{I.rockA.setMatrixAt(i,m4.makeScale(0,0,0));I.rockB.setMatrixAt(i,m4)}
   if(field[i]>0){const g=field[i]===2?1:fieldG[i];m4.compose(v3.set(x,h,z),q4.set(0,0,0,1),sc3.set(1,.2+.8*g,1));I.crop.setMatrixAt(i,m4);I.crop.setColorAt(i,field[i]===2?col.set('#e2bc45'):col.setHSL(.27-.1*g*g,.55,.35+.1*g))}else I.crop.setMatrixAt(i,m4.makeScale(0,0,0))}
- V.tuft.forEach(([x,z,s],k)=>{const i=tileAt(x*T,z*T),hide=occ[i]||water[i]||field[i]>=0||wear[i]>25||rock[i]||ore[i]||hAt(x,z)<-.08;m4.compose(v3.set(x,hAt(x,z)+.06,z),q4.setFromEuler(eu.set(0,s*6,(s-.5)*.4)),hide?sc3.set(0,0,0):sc3.set(1,.7+s,1));inst.tuft.setMatrixAt(k,m4);inst.tuft.setColorAt(k,col.setHSL(.24+s*.06,.5,.24+s*.1))});
- V.flower.forEach(([x,z,c],k)=>{const i=tileAt(x*T,z*T),hide=occ[i]||water[i]||field[i]>=0||wear[i]>12||hAt(x,z)<-.05;m4.compose(v3.set(x,hAt(x,z)+.08,z),q4,hide?sc3.set(0,0,0):sc3.set(1,1,1));inst.flower.setMatrixAt(k,m4);inst.flower.setColorAt(k,col.set(c))});
+ V.tuft.forEach(([x,z,s],k)=>{const i=tileAt(x*T,z*T),hide=occ[i]||water[i]||mtn[i]>.1||field[i]>=0||wear[i]>25||rock[i]||ore[i]||hAt(x,z)<-.08;m4.compose(v3.set(x,hAt(x,z)+.06,z),q4.setFromEuler(eu.set(0,s*6,(s-.5)*.4)),hide?sc3.set(0,0,0):sc3.set(1,.7+s,1));inst.tuft.setMatrixAt(k,m4);inst.tuft.setColorAt(k,col.setHSL(.24+s*.06,.5,.24+s*.1))});
+ V.flower.forEach(([x,z,c],k)=>{const i=tileAt(x*T,z*T),hide=occ[i]||water[i]||mtn[i]>.1||field[i]>=0||wear[i]>12||hAt(x,z)<-.05;m4.compose(v3.set(x,hAt(x,z)+.08,z),q4,hide?sc3.set(0,0,0):sc3.set(1,1,1));inst.flower.setMatrixAt(k,m4);inst.flower.setColorAt(k,col.set(c))});
  for(const k in inst){inst[k].instanceMatrix.needsUpdate=true;if(inst[k].instanceColor)inst[k].instanceColor.needsUpdate=true}}
 const pathC=new TH.Color('#9c7c50'),soil=new TH.Color('#5e4128'),pad=new TH.Color('#8c7c62');
 function updTerrCol(){const p=tGeo.attributes.position,c=tGeo.attributes.color,cc=new TH.Color();
@@ -687,10 +712,11 @@ const cr=(x,z,s=1,c='#8a6038')=>[bx(.2*s,.2*s,.2*s,c,x,.1*s,z),bx(.21*s,.03,.03,
 const barrel=(x,z)=>[P(cyl(.09,.08,.24,10),'#7a4f2b',x,.12,z),P(cyl(.095,.095,.02,10),'#3a3a3a',x,.06,z),P(cyl(.095,.095,.02,10),'#3a3a3a',x,.18,z)];
 const logs=(x,z,n,len=.5,rot=0)=>{const a=[];let k=0;for(let row=0;row<n;row++)for(let c=0;c<n-row;c++){const xx=x+(c-(n-row-1)/2)*.15;a.push(P(cyl(.07,.07,len,7),'#7a4c24',xx,.07+row*.125,z,1,1,1,Math.PI/2,rot,0));k++}return a};
 const fence=(x0,x1,z)=>{const a=[];for(let x=x0;x<=x1+.001;x+=.25)a.push(bx(.04,.22,.04,'#7a5a3a',x,.11,z));a.push(bx(x1-x0+.04,.03,.02,'#8a6a44',(x0+x1)/2,.17,z),bx(x1-x0+.04,.03,.02,'#8a6a44',(x0+x1)/2,.08,z));return a};
-const SIGNK={holz:'Holz',foerster:'tree',saege:'Bretter',stein:'Stein',fischer:'Fisch',bauer:'Getreide',muehle:'Mehl',brunnen:'Wasser',baecker:'Brot',erzmine:'Erz',schmied:'Eisen',werkzeug:'Werkzeug',brauerei:'Bier',schweine:'Schwein',metzger:'Wurst',gasthaus:'meal',schule:'book'};
+const SIGNK={holz:'Holz',foerster:'tree',saege:'Bretter',stein:'Stein',fischer:'Fisch',bauer:'Getreide',muehle:'Mehl',brunnen:'Wasser',baecker:'Brot',erzmine:'Erz',schmied:'Eisen',werkzeug:'Werkzeug',geologe:'geo',brauerei:'Bier',schweine:'Schwein',metzger:'Wurst',gasthaus:'meal',schule:'book'};
 const signC={};function signTex(k){if(signC[k])return signC[k];const cv=document.createElement('canvas');cv.width=cv.height=128;const c=cv.getContext('2d');
  c.beginPath();c.arc(64,64,58,0,Math.PI*2);c.fillStyle='#f3e6c4';c.fill();c.lineWidth=8;c.strokeStyle='#6b4423';c.stroke();c.lineWidth=3;c.strokeStyle='#c9a227';c.beginPath();c.arc(64,64,50,0,Math.PI*2);c.stroke();
  c.save();c.translate(64,64);if(k==='tree'){c.fillStyle='#6b4423';c.fillRect(-5,10,10,22);c.fillStyle='#3f8a3a';c.beginPath();c.moveTo(0,-36);c.lineTo(26,14);c.lineTo(-26,14);c.fill()}
+ else if(k==='geo'){c.fillStyle='#857d70';c.beginPath();c.moveTo(-34,26);c.lineTo(-8,-26);c.lineTo(4,-6);c.lineTo(14,-20);c.lineTo(36,26);c.fill();c.fillStyle='#f1f1ee';c.beginPath();c.moveTo(-14,-14);c.lineTo(-8,-26);c.lineTo(-2,-14);c.fill();c.fillStyle='#b5673a';c.beginPath();c.arc(8,14,7,0,Math.PI*2);c.fill();c.fillStyle='#7a4a32';c.beginPath();c.arc(-12,16,6,0,Math.PI*2);c.fill()}
  else if(k==='book'){c.fillStyle='#3f5f86';c.fillRect(-32,-22,30,44);c.fillRect(2,-22,30,44);c.fillStyle='#fbf6e8';c.fillRect(-28,-18,24,36);c.fillRect(6,-18,24,36);c.fillStyle='#8a8a8a';for(let i=0;i<4;i++){c.fillRect(-25,-11+i*8,18,2);c.fillRect(9,-11+i*8,18,2)}}
  else if(k==='meal'){c.fillStyle='#fbfaf5';c.beginPath();c.ellipse(0,8,36,16,0,0,Math.PI*2);c.fill();c.strokeStyle='#bba98a';c.lineWidth=3;c.stroke();c.fillStyle='#b5673a';c.beginPath();c.ellipse(-8,2,14,9,0,0,Math.PI*2);c.fill();c.fillStyle='#8a3a22';c.beginPath();c.ellipse(12,4,12,6,.4,0,Math.PI*2);c.fill();c.fillStyle='#e8a92c';c.fillRect(18,-30,14,24);c.fillStyle='#fbf6e8';c.fillRect(17,-34,16,6)}
  else{c.scale(4.4,4.4);drawGood(c,k,0,0)}c.restore();
@@ -741,6 +767,7 @@ function model(type,lvl=1){LV=lvl;if(type==='lager'&&lvl<1)return campModel();le
   a.push(bx(.46,1.9,.46,'#f2efe6',0,.95+.07,-.78),bx(.48,.05,.48,'#d9d4c4',0,1.1,-.78),bx(.48,.05,.48,'#d9d4c4',0,1.9,-.78),bx(.2,.24,.47,'#2a2018',0,1.75,-.78),bx(.47,.24,.2,'#2a2018',0,1.75,-.78),P(cyl(.11,.11,.02,14),'#fbfaf5',0,1.42,-.545,1,1,1,Math.PI/2,0,0),bx(.012,.08,.01,'#222',0,1.44,-.53),bx(.06,.012,.01,'#222',.02,1.42,-.53),
    P(cyl(.26,.24,.12,12),'#4f7f6a',0,2.03,-.78),P(sph(.24,12,10),'#4f7f6a',0,2.25,-.78,1,1.15,1),P(cyl(.04,.06,.2,8),'#4f7f6a',0,2.55,-.78),P(sph(.06,8,6),'#c9a227',0,2.66,-.78),bx(.025,.26,.025,'#c9a227',0,2.82,-.78),bx(.13,.025,.025,'#c9a227',0,2.86,-.78));
   for(const sx of[-1,1])for(const z of[-.3,.2])wins.push(bx(.03,.3,.14,'#fff',sx*.512,.6,z));break;
+ case'geologe':r=house({w:1.0,d:.85,h:.58,rh:.5,stone:1,wall:'#b5a58a',roof:'#7a6a55',shut:'#5a3a22',win:[-.3,.3]});a.push(bx(.5,.04,.3,'#8a6a44',.85,.3,.45),bx(.04,.28,.04,'#5a3a22',.65,.14,.35),bx(.04,.28,.04,'#5a3a22',1.05,.14,.35),bx(.04,.28,.04,'#5a3a22',.65,.14,.55),bx(.04,.28,.04,'#5a3a22',1.05,.14,.55),P(dod(.06),'#7a4a32',.72,.36,.45),P(dod(.05),'#8e8d86',.85,.35,.42),P(dod(.06),'#c9a227',.98,.36,.48),bx(.03,1.1,.03,'#5a3a22',-.75,.55,.5),bx(.26,.16,.01,'#c9a227',-.62,1.0,.5),bx(.02,.36,.02,'#6b4423',-.9,.18,.55,.4,0,.3),bx(.16,.04,.04,'#8c959c',-.86,.36,.5,0,0,.3));break;
  case'friedhof':{const st='#9aa0a5';a.push(bx(1.84,.03,1.84,'#5f7a3a',0,.015,0),bx(1.84,.2,.08,st,0,.1,-.9),bx(.08,.2,1.84,st,-.9,.1,0),bx(.08,.2,1.84,st,.9,.1,0),bx(.66,.2,.08,st,-.58,.1,.9),bx(.66,.2,.08,st,.58,.1,.9),bx(.08,.5,.08,st,-.25,.25,.9),bx(.08,.5,.08,st,.25,.25,.9),bx(.58,.06,.08,'#6b4423',0,.5,.9),
   bx(.06,.6,.06,'#8e8d86',0,.3,-.7),bx(.3,.06,.06,'#8e8d86',0,.46,-.7),P(cone(.12,.7,8),'#2c5a34',-.72,.35,-.72),P(cone(.12,.7,8),'#2c5a34',.72,.35,-.72));r={a:[],wins:[],chim:null};break}
  case'baecker':r=house({w:1.2,d:1.0,h:.7,rh:.62,wall:'#f1d7a8',roof:'#c96d2c',shut:'#8a3a2a',flowers:1,win:[-.36,.36]});a.push(P(sph(.42,12,8,0,Math.PI/2),'#b5673a',1.0,.02,-.05),bx(.18,.16,.04,'#2a1a10',1.0,.1,.36),bx(.2,1.25,.2,'#9a4a2e',1.15,.62,-.35),bx(.24,.05,.24,'#5d4a3e',1.15,1.27,-.35),bx(.04,.04,.3,'#3a2614',-.62,.62,.6),P(new TH.TorusGeometry(.06,.018,6,14),'#c98a3a',-.62,.5,.76),P(new TH.TorusGeometry(.035,.016,6,12),'#c98a3a',-.65,.53,.77),P(new TH.TorusGeometry(.035,.016,6,12),'#c98a3a',-.59,.53,.77),P(sph(.11,7,5),'#f0eadc',-.85,.09,.6,1,.8,1.1));wins.push(bx(.14,.1,.05,'#fff',1.0,.12,.37));r.chim=new TH.Vector3(1.15,1.35,-.35);break;
@@ -1006,7 +1033,7 @@ function drawGood(c,g,x,y){c.save();c.translate(x,y);
 let icons={};const gicons={};
 function mkIcons(){icons=V.icons(Object.keys(B).filter(k=>k!=='lager'));for(const g of GOODS){const c0=document.createElement('canvas');c0.width=44;c0.height=44;const c=c0.getContext('2d');c.scale(2.6,2.6);drawGood(c,g,8.5,8.5);gicons[g]=c0.toDataURL()}}
 const costHtml=c=>`<span class="cost">${Object.entries(c).map(([g,v])=>`<span class="${G.stock[g]<v?'miss':''}"><img src="${gicons[g]}" alt="${g}">${v}</span>`).join('')}</span>`;
-const CATS=[['Wohnen & Versorgung',['wohnhaus','brunnen','scheune']],['Metall & Werkzeug',['erzmine','schmied','werkzeug']],['Holz & Stein',['holz','foerster','saege','stein']],['Nahrung',['fischer','bauer','muehle','baecker','schweine','metzger','brauerei']],['Gemeinschaft',['schule','gasthaus','kirche','friedhof']]];
+const CATS=[['Wohnen & Versorgung',['wohnhaus','brunnen','scheune']],['Metall & Werkzeug',['geologe','erzmine','schmied','werkzeug']],['Holz & Stein',['holz','foerster','saege','stein']],['Nahrung',['fischer','bauer','muehle','baecker','schweine','metzger','brauerei']],['Gemeinschaft',['schule','gasthaus','kirche','friedhof']]];
 function buildBar(){$('bbtn').onclick=()=>{if($('bs').style.display==='flex'){closeSheet();return}$('ov').style.display='none';$('info').style.display='none';G.sel=G.selS=null;$('bs').style.display='flex';refreshBar()};$('bsx').onclick=closeSheet;
  $('bsc').onclick=e=>{const c=e.target.closest('[data-k]');if(!c)return;G.place=c.dataset.k;G.ghost=null;G.sel=null;G.selS=null;closeSheet();$('info').style.display='none';showPlace()}}
 function closeSheet(){$('bs').style.display='none'}
@@ -1171,7 +1198,7 @@ try{if(sessionStorage.getItem('kd_pulled')){sessionStorage.removeItem('kd_pulled
 let last=performance.now();
 function loop(now){const rdt=Math.min(.1,(now-last)/1000);last=now;if(!G.paused){let g=rdt*G.speed;while(g>0){const d=Math.min(.05,g);update(d);g-=d}}V.frame(now/1000,rdt);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
-window.__dorf={get G(){return G},update,B,mkB,canPlace,V,field,fOwn};
+window.__dorf={get G(){return G},update,B,mkB,canPlace,V,field,fOwn,clearOre:()=>{for(let i=0;i<N;i++)ore[i]=0},oreSum:()=>ore.reduce((a,v)=>a+v,0)};
 }
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});</script>
