@@ -168,7 +168,7 @@ const B={
  saege:{n:'Sägewerk',cost:{Bretter:2,Stein:2},w:1,inp:['Holz'],out:['Bretter'],d:'Holz → Bretter'},
  stein:{n:'Steinmetz',cost:{Bretter:2},w:1,out:['Stein'],d:'Läuft zum nächsten Fels und bricht Steine.'},
  fischer:{n:'Fischer',cost:{Bretter:2},w:1,out:['Fisch'],d:'Läuft ans nächste Ufer und angelt.'},
- bauer:{n:'Bauernhof',cost:{Bretter:3,Stein:1},w:1,out:['Getreide'],d:'Bestellt bis zu 14 Felder rund um den Hof – wird es eng, sucht er weiter draußen.'},
+ bauer:{n:'Bauernhof',cost:{Bretter:3,Stein:1},w:1,out:['Getreide'],d:'Bestellt große Äcker (bis zu 36 Felder) rund um den Hof – wird es eng, sucht er weiter draußen.'},
  muehle:{n:'Mühle',f:1,cost:{Bretter:3,Stein:2},w:1,inp:['Getreide'],out:['Mehl'],d:'Getreide → Mehl'},
  brunnen:{n:'Brunnen',cost:{Stein:2},w:1,out:['Wasser'],d:'Schöpft Wasser.'},
  scheune:{n:'Scheune',f:1,cost:{Bretter:4,Stein:1},d:'Zweites Lager. Träger bringen Waren ins nächstgelegene Lager – kurze Wege im großen Dorf.'},
@@ -263,6 +263,7 @@ function* enter(s,b){if(b.dead)return false;if(s.at===b.ix&&s.inside)return true
  const ok=yield* walkPx(s,x,y);if(!ok){s.x=x;s.y=y}if(b.dead)return false;s.inside=true;s.at=b.ix;return true}
 function nearestHome(s){let best=lager(),bd=1e9;for(const b of G.b)if(!b.dead&&b.built&&B[b.type].cap){const[x,y]=doorPx(b),d=Math.hypot(x-s.x,y-s.y);if(d<bd){bd=d;best=b}}return best}
 function* sleep(s){s.act='geht schlafen';yield* enter(s,homeB(s)||nearestHome(s));s.act='schläft';while(nightNow())yield}
+const FMAX=36,nb4=i=>{const x=i%W,o=[];if(x>0)o.push(i-1);if(x<W-1)o.push(i+1);if(i>=W)o.push(i-W);if(i<N-W)o.push(i+W);return o};
 function tilesNear(b,r,f){const cx=b.x+1,cy=b.y+1,out=[];for(let y=Math.max(0,cy-r-1);y<Math.min(H,cy+r+1);y++)for(let x=Math.max(0,cx-r-1);x<Math.min(W,cx+r+1);x++){const i=y*W+x;if(Math.hypot(x+.5-cx,y+.5-cy)<=r&&f(i))out.push(i)}return out}
 function nearest(b,l){let bi=-1,bd=1e9;for(const i of l){const d=Math.hypot(i%W+.5-b.x-1,(i/W|0)+.5-b.y-1);if(d<bd){bd=d;bi=i}}return bi}
 const freeT=i=>!water[i]&&!occ[i]&&!door[i]&&tree[i]===0&&!rock[i]&&!ore[i]&&field[i]<0&&!resv[i]&&wear[i]<40;
@@ -309,12 +310,15 @@ const JOBS={
   const i=nearest(b,tilesNear(b,26,i=>shore(i)&&!resv[i]));if(i<0){b.note='Kein Ufer in der Gegend';s.act='findet kein Ufer';return false}
   b.note='';return yield* gather(s,b,i,7,'fish','Fisch',()=>Math.random()<.8,['geht ans Ufer','angelt','bringt Fisch heim'],waterNb(i))},
  *bauer(s,b){yield* enter(s,b);if((b.out.Getreide||0)>=3)return yield* selfDeliver(s,b,'Getreide');
-  const mine=i=>fOwn[i]===b.ix+1||fOwn[i]===0||G.b[fOwn[i]-1].dead;const ripe=tilesNear(b,9,i=>field[i]===2&&!resv[i]&&mine(i));
-  if(ripe.length){b.note='';return yield* gather(s,b,nearest(b,ripe),3.5,'scythe','Getreide',i=>{if(field[i]===2){field[i]=-1;b.out.Getreide=(b.out.Getreide||0)+1;return true}},['geht aufs Feld','mäht Getreide','trägt die Garbe heim'])}
-  const n=tilesNear(b,9,i=>field[i]>=0&&fOwn[i]===b.ix+1).length;let l=[];for(const r of[2,3,4,5,6,7,9]){l=tilesNear(b,r,freeT);if(l.length)break}
-  if(n>=14||!l.length){b.note=n?'Getreide wächst …':'Kein Platz für Felder';s.act=n?'wartet auf die Ernte':'findet keinen Acker';return false}
+  const mine=i=>fOwn[i]===b.ix+1||fOwn[i]===0||G.b[fOwn[i]-1].dead;const ripe=tilesNear(b,12,i=>field[i]===2&&!resv[i]&&mine(i));
+  if(ripe.length){b.note='';const i0=nearest(b,ripe);rsv(s,i0);s.act='geht aufs Feld';const ok=yield* walkTile(s,i0);if(!ok){unrsv(s,i0);return false}
+   let got=0;const todo=[i0];while(todo.length&&got<4){const i=todo.shift();if(field[i]!==2||(i!==i0&&(resv[i]||!mine(i))))continue;[s.tx,s.ty]=ctr(i);s.act='mäht Getreide';yield* wait(s,2.2*hs(s),'scythe');if(field[i]===2){field[i]=-1;got++}for(const j of nb4(i))if(field[j]===2&&!todo.includes(j))todo.push(j)}
+   s.tx=null;unrsv(s,i0);if(got)s.carry='Getreide';s.act='trägt die Garben heim';yield* enter(s,b);if(!b.dead)b.out.Getreide=(b.out.Getreide||0)+got;s.carry=null;s.act='ruht kurz aus';yield* wait(s,1.2);return true}
+  const n=tilesNear(b,12,i=>field[i]>=0&&fOwn[i]===b.ix+1).length;let l=[];for(const r of[2,3,4,5,6,7,9,11,12]){l=tilesNear(b,r,freeT);if(l.length)break}
+  {const adj=l.filter(i=>nb4(i).some(j=>field[j]>=0&&fOwn[j]===b.ix+1));if(adj.length)l=adj}
+  if(n>=FMAX||!l.length){b.note=n?'Getreide wächst …':'Kein Platz für Felder';s.act=n?'wartet auf die Ernte':'findet keinen Acker';return false}
   b.note='';const i=nearest(b,l);rsv(s,i);s.act='geht aufs Feld';const ok=yield* walkTile(s,i);if(!ok){unrsv(s,i);return false}
-  [s.tx,s.ty]=ctr(i);s.act='pflügt und sät';yield* wait(s,3*hs(s),'dig');s.tx=null;unrsv(s,i);if(freeT(i)){field[i]=1;fieldG[i]=0;fOwn[i]=b.ix+1}s.act='geht heim';yield* enter(s,b);yield* wait(s,1);return true},
+  unrsv(s,i);let k=0;const todo=[i];while(todo.length&&k<4&&n+k<FMAX){const t=todo.shift();if(!freeT(t)||Math.hypot((t%W)+.5-b.x-1,((t/W)|0)+.5-b.y-1)>12)continue;[s.tx,s.ty]=ctr(t);s.act='pflügt und sät';yield* wait(s,2*hs(s),'dig');if(freeT(t)){field[t]=1;fieldG[t]=0;fOwn[t]=b.ix+1;k++}for(const j of nb4(t))if(!todo.includes(j))todo.push(j)}s.tx=null;s.act='geht heim';yield* enter(s,b);yield* wait(s,1);return true},
  *schule(s,b){yield* enter(s,b);const h=hour();if(h>=7.5&&h<14){b.working=true;s.act='unterrichtet '+G.s.filter(k=>k.at===b.ix&&k.inside&&k.age<15).length+' Kinder';yield* wait(s,3);b.working=false;return true}s.act='bereitet den Unterricht vor';yield* wait(s,4);return true},
  *gasthaus(s,b){yield* enter(s,b);b.meals=b.meals||0;const ing=['Brot','Fisch','Wurst'].filter(g=>b.inp[g]>0);
   if(!evening()&&b.meals<14&&ing.length){b.working=true;s.act=ing.length===3?'kocht ein Festessen':ing.length===2?'kocht '+(ing.includes('Wurst')?'Brotzeit mit Wurst':'Fischsuppe mit Brot'):ing[0]==='Fisch'?'brät Fisch':ing[0]==='Wurst'?'brät Würstl':'macht Brotzeit';yield* wait(s,6*hs(s));b.working=false;if(b.dead)return true;
@@ -337,7 +341,7 @@ function multiScore(s,b,bs){const d=B[b.type],o=d.out&&d.out[0];
  if(o&&(b.out[o]||0)>=3)return 1.5;
  if(d.inp){const ok=d.inp.every(g=>b.inp[g]>0||G.stock[g]-G.lres[g]>0||bs.some(x=>x!==b&&(x.out[g]||0)-(x.outR[g]||0)>0));return ok?3+Math.random()*.3:-1}
  if(b.type==='foerster')return .8+Math.random()*.2;
- if(b.type==='bauer'&&tilesNear(b,9,i=>field[i]===2).length)return 2.6;
+ if(b.type==='bauer'&&tilesNear(b,12,i=>field[i]===2).length)return 2.6;
  const dn=bs.some(x=>x!==b&&B[x.type].inp&&B[x.type].inp.includes(o)&&(x.inp[o]||0)<2);return(dn?2.2:G.stock[o]<6?1.2:.4)+Math.random()*.2}
 function* multiAI(s){for(;;){const bs=myB(s);if(!bs.length){s.multi=false;return}
  if(bs.length===1){s.multi=false;s.job=bs[0].type;yield* workerAI(s,bs[0]);return}
@@ -947,7 +951,7 @@ const upTxt=b=>b.type==='lager'?'festes Lagerhaus statt Zeltlager – bessere St
 const jobName=s=>s.age<15?(s.age<6?(s.f?'Mädchen':'Bub'):(s.f?'Schülerin':'Schüler')):s.role==='bau'?(s.f?'Bauarbeiterin':'Bauarbeiter'):JOBN[s.job][s.f?1:0];
 const bar=(x)=>`<span style="display:inline-block;width:54px;height:6px;border-radius:3px;background:rgba(255,255,255,.12);vertical-align:middle;margin:0 6px"><span style="display:block;height:100%;width:${Math.round(x*100)}%;border-radius:3px;background:var(--gold)"></span></span>`;
 const xpLine=(s,j)=>{const x=xpOf(s,j);return`${LVL(x)}${bar(x)}${Math.round(x*100)} %`};
-const navB=()=>G.b.filter(x=>!x.dead).sort((a,c)=>(a.built-c.built)||B[a.type].n.localeCompare(B[c.type].n)||a.ix-c.ix);
+const navB=b=>G.b.filter(x=>!x.dead&&x.type===b.type).sort((a,c)=>a.ix-c.ix);
 const navH=(n,i)=>`<div class="nav"><button class="btn" data-a="prv" aria-label="vorheriges">‹</button><small>${i+1}/${n}</small><button class="btn" data-a="nxt" aria-label="nächstes">›</button></div>`;
 function showInfo(){const p=$('info'),b=G.sel,s=G.selS;let h='';
  if(s&&!G.s.includes(s)){G.selS=null;choose=null}
@@ -966,7 +970,7 @@ function showInfo(){const p=$('info'),b=G.sel,s=G.selS;let h='';
    (xs.length?`<p class="sub" style="margin-top:8px">Erfahrung</p><div class="kv" style="flex-direction:column;gap:2px">${xs.map(([k,v])=>`<span>${JOBN[k][S.f?1:0]} <b>${LVL(v)}</b>${bar(v)}${Math.round(v*100)} %${k===j?' · aktuell':''}</span>`).join('')}</div>`:'')+
    (S.fixed?`<p class="sub">Fest zugewiesen – wird nicht automatisch umgesetzt.</p>`:'')+(S.pending?`<p class="sub">Wechselt nach der aktuellen Lieferung.</p>`:'')+(G.hungry?'<p class="note">Hat Hunger.</p>':'')+
    `<div class="row"><button class="btn ${G.follow===S?'on':''}" data-a="fol">${G.follow===S?'Folgt':'Folgen'}</button>${S.age>=15?`<button class="btn" data-a="job">Arbeit ändern</button>`:''}${S.fixed?`<button class="btn" data-a="unfix">Freigeben</button>`:''}<button class="btn" data-a="cls">Schließen</button></div>`}
- else if(b&&!b.dead){const d=B[b.type],nb=navB();h=`<div class="hd"><h3>${bName(b)}</h3>${navH(nb.length,nb.indexOf(b))}</div><p class="sub">${b.type==='lager'&&b.lvl<1?'Zelte, Kisten und ein Karren – hier fängt alles an. Baue daraus ein richtiges Lagerhaus.':d.d}</p>`;
+ else if(b&&!b.dead){const d=B[b.type],nb=navB(b);h=`<div class="hd"><h3>${bName(b)}</h3>${nb.length>1?navH(nb.length,nb.indexOf(b)):''}</div><p class="sub">${b.type==='lager'&&b.lvl<1?'Zelte, Kisten und ein Karren – hier fängt alles an. Baue daraus ein richtiges Lagerhaus.':d.d}</p>`;
   const kv=o=>Object.entries(o).filter(([,v])=>v>0).map(([g,v])=>`<span>${g} <b>${v}</b></span>`).join('')||'<span>leer</span>';
   if(!b.built){h+=`<p>Baustelle: <b>${Math.round(b.prog*100)} %</b> · ${b.builder?b.builder.name+' baut':'wartet auf Material/Bauarbeiter'}</p><div class="kv">${Object.entries(d.cost).map(([g,v])=>`<span>${g} <b>${b.have[g]||0}/${v}</b></span>`).join('')}</div>`}
   else if(b.type==='friedhof'){h+=`<p class="sub">Gräber: ${b.graves||0}</p>${(b.gn||[]).length?`<div class="kv">${b.gn.slice(-12).reverse().map(n=>`<span>${n}</span>`).join('')}</div>`:'<p class="sub">Noch niemand ruht hier.</p>'}`}
@@ -986,7 +990,7 @@ $('info').onclick=e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=
  else if(a==='pj'){const v=t.dataset.v,tg=v==='traeger'?'traeger':G.b[+v];if(requestJob(S,tg)!==false){choose=null;toast(`${S.name}: ${tg==='traeger'?(S.f?'Trägerin':'Träger'):B[tg.type].n}`)}}
  else if(a==='pw'){const x=G.s.find(q=>q.ix==t.dataset.v);if(x&&Bb.worker!==x&&requestJob(x,Bb)!==false){toast(`${x.name} arbeitet jetzt ${beim(Bb)}`);choose=null}}
  else if(a==='pull'&&Bb.worker){const x=Bb.worker;requestJob(x,'traeger');toast(`${x.name} wird ${x.f?'Trägerin':'Träger'} – ${B[Bb.type].n} wird mitbetreut, wenn möglich`)}
- else if(a==='prv'||a==='nxt'){const d=a==='nxt'?1:-1;choose=null;demoArm=false;if(S){const L=G.s,i=L.indexOf(S),n=L[(i+d+L.length)%L.length];G.selS=n;if(G.follow)G.follow=n;V.cam.tx=n.x/T;V.cam.tz=n.y/T}else if(Bb){const L=navB(),i=L.indexOf(Bb),n=L[(i+d+L.length)%L.length];G.sel=n;V.cam.tx=n.x+1;V.cam.tz=n.y+1.6}}
+ else if(a==='prv'||a==='nxt'){const d=a==='nxt'?1:-1;choose=null;demoArm=false;if(S){const L=G.s,i=L.indexOf(S),n=L[(i+d+L.length)%L.length];G.selS=n;if(G.follow)G.follow=n;V.cam.tx=n.x/T;V.cam.tz=n.y/T}else if(Bb){const L=navB(Bb),i=L.indexOf(Bb),n=L[(i+d+L.length)%L.length];G.sel=n;V.cam.tx=n.x+1;V.cam.tz=n.y+1.6}}
  else if(a==='share'){const w=sharePartner(Bb);if(w){shareInto(Bb,w);toast(`${w.name} übernimmt zusätzlich ${B[Bb.type].n}`)}}
  else if(a==='dem'){if(demoArm){demolish(Bb);demoArm=false}else demoArm=true}
  else if(a==='up'&&canUp(Bb)){const L=(Bb.lvl??1)+1;Bb.upg={L,cost:UPC[L],have:{},inb:{},prog:0,builder:null};toast(`Ausbau beauftragt: ${bName(Bb)}`)}
