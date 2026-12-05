@@ -152,7 +152,7 @@ h3{font-size:18px;color:var(--gold)}
   </div>
   <div class="row" id="nd" style="display:none"><button class="btn pri" id="ndn">Ja, neu anfangen</button><button class="btn" id="ndx">Abbrechen</button></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 34</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 35</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -465,8 +465,10 @@ function chron(t){(G.chron=G.chron||[]).push({d:dayN(),t});if(G.chron.length>300
 const hasW=t=>G.b.some(b=>!b.dead&&b.built&&b.type===t&&b.worker);
 function lifeQ(){const fk=FOODS.filter(g=>G.stock[g]>0||G.b.some(b=>!b.dead&&b.built&&(b.out[g]||0)>0)),gh=G.b.some(b=>!b.dead&&b.built&&b.type==='gasthaus'&&b.worker&&(b.meals||0)>0),sch=hasW('schule'),kir=hasW('kirche');
  return{q:[.5,.8,1.05,1.3][fk.length]+(gh?.2:0)+(sch?.15:0)+(kir?.1:0),fk,gh,sch,kir}}
+const famOf=m=>G.s.filter(k=>k===m||k===m.partner||(k.mom===m&&k.age<15&&k.home===m.home));
+const roomFor=(n,ex)=>G.b.find(b=>!b.dead&&b.built&&b.type==='wohnhaus'&&b!==ex&&capOf(b)-residents(b)>=n);
 function famInfo(){const kids=G.s.filter(s=>s.age<15),cp=G.s.filter(s=>s.f&&s.partner),why={},ok=[];
- for(const m of cp){const r=[];if(m.age>42)r.push('Frau über 42');else{if(m.home!==m.partner.home)r.push('wohnen getrennt');else{const h=homeB(m);if(!h||capOf(h)-residents(h)<1)r.push('Haus voll')}if(G.s.filter(k=>k.mom===m).length>=4)r.push('schon 4 Kinder');if(G.hungry)r.push('Hunger')}
+ for(const m of cp){const r=[];if(m.age>42)r.push('Frau über 42');else if(G.s.filter(k=>k.mom===m).length>=4)r.push('schon 4 Kinder');else{if(m.home!==m.partner.home&&!roomFor(2))r.push('wohnen getrennt');else{const h=homeB(m);if((!h||capOf(h)-residents(h)<1)&&!roomFor(famOf(m).length+1,h))r.push('Haus voll')}if(G.hungry)r.push('Hunger')}
   if(r.length){for(const x of r)why[x]=(why[x]||0)+1}else ok.push(m)}
  const sing=G.s.filter(s=>s.age>=18&&s.age<50&&!s.partner),sf=sing.filter(s=>s.f).length,sm=sing.length-sf;
  return{kids,cp,ok,why,sf,sm,warn:!ok.length&&kids.length<2&&!(sf&&sm)}}
@@ -495,6 +497,7 @@ function life(st){const dy=(G.time-G.lastT)/DAY;G.lastT=G.time;
  for(const b of G.b){if(b.dead||!b.built||!B[b.type].cap)continue;const r=G.s.filter(x=>x.home===b.ix);let over=r.length-capOf(b);if(over<=0)continue;r.sort((x,y)=>(x.partner?1:0)-(y.partner?1:0)||(y.age>=15)-(x.age>=15));for(const x of r){if(over<=0)break;if(x.age<15&&x.mom&&x.mom.home===b.ix)continue;const h=findHome(1);x.home=h&&h!==b?h.ix:null;over--}}
  for(const s of G.s)if(!homeB(s)){const h=findHome(1);if(h)s.home=h.ix}
  for(const s of G.s){if(!s.f||!s.partner||s.home===s.partner.home)continue;const p=s.partner,hs=homeB(s),hp=homeB(p),fs=hs&&capOf(hs)-residents(hs)>=1,fp=hp&&capOf(hp)-residents(hp)>=1;if(hs&&hs.type==='wohnhaus'&&fs){p.home=s.home;continue}if(hp&&hp.type==='wohnhaus'&&fp){s.home=p.home;for(const k of G.s)if(k.mom===s&&k.age<15&&capOf(hp)-residents(hp)>=1)k.home=p.home;continue}if(hs&&hp){const x=G.s.find(x=>x.home===s.home&&x!==s&&!(x.age<15&&(x.mom===s||x.dad===p))&&!(x.partner&&x.partner.home===s.home)&&!G.s.some(k=>k.age<15&&k.mom===x&&k.home===s.home));if(x){x.home=p.home;p.home=s.home;continue}}const nh=findHome(2);if(nh){s.home=p.home=nh.ix}}
+ for(const m of G.s){if(!m.f||!m.partner||m.age>42||m.home!==m.partner.home||G.s.filter(k=>k.mom===m).length>=4)continue;const h=homeB(m);if(h&&capOf(h)-residents(h)>=1)continue;const fam=famOf(m),nh=roomFor(fam.length+1,h);if(nh){for(const k of fam)k.home=nh.ix;chron(`Familie ${m.name} und ${m.partner.name} zieht in ein größeres Zuhause`)}}
  for(const s of G.s){if(!s.f||!s.partner)continue;const h=homeB(s);if(h&&h.type==='wohnhaus'&&s.home===s.partner.home)continue;const fam=G.s.filter(k=>k===s||k===s.partner||((k.mom===s)&&k.age<15));const nh=G.b.find(b=>!b.dead&&b.built&&b.type==='wohnhaus'&&capOf(b)-residents(b)>=fam.length);if(nh)for(const k of fam)k.home=nh.ix}
  if(nightNow())return;
  // Paare finden
@@ -1078,8 +1081,8 @@ function ovRender(){const c=$('ovc');let h='';
  else if(ovTab==='z'){const f=famInfo(),L=lifeQ(),Y=x=>x?'<span class="ok">✓</span>':'<span class="bad">✗</span>';
   h+=`<h4>Nachwuchs</h4>`;if(f.warn)h+=`<p class="bad">Achtung: Das Dorf vergreist. Ohne Kinder stirbt es irgendwann aus.</p>`;
   h+=`<div class="stats"><div class="st">Kinder<b>${f.kids.length}</b></div><div class="st">Paare<b>${f.cp.length}</b></div><div class="st${f.ok.length?'':' bad'}">können Kinder bekommen<b>${f.ok.length}</b></div><div class="st">ledige Frauen<b>${f.sf}</b></div><div class="st">ledige Männer<b>${f.sm}</b></div><div class="st">Kinderwunsch<b>×${L.q.toFixed(2).replace('.',',')}</b></div></div>`;
-  const TIP={'Haus voll':'Wohnhaus bauen oder ausbauen','wohnen getrennt':'Wohnhaus mit 2 freien Plätzen bauen','Hunger':'für Essen sorgen','Frau über 42':'jüngere Paare nötig – Kinder oder Zuzug','schon 4 Kinder':'mehr Paare nötig'};
-  const wk=Object.entries(f.why);if(wk.length)h+=`<p class="sum">Gebremst:</p>`+wk.map(([k,v])=>`<p class="note" style="margin:2px 0">${v}× ${k} – ${TIP[k]}</p>`).join('');
+  const TIP={'Haus voll':'Paar wohnt in einem vollen Haus und kein anderes hat Platz für die Familie – Wohnhaus bauen oder ausbauen','wohnen getrennt':'Paar lebt in verschiedenen Häusern, nirgends sind 2 Plätze frei – Wohnhaus bauen','Hunger':'im Dorf wird gehungert – für Essen sorgen','Frau über 42':'Paar ist aus dem Alter für Kinder heraus – jüngere Paare kommen durch Kinder oder Zuzug','schon 4 Kinder':'Familie ist komplett'};
+  const wk=Object.entries(f.why);if(wk.length)h+=`<p class="sum">Warum diese Paare gerade keine Kinder bekommen:</p>`+wk.map(([k,v])=>`<p class="${k==='Frau über 42'||k==='schon 4 Kinder'?'sum':'note'}" style="margin:2px 0">${v} ${v>1?'Paare':'Paar'}: ${TIP[k]}</p>`).join('');
   if(!(f.sf&&f.sm))h+=`<p class="sum">Neue Paare: es fehlen ledige ${!f.sf&&!f.sm?'Frauen und Männer':!f.sf?'Frauen':'Männer'} (18–50). Zuzug oder Kinder helfen.</p>`;
   h+=`<p class="sum">Kinderwunsch hängt an der Lebensqualität: Essen ${L.fk.length}/3 ${L.fk.length?'('+L.fk.join(', ')+')':''} · Gasthaus mit Essen ${Y(L.gh)} · Schule ${Y(L.sch)} · Kirche ${Y(L.kir)} · Stimmung ${Math.round(G.happy)}</p>`;
   const dn=GOALS.filter(g=>G.goals.includes(g.id)).length;h+=`<h4>Ziele <small style="color:var(--mut)">${dn}/${GOALS.length}</small></h4>`+GOALS.map(g=>{const d=G.goals.includes(g.id),[a,b]=g.p(),x=Math.min(1,a/b);return`<div class="gl${d?' done':''}"><b>${d?'✓ ':''}${g.n}</b><span style="font-size:13px">${d?'<span class="ok">erreicht</span>':`${Math.min(a,b)}/${b}`}</span><small>${g.d} · Belohnung: ${g.r}</small>${d?'':`<small>${xbar(x,'var(--gold)')}</small>`}</div>`}).join('');
