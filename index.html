@@ -276,7 +276,8 @@ function* gather(s,b,i,t,anim,good,after,acts,face){rsv(s,i);s.act=acts[0];const
  yield* wait(s,t*hs(s),anim);s.tx=null;unrsv(s,i);const got=after(i);if(got)s.carry=good;s.act=acts[2];
  yield* enter(s,b);if(s.carry&&!b.dead){b.out[good]=(b.out[good]||0)+1;s.carry=null}s.act='ruht kurz aus';yield* wait(s,1.2);return true}
 const walkTile=(s,i)=>walkPx(s,(i%W+.5)*T+s.jx*.3,((i/W|0)+.5)*T+9);
-function* craft(s,b,ins,out,n,t,verb){yield* enter(s,b);if((b.out[out]||0)>=3&&(b.out[out]||0)-(b.outR[out]||0)>0)return yield* selfDeliver(s,b,out);const mg=ins.find(g=>!(b.inp[g]>0)&&!(b.inb[g]>0)&&G.stock[g]-G.lres[g]>0);
+function* craft(s,b,ins,out,n,t,verb){yield* enter(s,b);if((b.out[out]||0)>=3&&(b.out[out]||0)-(b.outR[out]||0)>0)return yield* selfDeliver(s,b,out);
+ if(s.multi){for(const g of ins){if(b.inp[g]>0||b.inb[g]>0)continue;const x=G.b.find(x=>!x.dead&&x!==b&&x.worker===s&&(x.out[g]||0)-(x.outR[g]||0)>0);if(x){s.act=`holt ${g} ${beim(x)}`;yield* enter(s,x);if((x.out[g]||0)-(x.outR[g]||0)>0&&!x.dead){x.out[g]--;s.carry=g;s.act=`trägt ${g} ${zum(b)}`;yield* enter(s,b);if(!b.dead)b.inp[g]=(b.inp[g]||0)+1;s.carry=null}return true}}}const mg=ins.find(g=>!(b.inp[g]>0)&&!(b.inb[g]>0)&&G.stock[g]-G.lres[g]>0);
  if(mg){G.lres[mg]++;s.act=`holt ${mg} selbst aus dem Lager`;yield* enter(s,nearSt(s.x,s.y));G.lres[mg]--;if(G.stock[mg]>0){G.stock[mg]--;s.carry=mg;s.act=`trägt ${mg} in die Werkstatt`;yield* enter(s,b);if(!b.dead)b.inp[mg]=(b.inp[mg]||0)+1;s.carry=null}return true}
  if(ins.some(g=>!(b.inp[g]>0))){b.note='Wartet auf '+ins.filter(g=>!(b.inp[g]>0)).join(' und ');s.act='wartet auf Nachschub';return false}
  if((b.out[out]||0)>=3)return yield* selfDeliver(s,b,out);
@@ -325,6 +326,28 @@ const JOBS={
   s.inside=false;s.at=null;s.x=(b.x+1.42)*T;s.y=(b.y+1.25)*T;s.tx=(b.x+1)*T;s.ty=(b.y+1)*T;b.working=true;s.act='kurbelt den Eimer hoch';yield* wait(s,4.5*hs(s),'crank');b.working=false;s.tx=null;
   if(!b.dead)b.out.Wasser=(b.out.Wasser||0)+1;return true},
 };
+const CHAINS=[['Brot',['bauer','muehle','brunnen','baecker']],['Fisch',['fischer']],['Wurst',['bauer','brunnen','schweine','metzger']],['Bier',['bauer','brunnen','brauerei']],['Bretter',['foerster','holz','saege']],['Werkzeug',['erzmine','holz','schmied','saege','werkzeug']]];
+const sameChain=(a,b)=>a!==b&&CHAINS.some(([,c])=>c.includes(a)&&c.includes(b));
+const myB=s=>G.b.filter(b=>!b.dead&&b.worker===s);
+function stepState(t){const all=G.b.filter(b=>!b.dead&&b.type===t);if(!all.length)return'miss';const done=all.filter(b=>b.built);if(!done.length)return'build';if(done.some(b=>b.worker&&!b.worker.multi))return'ok';if(done.some(b=>b.worker))return'shared';return'noW'}
+const STL={miss:'fehlt',build:'im Bau',noW:'ohne Arbeiter',shared:'Kettenarbeit',ok:'läuft'};
+function chainGaps(t){const out=[];for(const[n,c]of CHAINS){if(!c.includes(t))continue;for(const x of c){if(x===t)continue;const st=stepState(x);if(st==='miss'||st==='noW'||st==='build')out.push(`${B[x.type||x]?B[x].n:x} ${STL[st]}`)}}return[...new Set(out)]}
+function multiScore(s,b,bs){const d=B[b.type],o=d.out&&d.out[0];
+ if(o&&(b.out[o]||0)>=3)return 1.5;
+ if(d.inp){const ok=d.inp.every(g=>b.inp[g]>0||G.stock[g]-G.lres[g]>0||bs.some(x=>x!==b&&(x.out[g]||0)-(x.outR[g]||0)>0));return ok?3+Math.random()*.3:-1}
+ if(b.type==='foerster')return .8+Math.random()*.2;
+ if(b.type==='bauer'&&tilesNear(b,9,i=>field[i]===2).length)return 2.6;
+ const dn=bs.some(x=>x!==b&&B[x.type].inp&&B[x.type].inp.includes(o)&&(x.inp[o]||0)<2);return(dn?2.2:G.stock[o]<6?1.2:.4)+Math.random()*.2}
+function* multiAI(s){for(;;){const bs=myB(s);if(!bs.length){s.multi=false;return}
+ if(bs.length===1){s.multi=false;s.job=bs[0].type;yield* workerAI(s,bs[0]);return}
+ if(nightNow()){yield* sleep(s);continue}if(yield* maybePub(s))continue;
+ let best=null,bsc=0;for(const b of bs){const v=multiScore(s,b,bs);if(v>bsc){bsc=v;best=b}}
+ if(!best){s.act='wartet – in der Kette gibt es gerade nichts zu tun';yield* enter(s,bs[0]);yield* wait(s,3);continue}
+ s.job=best.type;const ok=yield* JOBS[best.type](s,best);if(!ok&&!best.dead){yield* wait(s,1.2)}}}
+function startMulti(w){if(w.ri!=null){resv[w.ri]=0;w.ri=null}if(w.carry){G.stock[w.carry]++;w.carry=null}for(const b of G.b)if(b.worker===w)b.working=false;w.anim=null;w.tx=null;w.multi=true;w.ai=multiAI(w)}
+function sharePartner(b){let best=null,bn=9;for(const w of G.s){if(w.age<15||w.age>=65||w.job==='traeger'||w.job==='rentner'||w.job==='kind'||w.pending)continue;const mb=myB(w);if(!mb.length||mb.length>=4||!mb.some(x=>sameChain(x.type,b.type)))continue;if(mb.length<bn){bn=mb.length;best=w}}if(best)return best;
+ if(!CHAINS.some(([,c])=>c.includes(b.type)&&c.some(x=>x!==b.type&&G.b.some(y=>!y.dead&&y.built&&y.type===x&&y.worker))))for(const w of G.s){if(w.age<15||w.age>=65||w.job==='traeger'||w.job==='rentner'||w.job==='kind'||w.pending)continue;const mb=myB(w);if(mb.length===1&&!['fischer','baecker','bauer'].includes(mb[0].type))return w}return null}
+function shareInto(b,w){b.worker=w;b.note='';if(!w.wb0||w.wb0.dead||w.wb0.worker!==w)w.wb0=myB(w).find(x=>x!==b);startMulti(w)}
 function* workerAI(s,b){while(!b.dead&&b.worker===s){if(nightNow()){yield* sleep(s);continue}if(b.type!=='gasthaus'&&(yield* maybePub(s)))continue;const ok=yield* JOBS[b.type](s,b);if(!ok&&!b.dead){yield* enter(s,b);yield* wait(s,2.5)}}}
 
 function findSrc(g,dest,self){let best=null,bd=1e9;const[dx,dy]=doorPx(dest);
@@ -447,13 +470,13 @@ function life(st){const dy=(G.time-G.lastT)/DAY;G.lastT=G.time;
 
 function relWorker(s){if(s.ri!=null){resv[s.ri]=0;s.ri=null}for(const b of G.b)if(b.worker===s){b.worker=null;b.working=false}if(s.carry){G.stock[s.carry]++;s.carry=null}s.anim=null;s.tx=null}
 function applyJob(s,t){s.pending=null;relWorker(s);if(t==='traeger'||t.dead){s.job=jobFor(s);s.ai=aiFor(s);s.act='wartet auf Arbeit'}else{if(t.worker&&t.worker!==s){const o=t.worker;relWorker(o);o.job=jobFor(o);o.ai=aiFor(o);o.fixed=false;toast(`${o.name} wird wieder ${o.f?'Trägerin':'Träger'}`)}s.job=t.type;t.worker=s;s.act='geht zur neuen Arbeit';s.ai=workerAI(s,t)}}
-function requestJob(s,t){if(t!=='traeger'&&!hasTool(s,t.type)&&G.stock.Werkzeug-G.lres.Werkzeug>0){G.stock.Werkzeug--;s.tools=(s.tools||[]).concat(t.type)}s.fixed=true;if(t!=='traeger'){if(t.worker&&t.worker!==s){const o=t.worker;relWorker(o);o.fixed=false;o.job=jobFor(o);o.ai=aiFor(o)}t.worker=s}
+function requestJob(s,t){s.multi=false;if(t!=='traeger'&&!hasTool(s,t.type)&&G.stock.Werkzeug-G.lres.Werkzeug>0){G.stock.Werkzeug--;s.tools=(s.tools||[]).concat(t.type)}s.fixed=true;if(t!=='traeger'){if(t.worker&&t.worker!==s){const o=t.worker;relWorker(o);o.fixed=false;o.job=jobFor(o);o.ai=aiFor(o)}t.worker=s}
  for(const b of G.b)if(b.worker===s&&b!==t&&s.job!=='traeger'){b.worker=null;b.working=false}
  if(s.task)s.pending=t;else applyJob(s,t);if(t!=='traeger')t.worker=s}
 function update(dt){
  G.time+=dt*(nightNow()?3:1);
  for(let i=0;i<N;i++){if(tree[i]>0&&tree[i]<1)tree[i]=Math.min(1,tree[i]+dt/110);if(field[i]===1&&(fieldG[i]+=dt/60)>=1)field[i]=2}
- for(const s of G.s){const j=s.job;if(j!=='kind'&&j!=='rentner'){s.xp=s.xp||{};const act=j==='traeger'?(s.task||s.carry||s.role==='bau'):!nightNow()&&s.act!=='schläft'&&!/Gasthaus|schlafen/.test(s.act);if(act){const o=s.xp[j]||0,n=Math.min(1,o+dt/(j==='traeger'?1600:1400));s.xp[j]=n;if(LVL(o)!==LVL(n))toast(`${s.name} ist jetzt ${LVL(n)==='Meister'?(s.f?'Meisterin':'Meister'):LVL(n)==='Geselle'?(s.f?'Gesellin':'Geselle'):'Lehrling'} – ${JOBN[j][s.f?1:0]}`)}for(const k in s.xp)if(k!==j&&s.xp[k]>0)s.xp[k]=Math.max(0,s.xp[k]-dt/3200)}
+ for(const s of G.s){const j=s.job;if(j!=='kind'&&j!=='rentner'){s.xp=s.xp||{};const act=j==='traeger'?(s.task||s.carry||s.role==='bau'):!nightNow()&&s.act!=='schläft'&&!/Gasthaus|schlafen/.test(s.act);if(act){const o=s.xp[j]||0,n=Math.min(1,o+dt/(j==='traeger'?1600:1400));s.xp[j]=n;if(LVL(o)!==LVL(n))toast(`${s.name} ist jetzt ${LVL(n)==='Meister'?(s.f?'Meisterin':'Meister'):LVL(n)==='Geselle'?(s.f?'Gesellin':'Geselle'):'Lehrling'} – ${JOBN[j][s.f?1:0]}`)}for(const k in s.xp)if(k!==j&&s.xp[k]>0&&!(s.multi&&G.b.some(b=>b.worker===s&&b.type===k)))s.xp[k]=Math.max(0,s.xp[k]-dt/3200)}
   if(s.pending&&!s.task)applyJob(s,s.pending);const ox=s.x,oy=s.y;const r=s.ai.next(dt);if(s.x!==ox||s.y!==oy){s.vx=s.x-ox;s.vy=s.y-oy}if(r.done){s.job=jobFor(s);s.inside=false;s.ai=aiFor(s)}}
  G.acc+=dt;if(G.acc<.5)return;const st=G.acc;G.acc=0;
  for(let i=0;i<N;i++)if(wear[i]>0)wear[i]*=.9993;
@@ -462,9 +485,10 @@ function update(dt){
  const FOOD=['fischer','bauer','muehle','brunnen','baecker','schweine','metzger'],low=G.hungry||foodSum()<G.s.length/2;
  const TL=['erzmine','schmied','werkzeug'],tlow=G.stock.Werkzeug<2,pr=b=>(low&&FOOD.includes(b.type)?2:0)+(tlow&&TL.includes(b.type)?1:0);const need=G.b.filter(b=>!b.dead&&b.built&&B[b.type].w&&b.worker==null).sort((a,c)=>pr(c)-pr(a));
  for(const b of need){let s=null;
-  if((b.type==='schule'||b.type==='kirche')&&ret.length)s=ret.pop();else{if(car.length<=keep||!free.length){b.note='Kein freier Siedler – Wohnhaus bauen oder umsetzen';continue}const ht=x=>(x.tools||[]).includes(b.type)?2:0;free.sort((a,c)=>ht(a)+xpOf(a,b.type)-ht(c)-xpOf(c,b.type));s=free[free.length-1];
+  if((b.type==='schule'||b.type==='kirche')&&ret.length)s=ret.pop();else{if(car.length<=keep||!free.length){const w=sharePartner(b);if(w){shareInto(b,w);toast(`${w.name} übernimmt zusätzlich ${B[b.type].n} – Kettenarbeit`)}else b.note='Kein freier Siedler – Wohnhaus bauen oder umsetzen';continue}const ht=x=>(x.tools||[]).includes(b.type)?2:0;free.sort((a,c)=>ht(a)+xpOf(a,b.type)-ht(c)-xpOf(c,b.type));s=free[free.length-1];
    free.pop();car.splice(car.indexOf(s),1)}b.note='';
   s.job=b.type;s.anim=null;s.tx=null;s.act='geht zur neuen Arbeit';b.worker=s;s.ai=workerAI(s,b)}
+ {const fr=G.s.filter(x=>x.job==='traeger'&&!x.fixed&&!x.pending&&!x.task&&!x.carry);if(fr.length>keep){const sh=G.b.find(b=>!b.dead&&b.built&&b.worker&&b.worker.multi&&b!==b.worker.wb0);if(sh){const ow=sh.worker,s=fr[0];sh.worker=null;sh.working=false;if(ow.ri!=null){resv[ow.ri]=0;ow.ri=null}ow.ai=multiAI(ow);s.job=sh.type;s.act='übernimmt '+B[sh.type].n;sh.worker=s;s.ai=workerAI(s,sh);toast(`${s.name} übernimmt ${B[sh.type].n} – ${ow.name} wird entlastet`)}}}
  for(const w of G.s){if(hasTool(w)||w.job==='traeger'||w.job==='rentner'||w.job==='kind')continue;if(G.stock.Werkzeug-G.lres.Werkzeug<=0)break;G.stock.Werkzeug--;w.tools=(w.tools||[]).concat(w.job);toast(`${w.name} bekommt ${TOOLN[w.job]} – jetzt doppelt so schnell`);break}
  const eat=G.s.reduce((a,s)=>a+(s.age<10?.5:1),0);G.foodAcc+=eat*st/200;
  while(G.foodAcc>=1){G.foodAcc--;const was=G.hungry;const gh=G.b.find(b=>!b.dead&&b.built&&b.type==='gasthaus'&&b.meals>0);G.mealQ=(G.mealQ||0)*.96+(gh?.04*(gh.mlvl||1)/2:0);if(gh){gh.meals--;G.foodAcc-=1;G.hungry=false;continue}const fb=G.b.find(b=>!b.dead&&b.built&&b.type!=='gasthaus'&&FOODS.some(g=>(b.out[g]||0)-(b.outR[g]||0)>0)),sg=FOODS.find(g=>G.stock[g]>G.lres[g]);if(sg){G.stock[sg]--;G.hungry=false}else if(fb){const g=FOODS.find(g=>(fb.out[g]||0)-(fb.outR[g]||0)>0);fb.out[g]--;G.hungry=false}else{G.hungry=true;if(!was)toast('Die Siedler hungern – Fischer oder Bäckerei bauen')}}
@@ -945,17 +969,19 @@ function showInfo(){const p=$('info'),b=G.sel,s=G.selS;let h='';
   else if(b.type==='scheune'){h+=`<p class="sub">Teilt sich den Vorrat mit dem Lagerhaus – Träger nehmen das nächstgelegene Lager.</p>`}
   else if(b.type==='lager'){const c=G.s.filter(s=>s.job==='traeger');h+=`<div class="kv"><span>Einwohner <b>${G.s.length}/${capTotal()}</b></span><span>Träger <b>${c.length}</b></span><span>am Bauen <b>${c.filter(s=>s.role==='bau').length}</b></span></div>`;if(G.hungry)h+=`<p class="note">Kein Essen mehr im Lager.</p>`}
   else if(b.type==='wohnhaus'){const r=G.s.filter(x=>x.home===b.ix);h+=`<p class="sub">Bewohner ${r.length}/${capOf(b)}</p><div class="kv">${r.map(x=>`<span><b>${x.name}</b> ${Math.floor(x.age)}</span>`).join('')||'<span>leer</span>'}</div>`}
-  else{const w=b.worker;h+=`<p>${w?`<b>${w.name}</b> · ${LVL(xpOf(w,b.type))} ${bar(xpOf(w,b.type))}<br>${w.act}${hasTool(w,b.type)?'':'<br><span class="note">Ohne Werkzeug – nur halbe Leistung</span>'}`:'<span class="note">Unbesetzt</span>'}</p>`;
+  else{const w=b.worker,oth=w&&w.multi?myB(w).filter(x=>x!==b).map(x=>B[x.type].n):[];h+=`<p>${w?`<b>${w.name}</b>${oth.length?` <span class="sub">· Kettenarbeit, auch: ${oth.join(', ')}</span>`:''} · ${LVL(xpOf(w,b.type))} ${bar(xpOf(w,b.type))}<br>${w.act}${hasTool(w,b.type)?'':'<br><span class="note">Ohne Werkzeug – nur halbe Leistung</span>'}`:'<span class="note">Unbesetzt</span>'}</p>`;
+   {const gp=chainGaps(b.type);if(gp.length)h+=`<p class="note">Kette lückenhaft: ${gp.join(' · ')}</p>`}
    if(d.inp)h+=`<div class="kv">Vorrat: ${kv(Object.fromEntries(d.inp.map(g=>[g,b.inp[g]||0])))}</div>`;if(d.out)h+=`<div class="kv">Fertig: ${kv(Object.fromEntries(d.out.map(g=>[g,b.out[g]||0])))}</div>`;if(b.type==='gasthaus')h+=`<div class="kv">Warme Mahlzeiten: <b>${b.meals||0}</b></div>`;if(b.note)h+=`<p class="note">${b.note}</p>`}
   if(b.upg){const u=b.upg;h+=`<p style="margin-top:8px">Ausbau auf Stufe ${u.L}: <b>${Math.round(u.prog*100)} %</b> · ${u.builder?u.builder.name+' baut':'wartet auf Material/Bauarbeiter'}</p><div class="kv">${Object.entries(u.cost).map(([g,v])=>`<span>${g} <b>${u.have[g]||0}/${v}</b></span>`).join('')}</div>`}
   else if(canUp(b)){const L=(b.lvl??1)+1,c=UPC[L];h+=`<p class="sub" style="margin-top:8px">${b.type==='lager'?'':`Stufe ${b.lvl||1}/3 · `}Ausbau: ${upTxt(b)}</p>${costHtml(c)}<p class="sub">Träger liefern das Material, ein Bauarbeiter baut – der Betrieb läuft weiter.</p>`}else if(b.built&&(B[b.type].w||b.type==='wohnhaus'))h+=`<p class="sub">Stufe 3/3 – voll ausgebaut</p>`;
-  h+=`<div class="row">${canUp(b)?`<button class="btn pri" data-a="up">${b.type==='lager'?'Lagerhaus bauen':'Ausbauen'}</button>`:''}${b.built&&d.w?`<button class="btn ${b.worker?'':'pri'}" data-a="w">${b.worker?'Arbeiter tauschen':'Arbeiter holen'}</button>`:''}${b.type!=='lager'?`<button class="btn" data-a="dem">${demoArm?'Wirklich abreißen?':'Abreißen'}</button>`:''}</div>`}
+  h+=`<div class="row">${canUp(b)?`<button class="btn pri" data-a="up">${b.type==='lager'?'Lagerhaus bauen':'Ausbauen'}</button>`:''}${b.built&&d.w&&!b.worker&&sharePartner(b)?`<button class="btn pri" data-a="share">${sharePartner(b).name} macht mit</button>`:''}${b.built&&d.w?`<button class="btn ${b.worker?'':'pri'}" data-a="w">${b.worker?'Arbeiter tauschen':'Arbeiter holen'}</button>`:''}${b.type!=='lager'?`<button class="btn" data-a="dem">${demoArm?'Wirklich abreißen?':'Abreißen'}</button>`:''}</div>`}
  else{p.style.display='none';infoH='';placePanels();return}
  if(h!==infoH){infoH=h;p.innerHTML=h}p.style.display='block';placePanels()}
 $('info').onclick=e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,S=G.selS,Bb=G.sel;
  if(a==='fol')G.follow=G.follow===S?null:S;else if(a==='cls'){G.selS=null;G.follow=null}else if(a==='job')choose={k:'job'};else if(a==='w')choose={k:'w'};else if(a==='back')choose=null;else if(a==='unfix')S.fixed=false;
  else if(a==='pj'){const v=t.dataset.v,tg=v==='traeger'?'traeger':G.b[+v];if(requestJob(S,tg)!==false){choose=null;toast(`${S.name}: ${tg==='traeger'?(S.f?'Trägerin':'Träger'):B[tg.type].n}`)}}
  else if(a==='pw'){const x=G.s.find(q=>q.ix==t.dataset.v);if(x&&Bb.worker!==x&&requestJob(x,Bb)!==false){toast(`${x.name} arbeitet jetzt ${beim(Bb)}`);choose=null}}
+ else if(a==='share'){const w=sharePartner(Bb);if(w){shareInto(Bb,w);toast(`${w.name} übernimmt zusätzlich ${B[Bb.type].n}`)}}
  else if(a==='dem'){if(demoArm){demolish(Bb);demoArm=false}else demoArm=true}
  else if(a==='up'&&canUp(Bb)){const L=(Bb.lvl??1)+1;Bb.upg={L,cost:UPC[L],have:{},inb:{},prog:0,builder:null};toast(`Ausbau beauftragt: ${bName(Bb)}`)}
  showInfo()};
@@ -980,6 +1006,9 @@ function ovRender(){const c=$('ovc');let h='';
   const per=G.s.length/200,food=foodSum(),min=per?Math.round(food/per/60*10)/10:0;
   const ml=G.b.reduce((a,b)=>a+(!b.dead&&b.type==='gasthaus'?b.meals||0:0),0);h+=`<p class="sum">Essen (Brot, Fisch, Wurst): <b>${food}</b>${ml?` · warme Mahlzeiten im Gasthaus: <b>${ml}</b>`:''} – reicht bei ${G.s.length} Siedlern für etwa <b>${min} min</b> (bei 1×).${G.hungry?' <span class="bad">Das Dorf hungert!</span>':''}</p><p class="sum" style="opacity:.75">Große Zahl = im Lagerhaus. „Transport: hoch“ – Träger kümmern sich zuerst um diese Ware.</p>`}
  else if(ovTab==='g'){const types=Object.keys(B);let warn=0;
+  {const col={ok:'var(--good)',shared:'var(--gold)',build:'var(--mut)',noW:'var(--bad)',miss:'var(--bad)'};let ch='';for(const[n,c]of CHAINS){const st=c.map(x=>[x,stepState(x)]);if(st.every(([,v])=>v==='miss'))continue;const gaps=st.filter(([,v])=>v==='miss'||v==='noW').length;
+   ch+=`<div style="margin:8px 0"><b>${n}</b> <span class="${gaps?'bad':'ok'}">${gaps?gaps+' Lücke'+(gaps>1?'n':''):'vollständig'}</span><div style="display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:4px;font-size:13.5px">${st.map(([x,v],k)=>`<span style="border:1px solid ${col[v]};color:${col[v]};border-radius:6px;padding:2px 7px">${B[x].n}: ${STL[v]}</span>${k<st.length-1?'<span style="opacity:.5">→</span>':''}`).join('')}</div></div>`}
+   if(ch)h+=`<h4>Produktionsketten</h4>${ch}<h4>Alle Gebäude</h4>`}
   for(const t of types){const all=G.b.filter(b=>!b.dead&&b.type===t);if(!all.length)continue;const done=all.filter(b=>b.built),site=all.length-done.length,noW=done.filter(b=>B[t].w&&b.worker==null).length;
    const notes=[...new Set(done.map(b=>b.note).filter(Boolean))],nt=done.filter(b=>b.worker&&!hasTool(b.worker,b.type)).length;if(nt)notes.push(`${nt} ohne Werkzeug (halbe Leistung)`);const prob=noW?`${noW} ohne Arbeiter`:notes.join(' · ');if(prob)warn++;
    h+=`<button class="rowb" data-go="${t}">${icons[t]?`<img src="${icons[t]}" alt="">`:'<span style="grid-row:span 2"></span>'}<b>${B[t].n}</b><span class="c">${done.length}${site?` <small>+${site} im Bau</small>`:''}</span><small class="${prob?'bad':'ok'}">${prob||(done.length?'läuft':'wird gebaut')}</small></button>`}
