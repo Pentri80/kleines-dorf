@@ -168,7 +168,7 @@ const B={
  saege:{n:'Sägewerk',cost:{Bretter:2,Stein:2},w:1,inp:['Holz'],out:['Bretter'],d:'Holz → Bretter'},
  stein:{n:'Steinmetz',cost:{Bretter:2},w:1,out:['Stein'],d:'Läuft zum nächsten Fels und bricht Steine.'},
  fischer:{n:'Fischer',cost:{Bretter:2},w:1,out:['Fisch'],d:'Läuft ans nächste Ufer und angelt.'},
- bauer:{n:'Bauernhof',cost:{Bretter:3,Stein:1},w:1,out:['Getreide'],d:'Bestellt große Äcker (bis zu 36 Felder) rund um den Hof – wird es eng, sucht er weiter draußen.'},
+ bauer:{n:'Bauernhof',cost:{Bretter:3,Stein:1},w:1,out:['Getreide'],d:'Bestellt bis zu 6 große Äcker (je 3×3) rund um den Hof – wird es eng, sucht er weiter draußen.'},
  muehle:{n:'Mühle',f:1,cost:{Bretter:3,Stein:2},w:1,inp:['Getreide'],out:['Mehl'],d:'Getreide → Mehl'},
  brunnen:{n:'Brunnen',cost:{Stein:2},w:1,out:['Wasser'],d:'Schöpft Wasser.'},
  scheune:{n:'Scheune',f:1,cost:{Bretter:4,Stein:1},d:'Zweites Lager. Träger bringen Waren ins nächstgelegene Lager – kurze Wege im großen Dorf.'},
@@ -263,7 +263,7 @@ function* enter(s,b){if(b.dead)return false;if(s.at===b.ix&&s.inside)return true
  const ok=yield* walkPx(s,x,y);if(!ok){s.x=x;s.y=y}if(b.dead)return false;s.inside=true;s.at=b.ix;return true}
 function nearestHome(s){let best=lager(),bd=1e9;for(const b of G.b)if(!b.dead&&b.built&&B[b.type].cap){const[x,y]=doorPx(b),d=Math.hypot(x-s.x,y-s.y);if(d<bd){bd=d;best=b}}return best}
 function* sleep(s){s.act='geht schlafen';yield* enter(s,homeB(s)||nearestHome(s));s.act='schläft';while(nightNow())yield}
-const FMAX=36,nb4=i=>{const x=i%W,o=[];if(x>0)o.push(i-1);if(x<W-1)o.push(i+1);if(i>=W)o.push(i-W);if(i<N-W)o.push(i+W);return o};
+const FMAX=54,plotOf=i=>{const x=i%W,y=(i/W)|0,ax=x-x%3,ay=y-y%3;if(ax+2>=W||ay+2>=H)return null;const o=[];for(let dy=0;dy<3;dy++)for(let dx=0;dx<3;dx++)o.push((ay+dy)*W+ax+dx);return o},nb4=i=>{const x=i%W,o=[];if(x>0)o.push(i-1);if(x<W-1)o.push(i+1);if(i>=W)o.push(i-W);if(i<N-W)o.push(i+W);return o};
 function tilesNear(b,r,f){const cx=b.x+1,cy=b.y+1,out=[];for(let y=Math.max(0,cy-r-1);y<Math.min(H,cy+r+1);y++)for(let x=Math.max(0,cx-r-1);x<Math.min(W,cx+r+1);x++){const i=y*W+x;if(Math.hypot(x+.5-cx,y+.5-cy)<=r&&f(i))out.push(i)}return out}
 function nearest(b,l){let bi=-1,bd=1e9;for(const i of l){const d=Math.hypot(i%W+.5-b.x-1,(i/W|0)+.5-b.y-1);if(d<bd){bd=d;bi=i}}return bi}
 const freeT=i=>!water[i]&&!occ[i]&&!door[i]&&tree[i]===0&&!rock[i]&&!ore[i]&&field[i]<0&&!resv[i]&&wear[i]<40;
@@ -272,7 +272,7 @@ const shore=i=>!water[i]&&!occ[i]&&waterNb(i)>=0;
 const ctr=i=>[(i%W+.5)*T,((i/W|0)+.5)*T];
 
 const rsv=(s,i)=>{resv[i]=1;s.ri=i},unrsv=(s,i)=>{resv[i]=0;s.ri=null};
-function* selfDeliver(s,b,g){if((b.out[g]||0)-(b.outR[g]||0)<=0){b.note='Lager voll – Träger kommt';s.act='wartet auf den Träger';return false}b.note='';b.out[g]--;s.carry=g;s.act=`bringt ${g} selbst ins Lager`;yield* enter(s,nearSt(s.x,s.y));G.stock[g]++;s.carry=null;return true}
+function* selfDeliver(s,b,g){const av=(b.out[g]||0)-(b.outR[g]||0);if(av<=0){b.note='Lager voll – Träger kommt';s.act='wartet auf den Träger';return false}const n=Math.min(3,av);b.note='';b.out[g]-=n;s.carry=g;s.act=n>1?`bringt ${n}× ${g} selbst ins Lager`:`bringt ${g} selbst ins Lager`;yield* enter(s,nearSt(s.x,s.y));G.stock[g]+=n;s.carry=null;return true}
 function* gather(s,b,i,t,anim,good,after,acts,face){rsv(s,i);s.act=acts[0];const ok=yield* walkTile(s,i);if(!ok){unrsv(s,i);return false}
  [s.tx,s.ty]=face!=null?ctr(face):ctr(i);s.act=acts[1];
  yield* wait(s,t*hs(s),anim);s.tx=null;unrsv(s,i);const got=after(i);if(got)s.carry=good;s.act=acts[2];
@@ -309,16 +309,26 @@ const JOBS={
  *fischer(s,b){yield* enter(s,b);if((b.out.Fisch||0)>=3)return yield* selfDeliver(s,b,'Fisch');
   const i=nearest(b,tilesNear(b,26,i=>shore(i)&&!resv[i]));if(i<0){b.note='Kein Ufer in der Gegend';s.act='findet kein Ufer';return false}
   b.note='';return yield* gather(s,b,i,7,'fish','Fisch',()=>Math.random()<.8,['geht ans Ufer','angelt','bringt Fisch heim'],waterNb(i))},
- *bauer(s,b){yield* enter(s,b);if((b.out.Getreide||0)>=3)return yield* selfDeliver(s,b,'Getreide');
-  const mine=i=>fOwn[i]===b.ix+1||fOwn[i]===0||G.b[fOwn[i]-1].dead;const ripe=tilesNear(b,12,i=>field[i]===2&&!resv[i]&&mine(i));
-  if(ripe.length){b.note='';const i0=nearest(b,ripe);rsv(s,i0);s.act='geht aufs Feld';const ok=yield* walkTile(s,i0);if(!ok){unrsv(s,i0);return false}
-   let got=0;const todo=[i0];while(todo.length&&got<4){const i=todo.shift();if(field[i]!==2||(i!==i0&&(resv[i]||!mine(i))))continue;[s.tx,s.ty]=ctr(i);s.act='mäht Getreide';yield* wait(s,2.2*hs(s),'scythe');if(field[i]===2){field[i]=-1;got++}for(const j of nb4(i))if(field[j]===2&&!todo.includes(j))todo.push(j)}
-   s.tx=null;unrsv(s,i0);if(got)s.carry='Getreide';s.act='trägt die Garben heim';yield* enter(s,b);if(!b.dead)b.out.Getreide=(b.out.Getreide||0)+got;s.carry=null;s.act='ruht kurz aus';yield* wait(s,1.2);return true}
-  const n=tilesNear(b,12,i=>field[i]>=0&&fOwn[i]===b.ix+1).length;let l=[];for(const r of[2,3,4,5,6,7,9,11,12]){l=tilesNear(b,r,freeT);if(l.length)break}
-  {const adj=l.filter(i=>nb4(i).some(j=>field[j]>=0&&fOwn[j]===b.ix+1));if(adj.length)l=adj}
-  if(n>=FMAX||!l.length){b.note=n?'Getreide wächst …':'Kein Platz für Felder';s.act=n?'wartet auf die Ernte':'findet keinen Acker';return false}
-  b.note='';const i=nearest(b,l);rsv(s,i);s.act='geht aufs Feld';const ok=yield* walkTile(s,i);if(!ok){unrsv(s,i);return false}
-  unrsv(s,i);let k=0;const todo=[i];while(todo.length&&k<4&&n+k<FMAX){const t=todo.shift();if(!freeT(t)||Math.hypot((t%W)+.5-b.x-1,((t/W)|0)+.5-b.y-1)>12)continue;[s.tx,s.ty]=ctr(t);s.act='pflügt und sät';yield* wait(s,2*hs(s),'dig');if(freeT(t)){field[t]=1;fieldG[t]=0;fOwn[t]=b.ix+1;k++}for(const j of nb4(t))if(!todo.includes(j))todo.push(j)}s.tx=null;s.act='geht heim';yield* enter(s,b);yield* wait(s,1);return true},
+ *bauer(s,b){yield* enter(s,b);if((b.out.Getreide||0)>=12)return yield* selfDeliver(s,b,'Getreide');const idle=function*(){if((b.out.Getreide||0)-(b.outR.Getreide||0)>0)return yield* selfDeliver(s,b,'Getreide');return false};
+  const mine=i=>fOwn[i]===b.ix+1||fOwn[i]===0||G.b[fOwn[i]-1].dead;const ripe=tilesNear(b,13,i=>field[i]===2&&!resv[i]&&mine(i));
+  if(ripe.length){b.note='';const i0=nearest(b,ripe),pl=plotOf(i0);if(!pl)return false;const mid=pl[4];rsv(s,mid);s.act='geht aufs Feld';const ok=yield* walkTile(s,mid);unrsv(s,mid);if(!ok)return false;
+   s.act='mäht Getreide';for(let q=0;q<9;q+=3){[s.tx,s.ty]=ctr(pl[q]);yield* wait(s,2.4*hs(s),'scythe')}
+   let got=0;for(const i of pl)if(field[i]===2){field[i]=0;fieldG[i]=0;got++}got=Math.ceil(got*5/9);
+   s.tx=null;if(got)s.carry='Getreide';s.act='trägt die Garben heim';yield* enter(s,b);if(!b.dead)b.out.Getreide=(b.out.Getreide||0)+got;s.carry=null;s.act='ruht kurz aus';yield* wait(s,1.2);return true}
+  let t=null;const fal=tilesNear(b,13,i=>field[i]===0&&mine(i)&&!resv[i]);
+  if(fal.length)t=plotOf(nearest(b,fal));
+  if(!t){const n=tilesNear(b,13,i=>field[i]>=0&&fOwn[i]===b.ix+1).length;
+   if(n+9>FMAX){b.note='Getreide wächst …';s.act='wartet auf die Ernte';return yield* idle()}
+   const newP=a=>{const p=plotOf(a);return p&&p[0]===a&&p.every(freeT)};
+   let cand=[];for(const r of[4,6,8,10,12]){cand=tilesNear(b,r,newP);if(cand.length)break}
+   if(!cand.length){b.note=n?'Getreide wächst …':'Kein Platz für Äcker (3×3 frei nötig)';s.act=n?'wartet auf die Ernte':'findet keinen Acker';return yield* idle()}
+   {const adj=cand.filter(a=>plotOf(a).some(i=>nb4(i).some(j=>field[j]>=0&&fOwn[j]===b.ix+1)));if(adj.length)cand=adj}
+   t=plotOf(nearest(b,cand))}
+  b.note='';const mid=t[4];rsv(s,mid);s.act='geht aufs Feld';const ok=yield* walkTile(s,mid);unrsv(s,mid);if(!ok)return false;
+  for(const i of t)resv[i]=1;
+  s.act='pflügt und sät';for(let q=0;q<9;q+=3){[s.tx,s.ty]=ctr(t[q]);yield* wait(s,2.6*hs(s),'dig')}
+  for(const i of t){resv[i]=0;if((field[i]===0||(field[i]<0&&freeT(i)))){field[i]=1;fieldG[i]=0;fOwn[i]=b.ix+1}}
+  s.tx=null;s.act='geht heim';yield* enter(s,b);yield* wait(s,1);return true},
  *schule(s,b){yield* enter(s,b);const h=hour();if(h>=7.5&&h<14){b.working=true;s.act='unterrichtet '+G.s.filter(k=>k.at===b.ix&&k.inside&&k.age<15).length+' Kinder';yield* wait(s,3);b.working=false;return true}s.act='bereitet den Unterricht vor';yield* wait(s,4);return true},
  *gasthaus(s,b){yield* enter(s,b);b.meals=b.meals||0;const ing=['Brot','Fisch','Wurst'].filter(g=>b.inp[g]>0);
   if(!evening()&&b.meals<14&&ing.length){b.working=true;s.act=ing.length===3?'kocht ein Festessen':ing.length===2?'kocht '+(ing.includes('Wurst')?'Brotzeit mit Wurst':'Fischsuppe mit Brot'):ing[0]==='Fisch'?'brät Fisch':ing[0]==='Wurst'?'brät Würstl':'macht Brotzeit';yield* wait(s,6*hs(s));b.working=false;if(b.dead)return true;
@@ -455,12 +465,13 @@ function life(st){const dy=(G.time-G.lastT)/DAY;G.lastT=G.time;
    if(old==='k'){s.job='traeger';s.ai=carrierAI(s);toast(`${s.name} ist erwachsen und packt jetzt mit an`)}
    else if(sg==='s'){if(s.job!=='traeger'&&s.job!=='schule'&&xpOf(s)>=.6&&s.age<65){s.stg='a'}else if(s.job==='schule'){}else{for(const b of G.b)if(b.worker===s)b.worker=null;s.job='rentner';s.ai=seniorAI(s);toast(`${s.name} geht mit ${Math.floor(s.age)} in Rente`)}}}}
  // Wohnungen
+ for(const b of G.b){if(b.dead||!b.built||!B[b.type].cap)continue;const r=G.s.filter(x=>x.home===b.ix);let over=r.length-capOf(b);if(over<=0)continue;r.sort((x,y)=>(x.partner?1:0)-(y.partner?1:0)||(y.age>=15)-(x.age>=15));for(const x of r){if(over<=0)break;if(x.age<15&&x.mom&&x.mom.home===b.ix)continue;const h=findHome(1);x.home=h&&h!==b?h.ix:null;over--}}
  for(const s of G.s)if(!homeB(s)){const h=findHome(1);if(h)s.home=h.ix}
  for(const s of G.s){if(!s.f||!s.partner)continue;const h=homeB(s);if(h&&h.type==='wohnhaus')continue;const fam=G.s.filter(k=>k===s||k===s.partner||((k.mom===s)&&k.age<15));const nh=G.b.find(b=>!b.dead&&b.built&&b.type==='wohnhaus'&&capOf(b)-residents(b)>=fam.length);if(nh)for(const k of fam)k.home=nh.ix}
  if(nightNow())return;
  // Paare finden
  const single=G.s.filter(s=>s.age>=18&&s.age<50&&!s.partner);const fs=single.filter(s=>s.f),ms=single.filter(s=>!s.f);
- const kir=G.b.some(b=>!b.dead&&b.built&&b.type==='kirche'&&b.worker);if(fs.length&&ms.length&&Math.random()<st*.03*(kir?2:1)){const a=rnd(fs),b=rnd(ms);if(!a.mom||!b.mom||(a.mom!==b.mom&&a.dad!==b.dad)){a.partner=b;b.partner=a;const h=G.b.find(x=>!x.dead&&x.built&&x.type==='wohnhaus'&&capOf(x)-residents(x)>=2);if(h)a.home=b.home=h.ix;else b.home=a.home;toast(kir?`Hochzeit in der Kirche: ${a.name} und ${b.name}`:`Hochzeit! ${a.name} und ${b.name} sind jetzt ein Paar`)}}
+ const kir=G.b.some(b=>!b.dead&&b.built&&b.type==='kirche'&&b.worker);if(fs.length&&ms.length&&Math.random()<st*.03*(kir?2:1)){const a=rnd(fs),b=rnd(ms);if(!a.mom||!b.mom||(a.mom!==b.mom&&a.dad!==b.dad)){a.partner=b;b.partner=a;const h=G.b.find(x=>!x.dead&&x.built&&x.type==='wohnhaus'&&capOf(x)-residents(x)>=2);if(h)a.home=b.home=h.ix;else{const ha=homeB(a);if(ha&&capOf(ha)-residents(ha)>=1)b.home=a.home}toast(kir?`Hochzeit in der Kirche: ${a.name} und ${b.name}`:`Hochzeit! ${a.name} und ${b.name} sind jetzt ein Paar`)}}
  // Nachwuchs
  for(const m of G.s){if(!m.f||!m.partner||m.age<18||m.age>42||G.hungry||m.home!==m.partner.home)continue;const h=homeB(m);if(!h||capOf(h)-residents(h)<1)continue;
   const kids=G.s.filter(k=>k.mom===m).length;if(kids>=4)continue;
@@ -575,7 +586,7 @@ function updDeco(){const I=inst;
   if(ore[i]){const s=.6+.5*Math.min(1,ore[i]/20);m4.compose(v3.set(x,h+.08,z),q4.setFromEuler(eu.set(.2,i*.7,.1)),sc3.set(s*1.15,s*.85,s));I.oreA.setMatrixAt(i,m4);I.oreA.setColorAt(i,col.set(i%2?'#7a4a32':'#6b3f2c'));m4.compose(v3.set(x+.12*s,h+.3*s,z+.18*s),q4,sc3.set(1,1,1));I.oreB.setMatrixAt(i,m4);I.oreB.setColorAt(i,col.set('#e2b23a'))}else{I.oreA.setMatrixAt(i,m4.makeScale(0,0,0));I.oreB.setMatrixAt(i,m4)}
   if(rock[i]){const s=.55+.5*rock[i]/7;m4.compose(v3.set(x,h+.05,z),q4.setFromEuler(eu.set(.3,i,.2)),sc3.set(s*1.2,s*.8,s));I.rockA.setMatrixAt(i,m4);I.rockA.setColorAt(i,col.setHSL(.58,.04,.48+(i%5)*.03));m4.compose(v3.set(x+.25*s,h+.02,z+.18*s),q4.setFromEuler(eu.set(i,.4,0)),sc3.set(s,s*.7,s));I.rockB.setMatrixAt(i,m4);I.rockB.setColorAt(i,col.setHSL(.6,.05,.56))}
   else{I.rockA.setMatrixAt(i,m4.makeScale(0,0,0));I.rockB.setMatrixAt(i,m4)}
-  if(field[i]>=0){const g=field[i]===2?1:fieldG[i];m4.compose(v3.set(x,h,z),q4,sc3.set(1,.15+.85*g,1));I.crop.setMatrixAt(i,m4);I.crop.setColorAt(i,field[i]===2?col.set('#e2bc45'):col.setHSL(.27-.1*g*g,.55,.35+.1*g))}else I.crop.setMatrixAt(i,m4.makeScale(0,0,0))}
+  if(field[i]>0){const g=field[i]===2?1:fieldG[i];m4.compose(v3.set(x,h,z),q4,sc3.set(1,.15+.85*g,1));I.crop.setMatrixAt(i,m4);I.crop.setColorAt(i,field[i]===2?col.set('#e2bc45'):col.setHSL(.27-.1*g*g,.55,.35+.1*g))}else I.crop.setMatrixAt(i,m4.makeScale(0,0,0))}
  V.tuft.forEach(([x,z,s],k)=>{const i=tileAt(x*T,z*T),hide=occ[i]||water[i]||field[i]>=0||wear[i]>50||rock[i]||ore[i]||hAt(x,z)<-.08;m4.compose(v3.set(x,hAt(x,z)+.06,z),q4.setFromEuler(eu.set(0,s*6,(s-.5)*.4)),hide?sc3.set(0,0,0):sc3.set(1,.7+s,1));inst.tuft.setMatrixAt(k,m4);inst.tuft.setColorAt(k,col.setHSL(.24+s*.06,.5,.24+s*.1))});
  V.flower.forEach(([x,z,c],k)=>{const i=tileAt(x*T,z*T),hide=occ[i]||water[i]||field[i]>=0||wear[i]>25||hAt(x,z)<-.05;m4.compose(v3.set(x,hAt(x,z)+.08,z),q4,hide?sc3.set(0,0,0):sc3.set(1,1,1));inst.flower.setMatrixAt(k,m4);inst.flower.setColorAt(k,col.set(c))});
  for(const k in inst){inst[k].instanceMatrix.needsUpdate=true;if(inst[k].instanceColor)inst[k].instanceColor.needsUpdate=true}}
@@ -1083,7 +1094,7 @@ try{if(sessionStorage.getItem('kd_pulled')){sessionStorage.removeItem('kd_pulled
 let last=performance.now();
 function loop(now){const rdt=Math.min(.1,(now-last)/1000);last=now;if(!G.paused){let g=rdt*G.speed;while(g>0){const d=Math.min(.05,g);update(d);g-=d}}V.frame(now/1000,rdt);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
-window.__dorf={get G(){return G},update,B,mkB,canPlace,V};
+window.__dorf={get G(){return G},update,B,mkB,canPlace,V,field,fOwn};
 }
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
