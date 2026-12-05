@@ -152,14 +152,14 @@ h3{font-size:18px;color:var(--gold)}
   </div>
   <div class="row" id="nd" style="display:none"><button class="btn pri" id="ndn">Ja, neu anfangen</button><button class="btn" id="ndx">Abbrechen</button></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 33</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 34</small>
 </div></div>
 
 <script src="three.min.js"></script>
 <script>
 {
 /* =================== SIMULATION =================== */
-const T=32,W=56,H=56,N=W*H,DAY=360,SPEED=34;
+const T=32,W=56,H=56,N=W*H,DAY=600,SPEED=34;
 const GOODS=['Holz','Bretter','Stein','Fisch','Getreide','Mehl','Wasser','Brot','Wurst','Bier','Erz','Eisen','Werkzeug','Schwein'];
 const FOODS=['Brot','Fisch','Wurst'],TOOLJ=new Set(['holz','stein','fischer','bauer','saege','foerster','metzger','erzmine','schmied','werkzeug']);const TOOLN={holz:'eine Axt',stein:'eine Spitzhacke',fischer:'eine Angel',bauer:'eine Sense',saege:'eine Säge',foerster:'einen Spaten',metzger:'ein Messer',erzmine:'eine Spitzhacke',schmied:'einen Hammer',werkzeug:'eine Zange'};const hasTool=(s,j)=>!TOOLJ.has(j||s.job)||(s.tools||[]).includes(j||s.job);
 const foodSum=()=>FOODS.reduce((a,g)=>a+G.stock[g],0);
@@ -422,7 +422,7 @@ function* maybePub(s){if(!evening()||s.pubDay===dayNum())return false;s.pubDay=d
 function* childAI(s){for(;;){
  if(nightNow()){yield* sleep(s);continue}
  const h=hour(),sch=G.b.find(b=>!b.dead&&b.built&&b.type==='schule'&&b.worker);
- if(s.age>=6&&sch&&h>=8&&h<13.5){s.act='geht zur Schule';yield* enter(s,sch);if(sch.dead)continue;s.act='lernt in der Schule';while(hour()<13.5&&!nightNow()&&!sch.dead){const dt=yield;s.edu=Math.min(1,(s.edu||0)+dt/300)}continue}
+ if(s.age>=6&&sch&&h>=6.8&&h<13){s.act='geht zur Schule';yield* enter(s,sch);if(sch.dead)continue;s.act='lernt in der Schule';while(hour()<13.5&&!nightNow()&&!sch.dead){const dt=yield;s.edu=Math.min(1,(s.edu||0)+dt/1000)}continue}
  const home=homeB(s)||lager(),[hx,hy]=doorPx(home),gx=hx+(Math.random()-.5)*4*T,gy=hy+(.6+Math.random()*2.4)*T;
  if(pass(tileAt(gx,gy))){s.act=s.age<4?'tapst vor dem Haus herum':rnd(['spielt Fangen','spielt mit einem Stock','spielt Verstecken','jagt den Hühnern nach']);yield* walkPx(s,gx,gy)}
  yield* wait(s,1.5+Math.random()*3,s.age>=4&&Math.random()<.5?'play':null)}}
@@ -445,12 +445,12 @@ function newGame(hard){
  chron(`Ankunft: zwei Familien schlagen ihr Zeltlager auf – ${G.s.map(s=>s.name).join(", ")}`);V.center(lager());save();
 }
 let noSave=false;function save(){if(noSave)return;try{const bl=G.b.filter(b=>!b.dead),hi=s=>bl.indexOf(G.b[s.home]),si=s=>s?G.s.indexOf(s):-1;
- const js=JSON.stringify({v:2,ts:Date.now(),prio:G.prio,seed:G.seed,time:G.time,stock:G.stock,hungry:G.hungry,happy:G.happy,gs:G.st,go:G.goals,pr:G.pride,iq:G.immQ,ch:G.chron,
+ const js=JSON.stringify({v:3,ts:Date.now(),prio:G.prio,seed:G.seed,time:G.time,stock:G.stock,hungry:G.hungry,happy:G.happy,gs:G.st,go:G.goals,pr:G.pride,iq:G.immQ,ch:G.chron,
  tree:Array.from(tree,v=>Math.round(v*100)/100),rock:Array.from(rock),ore:Array.from(ore),field:Array.from(field),fieldG:Array.from(fieldG,v=>Math.round(v*100)/100),wear:Array.from(wear,v=>Math.round(v)),
  b:bl.map(b=>({t:b.type,x:b.x,y:b.y,built:b.built,prog:b.prog,have:b.have,inp:b.inp,out:b.out,me:b.meals||0,gr:b.graves||0,gn:b.gn||[],lv:b.lvl??1,up:b.upg?{L:b.upg.L,cost:b.upg.cost,have:b.upg.have,prog:b.upg.prog}:null})),
  people:G.s.map(s=>({n:s.name,f:s.f,a:+s.age.toFixed(3),d:+s.death.toFixed(1),sk:s.skin,h:s.hair,tr:s.trou,tu:s.tun,e:+(s.edu||0).toFixed(3),fu:+(s.fun||0).toFixed(2),fx:s.fixed?1:0,tl:s.tools||[],jb:s.job==='traeger'?(s.fixed?'t':-1):G.b.filter(b=>!b.dead).indexOf(G.b.find(b=>b.worker===s)),x:Object.fromEntries(Object.entries(s.xp||{}).map(([k,v])=>[k,+v.toFixed(3)])),ho:hi(s),p:si(s.partner),m:si(s.mom),da:si(s.dad),bv:s.bv?1:0}))});const old=localStorage.getItem('kleinesdorf1');if(old&&G.s.length)localStorage.setItem('kleinesdorf1_bak',old);if(G.s.length)localStorage.setItem('kleinesdorf1',js)}catch(e){}}
 function load(key='kleinesdorf1'){let d;try{d=JSON.parse(localStorage.getItem(key))}catch(e){}if(!d||!d.b)return false;
- V.clear();freshG(d.seed,d.time,d.stock);if(d.stock.Werkzeug==null)G.stock.Werkzeug=8;G.prio=d.prio||{};G.hungry=d.hungry;G.happy=d.happy??55;if(d.gs)G.st=d.gs;G.goals=d.go||[];G.pride=d.pr||0;G.immQ=d.iq||[];G.chron=d.ch||[];
+ V.clear();freshG(d.seed,(d.v||2)<3?d.time/360*DAY:d.time,d.stock);if(d.stock.Werkzeug==null)G.stock.Werkzeug=8;G.prio=d.prio||{};G.hungry=d.hungry;G.happy=d.happy??55;if(d.gs)G.st=d.gs;G.goals=d.go||[];G.pride=d.pr||0;G.immQ=d.iq||[];G.chron=d.ch||[];
  genWorld(d.seed);tree.set(d.tree);rock.set(d.rock);if(d.ore)ore.set(d.ore);field.set(d.field);fieldG.set(d.fieldG);wear.set(d.wear);V.world(d.seed);
  for(const o of d.b){const b=mkB(o.t,o.x,o.y,o.built);Object.assign(b,{prog:o.prog,have:o.have||{},inp:o.inp||{},out:o.out||{},meals:o.me||0,graves:o.gr||0,gn:o.gn||[],lvl:o.lv??1,upg:o.up?Object.assign(o.up,{inb:{},builder:null}):null});if((o.lv??1)!==1)V.rebuild(b);if(o.gr)V.graves(b)}
  const[x,y]=doorPx(lager()),P=()=>[x+(Math.random()-.5)*50,y+10+Math.random()*30];
@@ -499,12 +499,12 @@ function life(st){const dy=(G.time-G.lastT)/DAY;G.lastT=G.time;
  if(nightNow())return;
  // Paare finden
  const single=G.s.filter(s=>s.age>=18&&s.age<50&&!s.partner);const fs=single.filter(s=>s.f),ms=single.filter(s=>!s.f);
- const kir=G.b.some(b=>!b.dead&&b.built&&b.type==='kirche'&&b.worker);if(fs.length&&ms.length&&Math.random()<st*.03*(kir?2:1)){const a=rnd(fs),b=rnd(ms);if(!a.mom||!b.mom||(a.mom!==b.mom&&a.dad!==b.dad)){a.partner=b;b.partner=a;const h=G.b.find(x=>!x.dead&&x.built&&x.type==='wohnhaus'&&capOf(x)-residents(x)>=2);if(h)a.home=b.home=h.ix;else{const ha=homeB(a);if(ha&&capOf(ha)-residents(ha)>=1)b.home=a.home}G.st.wed++;if(kir)G.st.cwed++;toast(kir?`Hochzeit in der Kirche: ${a.name} und ${b.name}`:`Hochzeit! ${a.name} und ${b.name} sind jetzt ein Paar`);chron(kir?`Hochzeit in der Kirche: ${a.name} und ${b.name}`:`Hochzeit: ${a.name} und ${b.name}`)}}
+ const kir=G.b.some(b=>!b.dead&&b.built&&b.type==='kirche'&&b.worker);if(fs.length&&ms.length&&Math.random()<st*.018*(kir?2:1)){const a=rnd(fs),b=rnd(ms);if(!a.mom||!b.mom||(a.mom!==b.mom&&a.dad!==b.dad)){a.partner=b;b.partner=a;const h=G.b.find(x=>!x.dead&&x.built&&x.type==='wohnhaus'&&capOf(x)-residents(x)>=2);if(h)a.home=b.home=h.ix;else{const ha=homeB(a);if(ha&&capOf(ha)-residents(ha)>=1)b.home=a.home}G.st.wed++;if(kir)G.st.cwed++;toast(kir?`Hochzeit in der Kirche: ${a.name} und ${b.name}`:`Hochzeit! ${a.name} und ${b.name} sind jetzt ein Paar`);chron(kir?`Hochzeit in der Kirche: ${a.name} und ${b.name}`:`Hochzeit: ${a.name} und ${b.name}`)}}
  // Nachwuchs
  const LQ=lifeQ().q;
  for(const m of G.s){if(!m.f||!m.partner||m.age<18||m.age>42||G.hungry||m.home!==m.partner.home)continue;const h=homeB(m);if(!h||capOf(h)-residents(h)<1)continue;
   const kids=G.s.filter(k=>k.mom===m).length;if(kids>=4)continue;
-  if(Math.random()<st*.005*(G.happy/60)*LQ){const d=m.partner,[x,y]=doorPx(h);const c=mkS(x,y,{age:0,mom:m,dad:d,home:h.ix,skin:rnd([m.skin,d.skin]),hair:rnd([m.hair,d.hair]),bv:true});G.st.births++;toast(`Nachwuchs: ${c.name} – Kind von ${m.name} und ${d.name}`);chron(`Geburt: ${c.name}, Kind von ${m.name} und ${d.name}`)}}
+  if(Math.random()<st*.003*(G.happy/60)*LQ){const d=m.partner,[x,y]=doorPx(h);const c=mkS(x,y,{age:0,mom:m,dad:d,home:h.ix,skin:rnd([m.skin,d.skin]),hair:rnd([m.hair,d.hair]),bv:true});G.st.births++;toast(`Nachwuchs: ${c.name} – Kind von ${m.name} und ${d.name}`);chron(`Geburt: ${c.name}, Kind von ${m.name} und ${d.name}`)}}
  // Zuzug
  const free=capTotal()-G.s.length,food=foodSum();
  const forced=G.immQ.length&&free>0;if(forced||(free>0&&!G.hungry&&food>=6&&G.happy>55&&(lager().lvl??1)>=1)){G.growT+=st;if(forced||G.growT>G.nextImm){G.growT=0;G.nextImm=700+Math.random()*900;const fq=forced?G.immQ.shift():null,pair=free>=2&&(fq==='p'||(!fq&&Math.random()<.4)),h=findHome(pair?2:1),[x,y]=doorPx(h||lager());const tr=rnd(['holz','stein','fischer','bauer','baecker','muehle','saege','foerster','brunnen']),s=mkS(x,y,{home:h?h.ix:0,age:20+Math.random()*12,xp:{[tr]:.4+Math.random()*.3}});
@@ -523,7 +523,7 @@ function requestJob(s,t){s.multi=false;if(t!=='traeger'&&!hasTool(s,t.type)&&G.s
 function update(dt){
  G.time+=dt*(nightNow()?3:1);
  for(let i=0;i<N;i++){if(tree[i]>0&&tree[i]<1)tree[i]=Math.min(1,tree[i]+dt/110);if(field[i]===1&&(fieldG[i]+=dt/60)>=1)field[i]=2}
- for(const s of G.s){const j=s.job;if(j!=='kind'&&j!=='rentner'){s.xp=s.xp||{};const act=j==='traeger'?(s.task||s.carry||s.role==='bau'):!nightNow()&&s.act!=='schläft'&&!/Gasthaus|schlafen/.test(s.act);if(act){const o=s.xp[j]||0,n=Math.min(1,o+dt*(1+.5*(s.edu||0))/(j==='traeger'?4200:3700));s.xp[j]=n;if(LVL(o)!==LVL(n))toast(`${s.name} ist jetzt ${LVL(n)==='Meister'?(s.f?'Meisterin':'Meister'):LVL(n)==='Geselle'?(s.f?'Gesellin':'Geselle'):'Lehrling'} – ${JOBN[j][s.f?1:0]}`)}for(const k in s.xp)if(k!==j&&s.xp[k]>0&&!(s.multi&&G.b.some(b=>b.worker===s&&b.type===k)))s.xp[k]=Math.max(0,s.xp[k]-dt/9000)}
+ for(const s of G.s){const j=s.job;if(j!=='kind'&&j!=='rentner'){s.xp=s.xp||{};const act=j==='traeger'?(s.task||s.carry||s.role==='bau'):!nightNow()&&s.act!=='schläft'&&!/Gasthaus|schlafen/.test(s.act);if(act){const o=s.xp[j]||0,n=Math.min(1,o+dt*(1+.5*(s.edu||0))/(j==='traeger'?7000:6200));s.xp[j]=n;if(LVL(o)!==LVL(n))toast(`${s.name} ist jetzt ${LVL(n)==='Meister'?(s.f?'Meisterin':'Meister'):LVL(n)==='Geselle'?(s.f?'Gesellin':'Geselle'):'Lehrling'} – ${JOBN[j][s.f?1:0]}`)}for(const k in s.xp)if(k!==j&&s.xp[k]>0&&!(s.multi&&G.b.some(b=>b.worker===s&&b.type===k)))s.xp[k]=Math.max(0,s.xp[k]-dt/15000)}
   if(s.pending&&!s.task)applyJob(s,s.pending);const ox=s.x,oy=s.y;const r=s.ai.next(dt);if(s.x!==ox||s.y!==oy){s.vx=s.x-ox;s.vy=s.y-oy}if(r.done){s.job=jobFor(s);s.inside=false;s.ai=aiFor(s)}}
  G.acc+=dt;if(G.acc<.5)return;const st=G.acc;G.acc=0;
  for(let i=0;i<N;i++)if(wear[i]>0)wear[i]*=.9996;
