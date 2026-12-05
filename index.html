@@ -129,6 +129,7 @@ h3{font-size:18px;color:var(--gold)}
 #menu dt{color:var(--gold);font-weight:700}
 #menu dd{margin:0}
 #menu small{display:block;color:var(--mut);margin-top:12px;font-size:12.5px}
+#sync p{margin:6px 0;color:var(--mut);font-size:14.5px}#sync a{color:var(--gold)}#sync input{font:inherit;font-size:16px;width:100%;margin-top:8px;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--txt)}#sync ol{margin:6px 0 4px;padding-left:20px;font-size:14.5px;color:var(--mut)}
 </style>
 <div id="menu" role="dialog" aria-modal="true"><div class="box">
   <h2>Kleines Dorf</h2>
@@ -146,6 +147,7 @@ h3{font-size:18px;color:var(--gold)}
     <button class="btn" id="neu">Neues Dorf</button>
   </div>
   <div class="row" id="nd" style="display:none"><button class="btn pri" id="ndn">Ja, neu anfangen</button><button class="btn" id="ndx">Abbrechen</button></div>
+  <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
   <small>Spielstand wird automatisch auf diesem Gerät gespeichert.</small>
 </div></div>
 
@@ -401,8 +403,8 @@ function newGame(hard){
   for(const ka of kids)mkS(...P(),{age:ka+Math.random()*.5,mom:m,dad:v,skin:rnd([m.skin,v.skin]),hair:rnd([m.hair,v.hair])})}
  V.center(lager());save();
 }
-function save(){try{const bl=G.b.filter(b=>!b.dead),hi=s=>bl.indexOf(G.b[s.home]),si=s=>s?G.s.indexOf(s):-1;
- const js=JSON.stringify({v:2,prio:G.prio,seed:G.seed,time:G.time,stock:G.stock,hungry:G.hungry,happy:G.happy,
+let noSave=false;function save(){if(noSave)return;try{const bl=G.b.filter(b=>!b.dead),hi=s=>bl.indexOf(G.b[s.home]),si=s=>s?G.s.indexOf(s):-1;
+ const js=JSON.stringify({v:2,ts:Date.now(),prio:G.prio,seed:G.seed,time:G.time,stock:G.stock,hungry:G.hungry,happy:G.happy,
  tree:Array.from(tree,v=>Math.round(v*100)/100),rock:Array.from(rock),ore:Array.from(ore),field:Array.from(field),fieldG:Array.from(fieldG,v=>Math.round(v*100)/100),wear:Array.from(wear,v=>Math.round(v)),
  b:bl.map(b=>({t:b.type,x:b.x,y:b.y,built:b.built,prog:b.prog,have:b.have,inp:b.inp,out:b.out,me:b.meals||0,gr:b.graves||0,gn:b.gn||[],lv:b.lvl??1,up:b.upg?{L:b.upg.L,cost:b.upg.cost,have:b.upg.have,prog:b.upg.prog}:null})),
  people:G.s.map(s=>({n:s.name,f:s.f,a:+s.age.toFixed(3),d:+s.death.toFixed(1),sk:s.skin,h:s.hair,tr:s.trou,tu:s.tun,e:+(s.edu||0).toFixed(3),fu:+(s.fun||0).toFixed(2),fx:s.fixed?1:0,tl:s.tools||[],jb:s.job==='traeger'?(s.fixed?'t':-1):G.b.filter(b=>!b.dead).indexOf(G.b.find(b=>b.worker===s)),x:Object.fromEntries(Object.entries(s.xp||{}).map(([k,v])=>[k,+v.toFixed(3)])),ho:hi(s),p:si(s.partner),m:si(s.mom),da:si(s.dad)}))});const old=localStorage.getItem('kleinesdorf1');if(old&&G.s.length)localStorage.setItem('kleinesdorf1_bak',old);if(G.s.length)localStorage.setItem('kleinesdorf1',js)}catch(e){}}
@@ -1003,17 +1005,42 @@ $('ovc').onclick=e=>{const pr=e.target.closest('[data-pr]');if(pr){const g=pr.da
  else{const s=G.s.find(x=>x.ix==r.dataset.s);if(!s)return;G.sel=null;G.selS=s;G.follow=s}showInfo()};
 for(const t of document.querySelectorAll('#ov [data-t]'))t.onclick=()=>{ovTab=t.dataset.t;for(const u of document.querySelectorAll('#ov [data-t]'))u.classList.toggle('on',u===t);$('ovc').scrollTop=0;ovRender()};
 $('ovb').onclick=()=>{closeSheet();const o=$('ov');if(o.style.display==='flex'){o.style.display='none';return}o.style.display='flex';ovRender()};$('ovx').onclick=()=>$('ov').style.display='none';
-$('men').onclick=()=>{$('menu').style.display='flex';$('nd').style.display='none';$('neu').style.display=''};
+$('men').onclick=()=>{renderSync();$('menu').style.display='flex';$('nd').style.display='none';$('neu').style.display=''};
 $('go').onclick=()=>{$('menu').style.display='none';try{localStorage.setItem('kleinesdorf_seen','1')}catch(e){}};
 $('neu').onclick=()=>{$('neu').style.display='none';$('nd').style.display='flex'};
 $('ndn').onclick=()=>{cancelPlace();G.sel=G.selS=G.follow=null;showInfo();newGame();V.syncAnimals();$('menu').style.display='none';$('nd').style.display='none';$('neu').style.display='';toast('Ankunft: Zelte aufgeschlagen – jetzt geht es los')};$('ndx').onclick=()=>{$('nd').style.display='none';$('neu').style.display=''};
-addEventListener('resize',()=>{V.resize();placePanels()});document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+addEventListener('resize',()=>{V.resize();placePanels()});document.addEventListener('visibilitychange',()=>{if(document.hidden){save();syncPush()}});
+
+/* ---------- Abgleich über ein privates GitHub-Gist ---------- */
+const SY={get(){try{return JSON.parse(localStorage.getItem('kd_sync'))||{}}catch(e){return{}}},set(o){try{localStorage.setItem('kd_sync',JSON.stringify(o))}catch(e){}}};
+const canSync=/github\.io$/.test(location.hostname)||location.hostname==='localhost',FN='kleines-dorf-spielstand.json';
+let syncBusy=false,pulled=false,syncErr='';
+async function gh(path,opt={},tok){const r=await fetch('https://api.github.com'+path,Object.assign({},opt,{headers:{Authorization:'Bearer '+(tok||SY.get().token),Accept:'application/vnd.github+json','Content-Type':'application/json'}}));if(!r.ok)throw new Error(r.status===401?'Schlüssel ungültig':r.status===404?'Gist nicht gefunden':'GitHub-Fehler '+r.status);return r.json()}
+async function gz(str){const st=new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'));const u=new Uint8Array(await new Response(st).arrayBuffer());let b='';for(let i=0;i<u.length;i+=0x8000)b+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(b)}
+async function ungz(b64){const u=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
+async function packSave(){save();const raw=localStorage.getItem('kleinesdorf1')||'{}';let ts=0;try{ts=JSON.parse(raw).ts||0}catch(e){}return{ts,body:JSON.stringify({v:1,ts,z:await gz(raw)})}}
+async function syncConnect(token){syncErr='';const list=await gh('/gists?per_page=100',{},token);let g=list.find(x=>x.files&&x.files[FN]);
+ if(!g){const p=await packSave();g=await gh('/gists',{method:'POST',body:JSON.stringify({description:'Kleines Dorf – Spielstand',public:false,files:{[FN]:{content:p.body}}})},token);SY.set({token,id:g.id,base:p.ts,last:Date.now()});pulled=true;toast('Abgleich eingerichtet – dein Dorf liegt jetzt in deinem GitHub-Konto');return}
+ SY.set({token,id:g.id,base:-1});await syncPull()}
+async function syncPull(){const c=SY.get();if(!c.id)return;const g=await gh('/gists/'+c.id),f=g.files[FN];if(!f){pulled=true;return}
+ let txt=f.content;if(f.truncated)txt=await(await fetch(f.raw_url)).text();const o=JSON.parse(txt);
+ if(o.ts&&o.ts!==c.base){const raw=await ungz(o.z);noSave=true;localStorage.setItem('kleinesdorf1',raw);c.base=o.ts;c.last=Date.now();SY.set(c);sessionStorage.setItem('kd_pulled','1');location.reload();return}
+ pulled=true;c.last=Date.now();SY.set(c);renderSync()}
+async function syncPush(){const c=SY.get();if(!canSync||!c.id||!pulled||syncBusy)return;syncBusy=true;try{const p=await packSave();await gh('/gists/'+c.id,{method:'PATCH',body:JSON.stringify({files:{[FN]:{content:p.body}}})});const n=SY.get();n.base=p.ts;n.last=Date.now();SY.set(n);syncErr=''}catch(e){syncErr=e.message}finally{syncBusy=false;renderSync()}}
+function renderSync(){const el=$('sync');if(!el)return;const c=SY.get();
+ if(!canSync){el.innerHTML=`<h3>Abgleich zwischen Geräten</h3><p>Ein gemeinsames Dorf auf Laptop und iPhone gibt es in der Version auf <b>pentri80.github.io/kleines-dorf</b>. Hier in Claude bleibt der Spielstand auf diesem Gerät.</p>`;return}
+ if(c.id){const t=c.last?new Date(c.last).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'–';el.innerHTML=`<h3>Abgleich aktiv</h3><p>Dein Dorf wird automatisch in deinem GitHub-Konto gesichert und auf deinen anderen Geräten geladen. Zuletzt abgeglichen: <b>${t}</b>${syncErr?` · <span class="bad">${syncErr}</span>`:''}</p><div class="row"><button class="btn" id="syn">Jetzt abgleichen</button><button class="btn" id="syx">Trennen</button></div>`;
+  $('syn').onclick=()=>{(pulled?syncPush():syncPull()).catch(e=>{syncErr=e.message;renderSync()})};$('syx').onclick=()=>{SY.set({});pulled=false;renderSync();toast('Abgleich getrennt – Spielstand bleibt auf diesem Gerät')};return}
+ el.innerHTML=`<h3>Ein Dorf auf allen Geräten</h3><p>Einmal pro Gerät einrichten, danach läuft alles von selbst im Hintergrund:</p><ol><li><a href="https://github.com/settings/tokens/new?scopes=gist&description=Kleines%20Dorf" target="_blank" rel="noopener">Schlüssel bei GitHub erstellen</a> – nur „gist“ ist angehakt, unten „Generate token“.</li><li>Den Schlüssel (beginnt mit ghp_) kopieren und hier einfügen.</li></ol><input id="syt" type="password" placeholder="ghp_…" autocomplete="off"><p class="bad" id="sye">${syncErr}</p><div class="row"><button class="btn pri" id="syc">Verbinden</button></div><p>Auf dem zweiten Gerät denselben Schlüssel eintragen – dann lädt es dein Dorf.</p>`;
+ $('syc').onclick=async()=>{const v=$('syt').value.trim();if(!v)return;$('syc').disabled=true;$('syc').textContent='Verbinde …';try{await syncConnect(v);renderSync()}catch(e){syncErr=e.message;renderSync()}}}
 
 G={b:[],s:[],stock:{},time:0};mkIcons();
 let ok=false;try{ok=load()}catch(e){console.error(e)}if(!ok){try{ok=load('kleinesdorf1_bak')}catch(e){}}if(!ok)newGame();else setTimeout(()=>toast(`Spielstand geladen – Tag ${Math.floor(G.time/DAY)+1}, ${G.s.length} Einwohner`),600);V.syncAnimals();buildBar();refreshBar();hud();placePanels();$('load').remove();
 let seen=null;try{seen=localStorage.getItem('kleinesdorf_seen')}catch(e){}if(!seen)$('menu').style.display='flex';
 let bc=0;setInterval(()=>{hud();refreshBar();if($('ov').style.display==='flex')ovRender();if(G.sel||G.selS)showInfo();const nb=G.b.filter(b=>b.built&&!b.dead).length;if(nb!==bc){bc=nb;V.syncAnimals()}},400);
 setInterval(save,10000);
+if(canSync){if(SY.get().id)syncPull().catch(e=>{syncErr=e.message});setInterval(()=>{if(!SY.get().id)return;if(!pulled)syncPull().catch(e=>{syncErr=e.message});else syncPush()},60000)}
+try{if(sessionStorage.getItem('kd_pulled')){sessionStorage.removeItem('kd_pulled');setTimeout(()=>toast('Neuester Spielstand aus der Cloud geladen'),1200)}}catch(e){}
 let last=performance.now();
 function loop(now){const rdt=Math.min(.1,(now-last)/1000);last=now;if(!G.paused){let g=rdt*G.speed;while(g>0){const d=Math.min(.05,g);update(d);g-=d}}V.frame(now/1000,rdt);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
