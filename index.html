@@ -18,7 +18,7 @@
    LAYOUT: schmale Statusleiste oben, ein Bauen-Knopf unten rechts, alles andere in Panels auf Abruf */
 :root{--glass:rgba(22,16,10,.84);--glass2:rgba(40,29,18,.92);--line:rgba(214,170,92,.45);--gold:#e2b664;--txt:#f1e6cf;--mut:#bfae8c;--bad:#ff9a78;--good:#a6d98f;color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#000;font:15px/1.4 "Source Sans 3",system-ui,sans-serif;color:var(--txt);user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
+html,body{margin:0;height:100%;min-height:100lvh;overflow:hidden;background:#000;font:15px/1.4 "Source Sans 3",system-ui,sans-serif;color:var(--txt);user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
 #c{position:fixed;left:0;top:0;width:100vw;height:100lvh;display:block}
 body::before{content:'';position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);z-index:5;pointer-events:none;background:#14100b;border-bottom:1px solid var(--line)}
 .hd{display:flex;align-items:center;gap:8px;justify-content:space-between}.hd h3{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nav{display:flex;align-items:center;gap:6px;flex:none}.nav small{opacity:.6;font-size:12px;min-width:34px;text-align:center}.nav .btn{min-width:36px;padding:2px 8px;font-size:18px}
@@ -150,7 +150,7 @@ h3{font-size:18px;color:var(--gold)}
   </div>
   <div class="row" id="nd" style="display:none"><button class="btn pri" id="ndn">Ja, neu anfangen</button><button class="btn" id="ndx">Abbrechen</button></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert.</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 27</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -1106,5 +1106,5 @@ requestAnimationFrame(loop);
 window.__dorf={get G(){return G},update,B,mkB,canPlace,V,field,fOwn};
 }
 </script>
-<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});</script>
 </body></html>
