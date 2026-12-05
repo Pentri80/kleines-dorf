@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Kleines Dorf">
-<meta name="theme-color" content="#2a1c10">
+<meta name="theme-color" content="#14100b">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
@@ -18,9 +18,9 @@
    LAYOUT: schmale Statusleiste oben, ein Bauen-Knopf unten rechts, alles andere in Panels auf Abruf */
 :root{--glass:rgba(22,16,10,.84);--glass2:rgba(40,29,18,.92);--line:rgba(214,170,92,.45);--gold:#e2b664;--txt:#f1e6cf;--mut:#bfae8c;--bad:#ff9a78;--good:#a6d98f;color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#8fb8d0;font:15px/1.4 "Source Sans 3",system-ui,sans-serif;color:var(--txt);user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font:15px/1.4 "Source Sans 3",system-ui,sans-serif;color:var(--txt);user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
 #c{position:fixed;left:0;top:0;width:100vw;height:100lvh;display:block}
-body::before{content:'';position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 10px);z-index:5;pointer-events:none;background:linear-gradient(rgba(10,8,6,.5),rgba(10,8,6,0))}
+body::before{content:'';position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);z-index:5;pointer-events:none;background:#14100b;border-bottom:1px solid var(--line)}
 .hd{display:flex;align-items:center;gap:8px;justify-content:space-between}.hd h3{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nav{display:flex;align-items:center;gap:6px;flex:none}.nav small{opacity:.6;font-size:12px;min-width:34px;text-align:center}.nav .btn{min-width:36px;padding:2px 8px;font-size:18px}
 .btn{font:inherit;font-weight:700;font-size:14px;letter-spacing:.02em;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.05);color:var(--txt);min-height:36px;min-width:40px;padding:4px 12px;cursor:pointer;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .btn.on,.btn.pri{background:linear-gradient(#ecc777,#c8923a);color:#24180c;border-color:#f3d48f}
@@ -34,7 +34,7 @@ h3{font-size:18px;color:var(--gold)}
 <div id="load" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:600 20px Cinzel,serif;color:#24180c">Das Dorf wird aufgebaut …</div>
 
 <style>
-#hud{position:fixed;left:max(6px,env(safe-area-inset-left));right:max(6px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 2px);z-index:5;padding:4px 8px 5px;border-radius:12px;border:1px solid var(--line);background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center}
+#hud{position:fixed;left:max(6px,env(safe-area-inset-left));right:max(6px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 6px);z-index:5;padding:4px 8px 5px;border-radius:12px;border:1px solid var(--line);background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center}
 #res{display:flex;gap:2px 10px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;grid-column:1/-1;grid-row:2}
 #res::-webkit-scrollbar{display:none}
 .chip{flex:none;display:flex;align-items:center;gap:3px;font-weight:700;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums;min-height:26px}
@@ -876,7 +876,7 @@ function light(){const h=hour(),nf=nightF();const el=Math.sin(Math.max(0,Math.mi
  sun.position.set(cam.tx-Math.cos(az)*25,4+el*30,cam.tz-12+Math.sin(az)*4);sun.intensity=nf>.95?.12:(.25+el*.75)*(1-nf*.85);
  sun.color.copy(sunDay).lerp(sunLow,Math.min(1,dusk));if(nf>.95){sun.position.set(cam.tx+10,25,cam.tz-8);sun.color.set(0x8fa8ff)}
  hemi.intensity=.7-nf*.45;tmp.copy(skyDay).lerp(skyDusk,Math.min(1,dusk*.8)).lerp(skyNight,nf);scene.background=tmp.clone();scene.fog.color.copy(tmp);
- winMat.emissiveIntensity=Math.min(1.4,nf*1.6+dusk*.3);document.body.style.background=tmp.getStyle()}
+ winMat.emissiveIntensity=Math.min(1.4,nf*1.6+dusk*.3)}
 
 /* ---------- Bildaufbau ---------- */
 let lastDeco=0,lastTer=0,smokeT=0;
