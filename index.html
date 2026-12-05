@@ -152,7 +152,7 @@ h3{font-size:18px;color:var(--gold)}
   </div>
   <div class="row" id="nd" style="display:none"><button class="btn pri" id="ndn">Ja, neu anfangen</button><button class="btn" id="ndx">Abbrechen</button></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 36</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 37</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -542,7 +542,7 @@ function update(dt){
  const FOOD=['fischer','bauer','muehle','brunnen','baecker','schweine','metzger'],low=G.hungry||foodSum()<G.s.length/2;
  const TL=['erzmine','schmied','werkzeug'],tlow=G.stock.Werkzeug<2,pr=b=>(low&&FOOD.includes(b.type)?2:0)+(tlow&&TL.includes(b.type)?1:0);const need=G.b.filter(b=>!b.dead&&b.built&&B[b.type].w&&b.worker==null).sort((a,c)=>pr(c)-pr(a));
  for(const b of need){let s=null;
-  if((b.type==='schule'||b.type==='kirche')&&ret.length)s=ret.pop();else{if(car.length<=keep||!free.length){const w=sharePartner(b);if(w){shareInto(b,w);toast(`${w.name} übernimmt zusätzlich ${B[b.type].n} – Kettenarbeit`)}else b.note='Kein freier Siedler – Wohnhaus bauen oder umsetzen';continue}const ht=x=>(x.tools||[]).includes(b.type)?2:0;free.sort((a,c)=>ht(a)+xpOf(a,b.type)-ht(c)-xpOf(c,b.type));s=free[free.length-1];
+  if((b.type==='schule'||b.type==='kirche')&&ret.length)s=ret.pop();else{if(car.length<=keep||!free.length){const w=sharePartner(b);if(w){shareInto(b,w);toast(`${w.name} übernimmt zusätzlich ${B[b.type].n} – Kettenarbeit`)}else b.note='Gerade niemand frei – übernimmt jemand, sobald das Dorf wächst';continue}const ht=x=>(x.tools||[]).includes(b.type)?2:0;free.sort((a,c)=>ht(a)+xpOf(a,b.type)-ht(c)-xpOf(c,b.type));s=free[free.length-1];
    free.pop();car.splice(car.indexOf(s),1)}b.note='';
   s.job=b.type;s.anim=null;s.tx=null;s.act='geht zur neuen Arbeit';b.worker=s;s.ai=workerAI(s,b)}
  {const fr=G.s.filter(x=>x.job==='traeger'&&!x.fixed&&!x.pending&&!x.task&&!x.carry);if(fr.length>keep){const sh=G.b.find(b=>!b.dead&&b.built&&b.worker&&b.worker.multi&&b!==b.worker.wb0);if(sh){const ow=sh.worker,s=fr[0];sh.worker=null;sh.working=false;if(ow.ri!=null){resv[ow.ri]=0;ow.ri=null}ow.ai=multiAI(ow);s.job=sh.type;s.act='übernimmt '+B[sh.type].n;sh.worker=s;s.ai=workerAI(s,sh);toast(`${s.name} übernimmt ${B[sh.type].n} – ${ow.name} wird entlastet`)}}}
@@ -1101,11 +1101,12 @@ function ovRender(){const c=$('ovc');let h='';
   if(famInfo().warn)h+=`<p class="bad">Das Dorf vergreist – Details unter „Ziele“.</p>`;
   if(sch.length&&!G.b.some(b=>!b.dead&&b.built&&b.type==='schule'))h+=`<p class="bad">${sch.length} Kinder im Schulalter – eine Schule macht sie später zu schnelleren Arbeitern.</p>`;
   if(!G.b.some(b=>!b.dead&&b.built&&b.type==='gasthaus'))h+=`<p class="sum">Ein Gasthaus hebt die Stimmung – gute Stimmung bringt mehr Kinder und flottere Arbeit.</p>`;
-  h+=`<h4>Arbeit</h4><div class="stats"><div class="st">Träger<b>${car.length}</b></div><div class="st">frei<b>${freeC}</b></div><div class="st${open>freeC+3?' bad':''}">offene Transporte<b>${open}</b></div><div class="st${noW.length?' bad':''}">fehlende Arbeiter<b>${noW.length}</b></div></div>`;
-  if(noW.length)h+=`<p class="bad">Ohne Arbeiter: ${noW.map(b=>B[b.type].n).join(', ')}. Alle freien Siedler sind schon verteilt – mehr Einwohner (Wohnhäuser, Essen) oder fest zugewiesene Träger umsetzen.</p>`;
-  if(open>freeC+3)h+=`<p class="bad">Die Träger kommen nicht hinterher. Mehr Siedler = mehr Träger: Wohnhäuser bauen und Essen bereithalten.</p>`;
+  h+=`<h4>Arbeit</h4><div class="stats"><div class="st">Träger<b>${car.length}</b></div><div class="st">frei<b>${freeC}</b></div><div class="st">offene Transporte<b>${open}</b></div><div class="st${noW.length?' bad':''}">fehlende Arbeiter<b>${noW.length}</b></div></div>`;
+  const bedsFree=capTotal()>G.s.length,fs=foodSum(),grow=[['freie Betten',bedsFree,'Wohnhaus bauen oder ausbauen'],['Essen im Lager (mind. 6)',fs>=6&&!G.hungry,'Essen herstellen'],['Stimmung über 55',G.happy>55,'Gasthaus, Schule, Kirche, abwechslungsreiches Essen'],['Lagerhaus statt Zeltlager',(lager().lvl??1)>=1,'Zeltlager zum Lagerhaus ausbauen']],miss=grow.filter(x=>!x[1]);
+  if(noW.length)h+=`<p class="sum">Ohne Arbeiter: ${noW.map(b=>B[b.type].n).join(', ')} – ${miss.length?'mehr Leute kommen erst, wenn unten alles erfüllt ist.':'Kettenarbeiter übernehmen das mit, bis das Dorf wächst.'}</p>`;
+  if(open>freeC+3)h+=`<p class="sum">Viel zu tragen (${open} offene Transporte). Was sofort hilft: wichtige Waren auf „Transport: hoch“ stellen, eine Scheune nahe den Betrieben bauen, Betriebe nah ans Lager setzen.</p>`;
+  h+=`<h4>Wachstum</h4><p class="sum">${miss.length?'Zuzug kommt nur, wenn alles erfüllt ist:':'Alles erfüllt – das Dorf wächst durch Kinder und gelegentlichen Zuzug. Das braucht etwas Zeit.'}</p><div class="kv" style="flex-direction:column;gap:2px">${grow.map(([n,ok,t])=>`<span>${ok?'<span class="ok">✓</span>':'<span class="bad">✗</span>'} ${n}${ok?'':` <small style="color:var(--mut)">– ${t}</small>`}</span>`).join('')}</div>`;
   if(!noW.length&&open<=freeC+3)h+=`<p class="ok">Arbeit und Transport sind gut besetzt.</p>`;
-  if(capTotal()<=G.s.length)h+=`<p class="sum">Alle Betten sind belegt – für mehr Siedler ein Wohnhaus bauen.</p>`;
   h+=`<p class="sum" style="opacity:.75">${bau.length} bauen gerade, ${busy.length-bau.length} tragen Waren.</p><h4>Alle Bewohner</h4>`;
   const ord=[...G.s].sort((a,b)=>b.age-a.age);
   h+=ord.map(s=>`<button class="rowb" data-s="${s.ix}" style="grid-template-columns:1fr auto"><b>${s.name} <small>${Math.floor(s.age)}</small></b><span class="c" style="font-weight:700;font-size:14px">${s.role==='bau'?(s.f?'Bauarbeiterin':'Bauarbeiter'):JOBN[s.job][s.f?1:0]}</span><small style="grid-column:1/-1">${s.act}</small>${xpRow(s)}</button>`).join('')}
