@@ -557,8 +557,13 @@ function buildWorld(seed){
   const g=nC(x,z);cA.setHSL(.24+g*.05,.42+g*.1,.3+g*.09+(r()-.5)*.03);if(wet>.05)cA.lerp(sand,Math.min(1,wet*2.2));if(wet>.55)cA.lerp(mud,Math.min(1,(wet-.55)*2.5));baseCol[k*3]=cA.r;baseCol[k*3+1]=cA.g;baseCol[k*3+2]=cA.b}
  tGeo.setAttribute('color',new TH.BufferAttribute(new Float32Array(baseCol),3));tGeo.computeVertexNormals();
  terr=mesh(tGeo,new TH.MeshLambertMaterial({vertexColors:true}),false);world.add(terr);
- const outer=new TH.MeshLambertMaterial({color:0x4d6e34});for(const[x,z,w,h]of[[W/2,-30,W+120,60],[W/2,H+30,W+120,60],[-30,H/2,60,H],[W+30,H/2,60,H]]){const m=new TH.Mesh(new TH.PlaneGeometry(w,h),outer);m.rotation.x=-Math.PI/2;m.position.set(x,0,z);m.receiveShadow=true;world.add(m)}
- wGeo=new TH.PlaneGeometry(W,H,56,56);wGeo.rotateX(-Math.PI/2);wGeo.translate(W/2,-.1,H/2);waterM=new TH.Mesh(wGeo,new TH.MeshPhongMaterial({color:0x2f72a3,transparent:true,opacity:.84,shininess:110,specular:0xbfd9ee,flatShading:true}));waterM.receiveShadow=true;world.add(waterM);
+ {const M=30,c2=new TH.Color(),c3=new TH.Color(),sand2=new TH.Color('#cfb985'),om=new TH.MeshLambertMaterial({vertexColors:true});
+  const oh=(x,z)=>{const ex=Math.max(0,Math.min(W,x)),ez=Math.max(0,Math.min(H,z)),d=Math.hypot(x-ex,z-ez),t=Math.min(1,d/7),sm=t*t*(3-2*t),he=hAt(ex,ez);return he*(1-sm)+sm*(.15+Math.max(0,nH(x*.7,z*.7)-.2)*1.6+Math.min(1.4,d*.04))};V.oh=oh;
+  for(const[x0,z0,x1,z1]of[[-M,-M,W+M,0],[-M,H,W+M,H+M],[-M,0,0,H],[W,0,W+M,H]]){const g=new TH.PlaneGeometry(x1-x0,z1-z0,(x1-x0)*SEG,(z1-z0)*SEG);g.rotateX(-Math.PI/2);g.translate((x0+x1)/2,0,(z0+z1)/2);const op=g.attributes.position,oc=new Float32Array(op.count*3);
+   for(let k=0;k<op.count;k++){const x=op.getX(k),z=op.getZ(k),h=oh(x,z);op.setY(k,h);const ex=Math.max(0,Math.min(W,x)),ez=Math.max(0,Math.min(H,z)),d=Math.hypot(x-ex,z-ez),q=(Math.round(ez*SEG))*VW+Math.round(ex*SEG);
+    const n=nC(x,z);c2.setHSL(.24+n*.05,.42+n*.1,.3+n*.09);if(h<.06)c2.lerp(sand2,Math.min(1,(.06-h)*6));if(h<-.25)c2.lerp(mud,Math.min(1,(-.25-h)*3));c3.setRGB(baseCol[q*3],baseCol[q*3+1],baseCol[q*3+2]);c3.lerp(c2,Math.min(1,d/5));c3.multiplyScalar(1-Math.min(.12,d*.006));oc[k*3]=c3.r;oc[k*3+1]=c3.g;oc[k*3+2]=c3.b}
+   g.setAttribute('color',new TH.BufferAttribute(oc,3));g.computeVertexNormals();const m=mesh(g,om,false);m.receiveShadow=true;world.add(m)}}
+ wGeo=new TH.PlaneGeometry(W+40,H+40,64,64);wGeo.rotateX(-Math.PI/2);wGeo.translate(W/2,-.1,H/2);waterM=new TH.Mesh(wGeo,new TH.MeshPhongMaterial({color:0x2f72a3,transparent:true,opacity:.84,shininess:110,specular:0xbfd9ee,flatShading:true}));waterM.receiveShadow=true;world.add(waterM);
  const mkI=(geo,n,mat,shadow)=>{const m=new TH.InstancedMesh(geo,mat||white,n);m.castShadow=shadow;m.receiveShadow=true;for(let k=0;k<n;k++){m.setMatrixAt(k,m4.makeScale(0,0,0));m.setColorAt(k,col.set(0xffffff))}world.add(m);return m};
  inst={trunk:mkI(cyl(.06,.1,.6,6).clone().translate(0,.3,0),N,0,true),leafA:mkI(ico(.42,2),N,0,true),leafB:mkI(ico(.28,1),N,0,true),conA:mkI(cone(.42,.7,7),N,0,true),conB:mkI(cone(.33,.6,7),N,0,true),conC:mkI(cone(.22,.5,7),N,0,true),
   oreA:mkI(dod(.34),N,0,true),oreB:mkI(sph(.05,6,4),N,0,false),rockA:mkI(dod(.32),N,0,true),rockB:mkI(dod(.18),N,0,true),crop:mkI(merge((()=>{const a=[];for(let i=0;i<4;i++)for(let j=0;j<4;j++){const x=-.33+i*.22+(j%2)*.05,z=-.33+j*.22;a.push(bx(.035,.36,.035,'#fff',x,.18,z,0,0,(i-j)*.05));a.push(P(sph(.035,5,4),'#fff',x,.38,z,1,1.8,1))}return a})()),N,0,false),
@@ -568,10 +573,13 @@ function buildWorld(seed){
  const rr=rngF(seed+9);V.tuft=[];for(let k=0;k<1800;k++){const x=rr()*W,z=rr()*H;V.tuft.push([x,z,rr()]);}
  V.flower=[];for(let k=0;k<500;k++){const x=rr()*W,z=rr()*H;V.flower.push([x,z,rnd(['#fff6d8','#f7d64a','#b48ae0','#f08a8a','#ffffff'])])}
  // Waldrand außerhalb der Karte
- const fr=[];for(let k=0;k<700;k++){let x,z;do{x=-14+rr()*(W+28);z=-14+rr()*(H+28)}while(x>-.5&&x<W+.5&&z>-.5&&z<H+.5);fr.push([x,z,rr()])}
- const ft=new TH.InstancedMesh(cyl(.06,.1,.6,6).clone().translate(0,.3,0),white,fr.length),fl=new TH.InstancedMesh(cone(.5,1.2,7).clone().translate(0,1.1,0),white,fr.length);
- fr.forEach(([x,z,s],k)=>{const sz=.9+s*.9;m4.compose(v3.set(x,0,z),q4.set(0,0,0,1),sc3.set(sz,sz,sz));ft.setMatrixAt(k,m4);fl.setMatrixAt(k,m4);ft.setColorAt(k,col.set('#6b4423'));fl.setColorAt(k,col.setHSL(.3+s*.06,.45,.18+s*.08))});
- ft.castShadow=fl.castShadow=true;world.add(ft,fl);
+ const fr=[];for(let k=0;k<4000&&fr.length<1700;k++){const x=-26+rr()*(W+52),z=-26+rr()*(H+52);if(x>-.4&&x<W+.4&&z>-.4&&z<H+.4)continue;const ex=Math.max(0,Math.min(W,x)),ez=Math.max(0,Math.min(H,z)),d=Math.hypot(x-ex,z-ez);if(d<1.5&&rr()<.6)continue;const h=V.oh(x,z);if(h<.05)continue;if(rr()>.5+d*.06)continue;fr.push([x,z,rr(),h])}
+ const fM={trunk:cyl(.06,.1,.6,6).clone().translate(0,.3,0),la:ico(.42,1),lb:ico(.28,1),ca:cone(.42,.7,7),cb:cone(.33,.6,7),cc:cone(.22,.5,7)},fI={};for(const k in fM){fI[k]=new TH.InstancedMesh(fM[k],white,fr.length);fI[k].receiveShadow=true;world.add(fI[k])}
+ fr.forEach(([x,z,u,h],k)=>{const sc=1.35*(.75+u*.5),con=((k*7)%10)<4,Z=()=>m4.makeScale(0,0,0);m4.compose(v3.set(x,h,z),q4.setFromEuler(eu.set(0,u*6,0)),sc3.set(sc,sc*(1+u*.2),sc));fI.trunk.setMatrixAt(k,m4);fI.trunk.setColorAt(k,col.set(con?'#5a3a22':'#6b4423'));
+  if(con){for(const[n,y]of[['ca',.55],['cb',.88],['cc',1.15]]){m4.compose(v3.set(x,h+y*sc,z),q4,sc3.set(sc,sc,sc));fI[n].setMatrixAt(k,m4);fI[n].setColorAt(k,col.setHSL(.33+u*.03,.5,.19+(n==='cc'?.06:n==='cb'?.03:0)))}fI.la.setMatrixAt(k,Z());fI.lb.setMatrixAt(k,Z())}
+  else{m4.compose(v3.set(x,h+.82*sc,z),q4,sc3.set(sc,sc*.9,sc));fI.la.setMatrixAt(k,m4);fI.la.setColorAt(k,col.setHSL(.27+u*.05,.5,.26+u*.04));m4.compose(v3.set(x-.1*sc,h+1.12*sc,z+.08*sc),q4,sc3.set(sc,sc,sc));fI.lb.setMatrixAt(k,m4);fI.lb.setColorAt(k,col.setHSL(.26,.5,.34));for(const n of['ca','cb','cc'])fI[n].setMatrixAt(k,Z())}});
+ for(const[k,th]of[['la',.03],['ca',.03],['cb',.03],['trunk',.02]]){const o=new TH.InstancedMesh(smooth(fI[k].geometry),olMat(th),fr.length);o.instanceMatrix=fI[k].instanceMatrix;o.frustumCulled=false;world.add(o)}
+ for(const k in fI){fI[k].frustumCulled=false;fI[k].castShadow=k!=='lb'&&k!=='cc'}
  decoDirty=true;updDeco();updTerrCol();
 }
 const jit=i=>[((i*928371)%1000)/1000-.5,((i*512927)%1000)/1000-.5];
