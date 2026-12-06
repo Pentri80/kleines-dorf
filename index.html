@@ -101,7 +101,7 @@ h3{font-size:18px;color:var(--gold)}
 <style>
 #ov{position:fixed;z-index:8;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 106px);bottom:calc(env(safe-area-inset-bottom) + 12px);max-width:560px;margin:0 auto;background:var(--glass2);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);display:none;flex-direction:column;overflow:hidden}
 #ov .tabs{display:flex;gap:6px;padding:10px;border-bottom:1px solid var(--line);align-items:center}
-#ov .tabs .btn[data-t]{flex:1 1 auto;padding:4px 6px;font-size:13px}
+#ov .tabs .btn[data-t]{flex:1 1 auto;padding:4px 4px;font-size:12.5px;min-width:0}
 .gl{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 10px;margin:6px 0;border:1px solid rgba(214,170,92,.22);border-radius:10px;background:rgba(255,255,255,.04)}.gl.done{border-color:var(--gold);background:rgba(226,182,100,.12)}.gl small{grid-column:1/-1;color:var(--mut)}
 .chr{display:grid;grid-template-columns:1fr;gap:1px;padding:6px 2px;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px}.chr small{color:var(--gold);padding-top:1px}
 #ovc{overflow:auto;padding:10px 14px 16px;-webkit-overflow-scrolling:touch}
@@ -123,7 +123,7 @@ h3{font-size:18px;color:var(--gold)}
 .st.bad b{color:var(--bad)}
 #ovc h4{font-size:13px;color:var(--mut);letter-spacing:.12em;text-transform:uppercase;font-family:"Source Sans 3",sans-serif;margin:16px 0 4px}
 </style>
-<div id="ov" role="dialog" aria-label="Dorfübersicht"><div class="tabs"><button class="btn on" data-t="v">Vorräte</button><button class="btn" data-t="g">Gebäude</button><button class="btn" data-t="b">Bewohner</button><button class="btn" data-t="z">Ziele</button><button class="btn" data-t="c">Chronik</button><button class="btn" id="ovx" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="ovc"></div></div>
+<div id="ov" role="dialog" aria-label="Dorfübersicht"><div class="tabs"><button class="btn" data-t="k">Karte</button><button class="btn on" data-t="v">Vorräte</button><button class="btn" data-t="g">Gebäude</button><button class="btn" data-t="b">Bewohner</button><button class="btn" data-t="z">Ziele</button><button class="btn" data-t="c">Chronik</button><button class="btn" id="ovx" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="ovc"></div></div>
 
 <style>
 #menu{position:fixed;inset:0;z-index:9;background:rgba(10,7,4,.7);display:none;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px)}
@@ -154,7 +154,7 @@ h3{font-size:18px;color:var(--gold)}
   </div>
   <div class="row" id="nd" style="display:none"><button class="btn pri" id="ndn">Ja, neu anfangen</button><button class="btn" id="ndx">Abbrechen</button></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 43</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 44</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -1223,7 +1223,22 @@ function xpRow(s){if(s.age<15)return s.edu>0?`<small style="grid-column:1/-1">Sc
  if(cur!=null){const top=cur>=1;r+=`<small style="grid-column:1/-1;color:var(--txt)"><b>${LVL(cur)}</b>${xbar(cur,'var(--gold)')}${Math.round(cur*100)} % ${top?'<span class="ok">ausgelernt</span>':nightNow()||/schläft|Gasthaus/.test(s.act)?'<span style="opacity:.7">ruht</span>':'<span class="ok">▲ lernt</span>'}</small>`}
  for(const[k,v]of old)r+=`<small style="grid-column:1/-1">${JOBN[k][s.f?1:0]}: ${LVL(v)}${xbar(v,'#b98a6a')}${Math.round(v*100)} % <span class="bad">▼ verlernt</span></small>`;
  return r}
+const MCAT={};for(const[n,ks]of CATS)for(const k of ks)MCAT[k]=n;
+const MCOL={'Jagen & Sammeln':'#c98a3a','Wohnen & Versorgung':'#d9534f','Holz & Stein':'#8a6a44','Ackerbau & Viehzucht':'#e2b23a','Gemeinschaft':'#9a6ad0','Metall & Werkzeug':'#6f8aa8','Handel & Handwerk':'#3aa39a'};
+function drawMap(){const cv=$('mapC');if(!cv)return;const sz=cv.width,k=sz/W,c=cv.getContext('2d');c.clearRect(0,0,sz,sz);const wi=season()===3;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;let col;if(water[i])col=wi?'#bcd6e4':'#3a7fb0';else if(isMt(i))col=mtn[i]>.55?'#d8d8d4':mtn[i]>.3?'#8d8a84':'#77736c';else if(field[i]>=0)col=field[i]===2?'#d9b23a':field[i]===1?'#7aa84a':'#7a5a3a';else if(wear[i]>15)col='#b89a68';else col=wi?'#e3e8ed':season()===2?'#a8a250':'#6aa84a';c.fillStyle=col;c.fillRect(x*k,y*k,k+.5,k+.5);
+  if(tree[i]>=.3){c.fillStyle=wi?'#7f9a88':season()===2?'#c98a2a':'#2f6b34';c.beginPath();c.arc((x+.5)*k,(y+.5)*k,k*.42*Math.min(1,tree[i]),0,Math.PI*2);c.fill()}else if(rock[i]){c.fillStyle='#c4c8cc';c.fillRect((x+.2)*k,(y+.2)*k,k*.6,k*.6)}else if(ore[i]){c.fillStyle='#b5673a';c.fillRect((x+.2)*k,(y+.2)*k,k*.6,k*.6)}}
+ for(const b of G.b){if(b.dead||!isSt(b))continue;c.strokeStyle='rgba(226,182,100,.85)';c.lineWidth=1.5;c.setLineDash([4,3]);c.beginPath();c.arc((b.x+1)*k,(b.y+1)*k,12*k,0,Math.PI*2);c.stroke();c.setLineDash([])}
+ for(const b of G.b){if(b.dead)continue;const st=isSt(b),col=st?'#e2b664':b.type==='lager'?'#e2b664':(MCOL[MCAT[b.type]]||'#ccc');c.globalAlpha=b.built?1:.5;c.fillStyle=col;c.fillRect(b.x*k,b.y*k,2*k,2*k);c.globalAlpha=1;c.lineWidth=st?2.5:1.2;c.strokeStyle=st?'#fff4d6':'rgba(0,0,0,.65)';c.strokeRect(b.x*k,b.y*k,2*k,2*k);
+  if(bwt(b)&&stDist(b.x,b.y)>12){c.strokeStyle='#ff4d4d';c.lineWidth=2;c.beginPath();c.arc((b.x+1)*k,(b.y+1)*k,1.6*k,0,Math.PI*2);c.stroke()}}
+ if(mapLayer==='p')for(const x of G.s){if(x.inside)continue;c.fillStyle=x.carry?'#fff':'#ffd27a';c.fillRect(x.x/T*k-1.5,x.y/T*k-1.5,3,3)}
+ const cx=V.cam.tx*k,cz=V.cam.tz*k,r=V.cam.d*.45*k;c.strokeStyle='#fff';c.lineWidth=2;c.strokeRect(cx-r*.6,cz-r,r*1.2,r*1.4)}
+let mapLayer='p';
 function ovRender(){const c=$('ovc');let h='';
+ if(ovTab==='k'){if(!$('mapC')){const w=Math.min(520,(c.clientWidth||340)-30),dpr=Math.min(2,devicePixelRatio||1);c.__h='';c.innerHTML=`<canvas id="mapC" width="${Math.round(w*dpr)}" height="${Math.round(w*dpr)}" style="width:100%;max-width:520px;aspect-ratio:1;border-radius:10px;display:block;margin:4px auto;touch-action:none;cursor:crosshair"></canvas><p class="sum" style="margin:6px 2px">Tippen springt zur Stelle. Goldene Kreise: Bereich der Lager (12 Felder). Rot umrandet: Betrieb mit weitem Weg. Punkte: Siedler unterwegs (weiß = trägt etwas).</p><div style="display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px">${Object.entries(MCOL).map(([n,col])=>`<span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${col};margin-right:4px"></span>${n}</span>`).join('')}<span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#e2b664;outline:2px solid #fff4d6;margin-right:4px"></span>Lager</span></div>`;
+   $('mapC').onclick=e=>{const r=e.target.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;V.cam.tx=x;V.cam.tz=y+.6;G.follow=null;$('ov').style.display='none'}}
+  drawMap();return}
+
  if(ovTab==='v'){const inB={},road={};for(const g of GOODS){inB[g]=0;road[g]=0}
   for(const b of G.b)if(!b.dead&&b.built&&!isSt(b)){for(const g in b.inp)inB[g]+=b.inp[g]||0;for(const g in b.out)inB[g]+=b.out[g]||0}
   for(const s of G.s)if(s.carry)road[s.carry]++;
