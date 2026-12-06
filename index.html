@@ -157,7 +157,7 @@ h3{font-size:18px;color:var(--gold)}
   </div>
   <div class="row" id="nd" style="display:none"><button class="btn pri" id="ndn">Ja, neu anfangen</button><button class="btn" id="ndx">Abbrechen</button></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 48</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 49</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -171,7 +171,7 @@ const GN={Kraeuter:'Kräuter'},gN=g=>GN[g]||g;
 const FOODS=['Brot','Fisch','Wurst','Wild','Beeren','Honig'],TOOLJ=new Set(['holz','stein','fischer','bauer','saege','foerster','metzger','erzmine','schmied','werkzeug']);const TOOLN={holz:'eine Axt',stein:'eine Spitzhacke',fischer:'eine Angel',bauer:'eine Sense',saege:'eine Säge',foerster:'einen Spaten',metzger:'ein Messer',erzmine:'eine Spitzhacke',schmied:'einen Hammer',werkzeug:'eine Zange'};const hasTool=(s,j)=>!TOOLJ.has(j||s.job)||(s.tools||[]).includes(j||s.job);
 const foodSum=()=>FOODS.reduce((a,g)=>a+G.stock[g],0);
 const B={
- lager:{n:'Lagerhaus',cost:{},cap:14,d:'Hier lagern alle Waren. Träger holen und bringen.'},
+ lager:{n:'Lagerhaus',cost:{},cap:4,d:'Hier lagern alle Waren. Träger holen und bringen. Im Notfall finden hier bis zu 4 Leute ein Bett.'},
  wohnhaus:{n:'Wohnhaus',cost:{Bretter:3,Stein:1},cap:6,d:'Zuhause für eine Familie – bis 6 Personen.'},
  holz:{n:'Holzfäller',cost:{Bretter:2},w:1,out:['Holz'],d:'Läuft zum nächsten großen Baum und fällt ihn.'},
  foerster:{n:'Förster',cost:{Bretter:2},w:1,r:11,d:'Pflanzt bei jedem Gang 3 junge Bäume im großen Kreis – reicht für 2–3 Holzfäller.'},
@@ -258,8 +258,9 @@ function canPlace(x,y){
  if(G.place==='erzmine'){let near=false;for(let dy=-3;dy<=4&&!near;dy++)for(let dx=-3;dx<=4&&!near;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<W&&yy<H&&isMt(yy*W+xx))near=true}if(!near)return false}
  return true;
 }
-const capOf=b=>(B[b.type].cap||0)+(b.type==='wohnhaus'?((b.lvl||1)-1)*2:0);
-function capTotal(){return G.b.reduce((a,b)=>a+(!b.dead&&b.built?capOf(b):0),0)}
+const capOf=b=>b.type==='lager'?((b.lvl??1)<1?10:4):(B[b.type].cap||0)+(b.type==='wohnhaus'?((b.lvl||1)-1)*2:0);
+const isNot=b=>b&&b.type==='lager'&&(b.lvl??1)>=1;
+function capTotal(){return G.b.reduce((a,b)=>a+(!b.dead&&b.built&&!isNot(b)?capOf(b):0),0)}
 function demolish(b){
  if(b.type==='lager')return;b.dead=true;occupy(b,0);
  const back=b.built?Object.fromEntries(Object.entries(B[b.type].cost).map(([g,v])=>[g,Math.floor(v/2)])):b.have;
@@ -607,6 +608,7 @@ function life(st){const dy=(G.time-G.lastT)/YEAR;G.lastT=G.time;
  for(const b of G.b){if(b.dead||!b.built||!B[b.type].cap)continue;const r=G.s.filter(x=>x.home===b.ix);let over=r.length-capOf(b);if(over<=0)continue;r.sort((x,y)=>(x.partner?1:0)-(y.partner?1:0)||(y.age>=15)-(x.age>=15));for(const x of r){if(over<=0)break;if(x.age<15&&x.mom&&x.mom.home===b.ix)continue;const h=findHome(1);x.home=h&&h!==b?h.ix:null;over--}}
  for(const s of G.s)if(!homeB(s)){const h=findHome(1);if(h)s.home=h.ix}
  for(const s of G.s){if(!s.f||!s.partner||s.home===s.partner.home)continue;const p=s.partner,hs=homeB(s),hp=homeB(p),fs=hs&&capOf(hs)-residents(hs)>=1,fp=hp&&capOf(hp)-residents(hp)>=1;if(hs&&hs.type==='wohnhaus'&&fs){p.home=s.home;continue}if(hp&&hp.type==='wohnhaus'&&fp){s.home=p.home;for(const k of G.s)if(k.mom===s&&k.age<15&&capOf(hp)-residents(hp)>=1)k.home=p.home;continue}if(hs&&hp){const x=G.s.find(x=>x.home===s.home&&x!==s&&!(x.age<15&&(x.mom===s||x.dad===p))&&!(x.partner&&x.partner.home===s.home)&&!G.s.some(k=>k.age<15&&k.mom===x&&k.home===s.home));if(x){x.home=p.home;p.home=s.home;continue}}const nh=findHome(2);if(nh){s.home=p.home=nh.ix}}
+ for(const x of G.s){if(!isNot(homeB(x))||(x.age<15&&x.mom&&G.s.includes(x.mom)))continue;const fam=G.s.filter(k=>k===x||(k.home===x.home&&((x.partner&&k===x.partner)||(k.age<15&&(k.mom===x||k.dad===x))))),nh=roomFor(fam.length,homeB(x));if(nh)for(const k of fam)k.home=nh.ix}
  for(const m of G.s){if(!m.f||!m.partner||m.age>42||m.home!==m.partner.home||G.s.filter(k=>k.mom===m).length>=4)continue;const h=homeB(m);if(h&&capOf(h)-residents(h)>=1)continue;const fam=famOf(m),nh=roomFor(fam.length+1,h);if(nh){for(const k of fam)k.home=nh.ix;chron(`Familie ${m.name} und ${m.partner.name} zieht in ein größeres Zuhause`)}}
  for(const s of G.s){if(!s.f||!s.partner)continue;const h=homeB(s);if(h&&h.type==='wohnhaus'&&s.home===s.partner.home)continue;const fam=G.s.filter(k=>k===s||k===s.partner||((k.mom===s)&&k.age<15));const nh=G.b.find(b=>!b.dead&&b.built&&b.type==='wohnhaus'&&capOf(b)-residents(b)>=fam.length);if(nh)for(const k of fam)k.home=nh.ix}
  if(nightNow())return;
@@ -625,7 +627,7 @@ function life(st){const dy=(G.time-G.lastT)/YEAR;G.lastT=G.time;
  // Stimmung
  const ad=G.s.filter(s=>s.age>=15);let Hh=50+(G.hungry?-30:12);if(ad.length)Hh+=ad.reduce((a,s)=>a+(s.fun||0),0)/ad.length*25;if(G.b.some(b=>!b.dead&&b.built&&b.type==='schule'))Hh+=6;Hh+=(G.mealQ||0)*14;if(G.b.some(b=>!b.dead&&b.built&&b.type==='kirche'&&b.worker))Hh+=8;if(G.b.some(b=>!b.dead&&b.built&&b.type==='friedhof'))Hh+=3;Hh+=G.s.length>capTotal()?-12:5;if((lager().lvl??1)<1)Hh-=6;
  for(const x of G.s){if(x.fj||x.age<15||x.job==='kind'||x.pending)continue;if(x.age>=20){x.fj=1;continue}if(x.job==='traeger'&&x.age<16&&G.b.some(b=>!b.dead&&b.built&&B[b.type].w&&!b.worker))continue;x.fj=1;const jn=(JOBN[x.job]||[x.job,x.job])[x.f?1:0];chron(`${x.name} (${Math.floor(x.age)}) tritt die erste Stelle an: ${jn}`+(x.edu>=.5?' – mit Schulbildung':''))}
- Hh+=Math.min(25,G.pride||0);
+ Hh+=Math.min(25,G.pride||0);{const nn=G.s.filter(x=>isNot(homeB(x))).length;if(nn)Hh-=Math.min(8,nn)}
  G.happy+=(Math.max(0,Math.min(100,Hh))-G.happy)*.04;
  seasonal(st);checkTier();if(G.cold)Hh-=10;if(G.clothed)Hh+=5;if(festOn())Hh+=12;Hh-=Math.min(10,2*G.s.filter(x=>x.sick>0).length);
  checkGoals();if(dayN()!==G.warnD&&hour()>8){G.warnD=dayN();if(G.s.length&&famInfo().warn)toast('Achtung: Das Dorf vergreist – siehe Dorf → Ziele')}}
@@ -1285,7 +1287,7 @@ function ovRender(){const c=$('ovc');let h='';
  else if(ovTab==='c'){const L=(G.chron||[]).slice().reverse();h+=`<h4>Dorfchronik</h4>`+(L.length?L.map(e=>`<div class="chr"><small>${e.y?`${SEAS[e.s]} · Jahr ${e.y}`:`Jahr ${e.d}`}</small><span>${e.t}</span></div>`).join(''):'<p class="sum">Noch nichts geschehen. Geburten, Hochzeiten, Zuzüge, Todesfälle und Bauten werden hier festgehalten.</p>')}
  else{const car=G.s.filter(s=>s.job==='traeger'),busy=car.filter(s=>s.task||s.carry),bau=car.filter(s=>s.role==='bau'),freeC=car.length-busy.length,open=openTasks(),noW=G.b.filter(b=>!b.dead&&b.built&&B[b.type].w&&b.worker==null);
   const ki=G.s.filter(s=>s.age<15),se=G.s.filter(s=>s.age>=60),pa=G.s.filter(s=>s.f&&s.partner).length,sch=ki.filter(s=>s.age>=6);
-  h+=`<div class="stats"><div class="st">Einwohner<b>${G.s.length}/${capTotal()}</b></div><div class="st">Kinder<b>${ki.length}</b></div><div class="st">Senioren<b>${se.length}</b></div><div class="st">Paare<b>${pa}</b></div><div class="st${G.happy<40?' bad':''}">Stimmung<b>${Math.round(G.happy)}</b></div><div class="st">Schulkinder<b>${sch.length}</b></div></div>`;
+  {const nn=G.s.filter(x=>isNot(homeB(x))).length;if(nn)h+=`<p class="note">${nn} ${nn>1?'Siedler schlafen':'Siedler schläft'} in der Notunterkunft im Lagerhaus – das drückt die Stimmung. Ein Wohnhaus schafft richtige Plätze.</p>`}h+=`<div class="stats"><div class="st">Einwohner<b>${G.s.length}/${capTotal()}</b></div><div class="st">Kinder<b>${ki.length}</b></div><div class="st">Senioren<b>${se.length}</b></div><div class="st">Paare<b>${pa}</b></div><div class="st${G.happy<40?' bad':''}">Stimmung<b>${Math.round(G.happy)}</b></div><div class="st">Schulkinder<b>${sch.length}</b></div></div>`;
   if(famInfo().warn)h+=`<p class="bad">Das Dorf vergreist – Details unter „Ziele“.</p>`;
   if(sch.length&&!G.b.some(b=>!b.dead&&b.built&&b.type==='schule'))h+=`<p class="bad">${sch.length} Kinder im Schulalter – eine Schule macht sie später zu schnelleren Arbeitern.</p>`;
   if(!G.b.some(b=>!b.dead&&b.built&&b.type==='gasthaus'))h+=`<p class="sum">Ein Gasthaus hebt die Stimmung – gute Stimmung bringt mehr Kinder und flottere Arbeit.</p>`;
