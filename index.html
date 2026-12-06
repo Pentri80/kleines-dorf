@@ -153,7 +153,7 @@ h3{font-size:18px;color:var(--gold)}
   </div>
   <div class="row" id="nd" style="display:none"><button class="btn pri" id="ndn">Ja, neu anfangen</button><button class="btn" id="ndx">Abbrechen</button></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 40</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 41</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -476,13 +476,13 @@ let noSave=false;function save(){if(noSave)return;try{const bl=G.b.filter(b=>!b.
  const js=JSON.stringify({v:3,ts:Date.now(),prio:G.prio,seed:G.seed,time:G.time,stock:G.stock,hungry:G.hungry,happy:G.happy,mt:G.mt,gs:G.st,go:G.goals,pr:G.pride,iq:G.immQ,ch:G.chron,
  tree:Array.from(tree,v=>Math.round(v*100)/100),rock:Array.from(rock),ore:Array.from(ore),field:Array.from(field),fieldG:Array.from(fieldG,v=>Math.round(v*100)/100),wear:Array.from(wear,v=>Math.round(v)),
  b:bl.map(b=>({t:b.type,x:b.x,y:b.y,built:b.built,prog:b.prog,have:b.have,inp:b.inp,out:b.out,me:b.meals||0,gr:b.graves||0,gn:b.gn||[],lv:b.lvl??1,up:b.upg?{L:b.upg.L,cost:b.upg.cost,have:b.upg.have,prog:b.upg.prog}:null})),
- people:G.s.map(s=>({n:s.name,f:s.f,a:+s.age.toFixed(3),d:+s.death.toFixed(1),sk:s.skin,h:s.hair,tr:s.trou,tu:s.tun,e:+(s.edu||0).toFixed(3),fu:+(s.fun||0).toFixed(2),fx:s.fixed?1:0,tl:s.tools||[],jb:s.job==='traeger'?(s.fixed?'t':-1):G.b.filter(b=>!b.dead).indexOf(G.b.find(b=>b.worker===s)),x:Object.fromEntries(Object.entries(s.xp||{}).map(([k,v])=>[k,+v.toFixed(3)])),ho:hi(s),p:si(s.partner),m:si(s.mom),da:si(s.dad),bv:s.bv?1:0}))});const old=localStorage.getItem('kleinesdorf1');if(old&&G.s.length)localStorage.setItem('kleinesdorf1_bak',old);if(G.s.length)localStorage.setItem('kleinesdorf1',js)}catch(e){}}
+ people:G.s.map(s=>({n:s.name,f:s.f,a:+s.age.toFixed(3),d:+s.death.toFixed(1),sk:s.skin,h:s.hair,tr:s.trou,tu:s.tun,e:+(s.edu||0).toFixed(3),fu:+(s.fun||0).toFixed(2),fx:s.fixed?1:0,tl:s.tools||[],jb:s.job==='traeger'?(s.fixed?'t':-1):G.b.filter(b=>!b.dead).indexOf(G.b.find(b=>b.worker===s)),x:Object.fromEntries(Object.entries(s.xp||{}).map(([k,v])=>[k,+v.toFixed(3)])),ho:hi(s),p:si(s.partner),m:si(s.mom),da:si(s.dad),bv:s.bv?1:0,fj:s.fj?1:0}))});const old=localStorage.getItem('kleinesdorf1');if(old&&G.s.length)localStorage.setItem('kleinesdorf1_bak',old);if(G.s.length)localStorage.setItem('kleinesdorf1',js)}catch(e){}}
 function load(key='kleinesdorf1'){let d;try{d=JSON.parse(localStorage.getItem(key))}catch(e){}if(!d||!d.b)return false;
  V.clear();freshG(d.seed,(d.v||2)<3?d.time/360*DAY:d.time,d.stock);if(d.stock.Werkzeug==null)G.stock.Werkzeug=8;G.prio=d.prio||{};G.hungry=d.hungry;G.happy=d.happy??55;if(d.gs)G.st=d.gs;G.goals=d.go||[];G.pride=d.pr||0;G.immQ=d.iq||[];G.chron=d.ch||[];
  genWorld(d.seed);tree.set(d.tree);rock.set(d.rock);if(d.ore)ore.set(d.ore);field.set(d.field);fieldG.set(d.fieldG);wear.set(d.wear);G.mt=d.mt||pickMt(d.b);applyMtn(!d.mt);V.world(d.seed);
  for(const o of d.b){const b=mkB(o.t,o.x,o.y,o.built);Object.assign(b,{prog:o.prog,have:o.have||{},inp:o.inp||{},out:o.out||{},meals:o.me||0,graves:o.gr||0,gn:o.gn||[],lvl:o.lv??1,upg:o.up?Object.assign(o.up,{inb:{},builder:null}):null});if((o.lv??1)!==1)V.rebuild(b);if(o.gr)V.graves(b)}
  const[x,y]=doorPx(lager()),P=()=>[x+(Math.random()-.5)*50,y+10+Math.random()*30];
- if(d.people){const ps=d.people.map(o=>mkS(...P(),{name:o.n,f:o.f,age:o.a,death:o.d,skin:o.sk,hair:o.h,trou:o.tr,tun:o.tu,edu:o.e,fun:o.fu,xp:Object.fromEntries(Object.entries(o.x||{}).map(([k,v])=>[k,Math.min(v,Math.max(.05,(o.a-15)*.06))])),tools:o.tl||Object.keys(o.x||{}),home:o.ho>=0?o.ho:null,bv:!!o.bv}));
+ if(d.people){const ps=d.people.map(o=>mkS(...P(),{name:o.n,f:o.f,age:o.a,death:o.d,skin:o.sk,hair:o.h,trou:o.tr,tun:o.tu,edu:o.e,fun:o.fu,xp:Object.fromEntries(Object.entries(o.x||{}).map(([k,v])=>[k,Math.min(v,Math.max(.05,(o.a-15)*.06))])),tools:o.tl||Object.keys(o.x||{}),home:o.ho>=0?o.ho:null,bv:!!o.bv,fj:o.fj??(o.a>=16?1:0)}));
   d.people.forEach((o,k)=>{const s=ps[k];if(o.jb==='t')requestJob(s,'traeger');else if(o.jb>=0&&G.b[o.jb]&&G.b[o.jb].built&&s.age>=15)requestJob(s,G.b[o.jb]);s.fixed=!!o.fx;s.partner=ps[o.p]||null;s.mom=ps[o.m]||null;s.dad=ps[o.da]||null})}
  else for(let k=0;k<(d.pop||10);k++)mkS(...P(),{f:k%2===0});
  V.center(lager());return true}
@@ -542,6 +542,7 @@ function life(st){const dy=(G.time-G.lastT)/DAY;G.lastT=G.time;
   if(pair){const p2=mkS(x,y,{home:s.home,f:!s.f,age:s.age+(Math.random()-.5)*6});s.partner=p2;p2.partner=s;toast(`Ein Paar zieht zu: ${s.name} und ${p2.name}`);chron(`Zuzug: ${s.name} und ${p2.name}`)}else{toast(`Selten genug: ${s.name} zieht zu – gelernte${s.f?'':'r'} ${JOBN[tr][s.f?1:0]}`);chron(`Zuzug: ${s.name}, ${JOBN[tr][s.f?1:0]}`)}}}
  // Stimmung
  const ad=G.s.filter(s=>s.age>=15);let Hh=50+(G.hungry?-30:12);if(ad.length)Hh+=ad.reduce((a,s)=>a+(s.fun||0),0)/ad.length*25;if(G.b.some(b=>!b.dead&&b.built&&b.type==='schule'))Hh+=6;Hh+=(G.mealQ||0)*14;if(G.b.some(b=>!b.dead&&b.built&&b.type==='kirche'&&b.worker))Hh+=8;if(G.b.some(b=>!b.dead&&b.built&&b.type==='friedhof'))Hh+=3;Hh+=G.s.length>capTotal()?-12:5;if((lager().lvl??1)<1)Hh-=6;
+ for(const x of G.s){if(x.fj||x.age<15||x.job==='kind'||x.pending)continue;if(x.age>=20){x.fj=1;continue}if(x.job==='traeger'&&x.age<16&&G.b.some(b=>!b.dead&&b.built&&B[b.type].w&&!b.worker))continue;x.fj=1;const jn=(JOBN[x.job]||[x.job,x.job])[x.f?1:0];chron(`${x.name} (${Math.floor(x.age)}) tritt die erste Stelle an: ${jn}`+(x.edu>=.5?' – mit Schulbildung':''))}
  Hh+=Math.min(25,G.pride||0);
  G.happy+=(Math.max(0,Math.min(100,Hh))-G.happy)*.04;
  checkGoals();if(dayN()!==G.warnD&&hour()>8){G.warnD=dayN();if(G.s.length&&famInfo().warn)toast('Achtung: Das Dorf vergreist – siehe Dorf → Ziele')}}
