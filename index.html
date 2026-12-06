@@ -157,7 +157,7 @@ h3{font-size:18px;color:var(--gold)}
   </div>
   <div class="row" id="nd" style="display:none"><button class="btn pri" id="ndn">Ja, neu anfangen</button><button class="btn" id="ndx">Abbrechen</button></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 49</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 50</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -258,9 +258,10 @@ function canPlace(x,y){
  if(G.place==='erzmine'){let near=false;for(let dy=-3;dy<=4&&!near;dy++)for(let dx=-3;dx<=4&&!near;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<W&&yy<H&&isMt(yy*W+xx))near=true}if(!near)return false}
  return true;
 }
-const capOf=b=>b.type==='lager'?((b.lvl??1)<1?10:4):(B[b.type].cap||0)+(b.type==='wohnhaus'?((b.lvl||1)-1)*2:0);
+const HOMEW={bauer:6,baecker:4,metzger:4,weber:4,schmied:4,werkzeug:4,muehle:3,brauerei:4,gasthaus:4,imker:3,schaefer:4,heiler:3,jaeger:3,sammler:3,fischer:3,foerster:3,holz:3,schule:3,kirche:2,geologe:3,schweine:3};
+const capOf=b=>HOMEW[b.type]?HOMEW[b.type]+((b.lvl||1)-1):b.type==='lager'?((b.lvl??1)<1?10:4):(B[b.type].cap||0)+(b.type==='wohnhaus'?((b.lvl||1)-1)*2:0);
 const isNot=b=>b&&b.type==='lager'&&(b.lvl??1)>=1;
-function capTotal(){return G.b.reduce((a,b)=>a+(!b.dead&&b.built&&!isNot(b)?capOf(b):0),0)}
+function capTotal(){return G.b.reduce((a,b)=>a+(!b.dead&&b.built&&!isNot(b)?(HOMEW[b.type]?residents(b):capOf(b)):0),0)}
 function demolish(b){
  if(b.type==='lager')return;b.dead=true;occupy(b,0);
  const back=b.built?Object.fromEntries(Object.entries(B[b.type].cost).map(([g,v])=>[g,Math.floor(v/2)])):b.have;
@@ -608,9 +609,15 @@ function life(st){const dy=(G.time-G.lastT)/YEAR;G.lastT=G.time;
  for(const b of G.b){if(b.dead||!b.built||!B[b.type].cap)continue;const r=G.s.filter(x=>x.home===b.ix);let over=r.length-capOf(b);if(over<=0)continue;r.sort((x,y)=>(x.partner?1:0)-(y.partner?1:0)||(y.age>=15)-(x.age>=15));for(const x of r){if(over<=0)break;if(x.age<15&&x.mom&&x.mom.home===b.ix)continue;const h=findHome(1);x.home=h&&h!==b?h.ix:null;over--}}
  for(const s of G.s)if(!homeB(s)){const h=findHome(1);if(h)s.home=h.ix}
  for(const s of G.s){if(!s.f||!s.partner||s.home===s.partner.home)continue;const p=s.partner,hs=homeB(s),hp=homeB(p),fs=hs&&capOf(hs)-residents(hs)>=1,fp=hp&&capOf(hp)-residents(hp)>=1;if(hs&&hs.type==='wohnhaus'&&fs){p.home=s.home;continue}if(hp&&hp.type==='wohnhaus'&&fp){s.home=p.home;for(const k of G.s)if(k.mom===s&&k.age<15&&capOf(hp)-residents(hp)>=1)k.home=p.home;continue}if(hs&&hp){const x=G.s.find(x=>x.home===s.home&&x!==s&&!(x.age<15&&(x.mom===s||x.dad===p))&&!(x.partner&&x.partner.home===s.home)&&!G.s.some(k=>k.age<15&&k.mom===x&&k.home===s.home));if(x){x.home=p.home;p.home=s.home;continue}}const nh=findHome(2);if(nh){s.home=p.home=nh.ix}}
+ {const grd=k=>k.mom&&G.s.includes(k.mom)?k.mom:k.dad&&G.s.includes(k.dad)?k.dad:null,fam=w=>G.s.filter(k=>k===w||(w.partner&&k===w.partner)||(k.age<15&&(grd(k)===w||(w.partner&&grd(k)===w.partner))));
+  for(const b of G.b){if(b.dead||!b.built||!HOMEW[b.type])continue;const w=b.worker,F=w?fam(w):[];
+   for(const x of G.s)if(x.home===b.ix&&!F.includes(x)){const h=findHome(1);x.home=h?h.ix:null}
+   if(!w||w.home===b.ix)continue;const hb=homeB(w);if(hb&&HOMEW[hb.type]&&hb.worker&&F.includes(hb.worker)&&!hb.dead)continue;
+   const wk=w.partner&&(w.f?w:w.partner).age<=42&&G.s.filter(k=>k.mom===(w.f?w:w.partner)).length<4?1:0;
+   if(capOf(b)-residents(b)>=F.length+wk){for(const k of F)k.home=b.ix;chron(`${w.name}${F.length>1?' und Familie ziehen':' zieht'} ins eigene Haus: ${B[b.type].n}`)}}}
  for(const x of G.s){if(!isNot(homeB(x))||(x.age<15&&x.mom&&G.s.includes(x.mom)))continue;const fam=G.s.filter(k=>k===x||(k.home===x.home&&((x.partner&&k===x.partner)||(k.age<15&&(k.mom===x||k.dad===x))))),nh=roomFor(fam.length,homeB(x));if(nh)for(const k of fam)k.home=nh.ix}
  for(const m of G.s){if(!m.f||!m.partner||m.age>42||m.home!==m.partner.home||G.s.filter(k=>k.mom===m).length>=4)continue;const h=homeB(m);if(h&&capOf(h)-residents(h)>=1)continue;const fam=famOf(m),nh=roomFor(fam.length+1,h);if(nh){for(const k of fam)k.home=nh.ix;chron(`Familie ${m.name} und ${m.partner.name} zieht in ein größeres Zuhause`)}}
- for(const s of G.s){if(!s.f||!s.partner)continue;const h=homeB(s);if(h&&h.type==='wohnhaus'&&s.home===s.partner.home)continue;const fam=G.s.filter(k=>k===s||k===s.partner||((k.mom===s)&&k.age<15));const nh=G.b.find(b=>!b.dead&&b.built&&b.type==='wohnhaus'&&capOf(b)-residents(b)>=fam.length);if(nh)for(const k of fam)k.home=nh.ix}
+ for(const s of G.s){if(!s.f||!s.partner)continue;const h=homeB(s);if(h&&(h.type==='wohnhaus'||(HOMEW[h.type]&&h.worker&&(h.worker===s||h.worker===s.partner)))&&s.home===s.partner.home)continue;const fam=G.s.filter(k=>k===s||k===s.partner||((k.mom===s)&&k.age<15));const nh=G.b.find(b=>!b.dead&&b.built&&b.type==='wohnhaus'&&capOf(b)-residents(b)>=fam.length);if(nh)for(const k of fam)k.home=nh.ix}
  if(nightNow())return;
  // Paare finden
  const single=G.s.filter(s=>s.age>=18&&s.age<50&&!s.partner);const fs=single.filter(s=>s.f),ms=single.filter(s=>!s.f);
@@ -1112,9 +1119,11 @@ return{setSigns:on=>{for(const m of bm.values())if(m.sign)m.sign.visible=on},reb
 const ptr=new Map();let drag=false,pinch=null;const cv=V.R.domElement,C=V.cam;
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,rot:e.pointerType==='mouse'&&(e.button===2||e.button===1||e.shiftKey)});
- if(ptr.size===2){const[a,b]=[...ptr.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),dist:C.d,ang:Math.atan2(b.y-a.y,b.x-a.x),yaw:C.yawT};drag=true}else if(ptr.size===1)drag=false});
+ if(ptr.size===2){const[a,b]=[...ptr.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),dist:C.d,ang:Math.atan2(b.y-a.y,b.x-a.x),yaw:C.yawT,my:(a.y+b.y)/2,mx:(a.x+b.x)/2,pit:C.pitch,mode:null};drag=true}else if(ptr.size===1)drag=false});
 cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
- if(ptr.size===2&&pinch){const[a,b]=[...ptr.values()];C.d=pinch.dist*pinch.d/Math.max(10,Math.hypot(a.x-b.x,a.y-b.y));let da=Math.atan2(b.y-a.y,b.x-a.x)-pinch.ang;while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;if(Math.abs(da)<.12)da=0;else da-=Math.sign(da)*.12;C.yawT=C.yaw=pinch.yaw+da;panBy(dx/2,dy/2);return}
+ if(ptr.size===2&&pinch){const[a,b]=[...ptr.values()],dd=Math.hypot(a.x-b.x,a.y-b.y),lr=Math.abs(Math.log(dd/Math.max(10,pinch.d))),my=(a.y+b.y)/2-pinch.my,mx=(a.x+b.x)/2-pinch.mx;
+  if(!pinch.mode){if(lr>.09)pinch.mode='z';else if(Math.abs(my)>16&&Math.abs(my)>Math.abs(mx)*1.3&&lr<.06)pinch.mode='t'}
+  if(pinch.mode==='t'){C.pitch=Math.max(.42,Math.min(1.45,pinch.pit+my*.006));return}if(!pinch.mode)return;C.d=pinch.dist*pinch.d/Math.max(10,Math.hypot(a.x-b.x,a.y-b.y));let da=Math.atan2(b.y-a.y,b.x-a.x)-pinch.ang;while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;if(Math.abs(da)<.12)da=0;else da-=Math.sign(da)*.12;C.yawT=C.yaw=pinch.yaw+da;panBy(dx/2,dy/2);return}
  if(Math.hypot(e.clientX-p.sx,e.clientY-p.sy)>8)drag=true;if(drag&&ptr.size===1){if(p.rot){C.yawT=C.yaw=C.yaw-dx*.008;C.pitch=Math.max(.45,Math.min(1.3,C.pitch+dy*.004))}else{G.follow=null;panBy(dx,dy)}}});
 const keys=new Set();addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;keys.add(e.key.toLowerCase());if(e.key==='Escape'){cancelPlace();$('bs').style.display='none';$('ov').style.display='none';G.sel=G.selS=null;showInfo()}if(e.key===' '){e.preventDefault();$('spd').click()}if(e.key.toLowerCase()==='b')$('bbtn').click()});addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>keys.clear());
 setInterval(()=>{if(!keys.size)return;const sp=14;let dx=0,dy=0;if(keys.has('a')||keys.has('arrowleft'))dx+=sp;if(keys.has('d')||keys.has('arrowright'))dx-=sp;if(keys.has('w')||keys.has('arrowup'))dy+=sp;if(keys.has('s')||keys.has('arrowdown'))dy-=sp;if(dx||dy){G.follow=null;panBy(dx,dy)}if(keys.has('q'))C.yawT=C.yaw=C.yaw+.04;if(keys.has('e'))C.yawT=C.yaw=C.yaw-.04;if(keys.has('+')||keys.has('='))C.d*=.97;if(keys.has('-'))C.d*=1.03},16);
@@ -1202,7 +1211,7 @@ function showInfo(){const p=$('info'),b=G.sel,s=G.selS;let h='';
   else if(b.type==='scheune'){h+=`<p class="sub">Teilt sich den Vorrat mit dem Lagerhaus – Träger nehmen das nächstgelegene Lager.</p>`}
   else if(b.type==='lager'){const c=G.s.filter(s=>s.job==='traeger');h+=`<div class="kv"><span>Einwohner <b>${G.s.length}/${capTotal()}</b></span><span>Träger <b>${c.length}</b></span><span>am Bauen <b>${c.filter(s=>s.role==='bau').length}</b></span></div>`;if(G.hungry)h+=`<p class="note">Kein Essen mehr im Lager.</p>`}
   else if(b.type==='wohnhaus'){const r=G.s.filter(x=>x.home===b.ix);h+=`<p class="sub">Bewohner ${r.length}/${capOf(b)}</p><div class="kv">${r.map(x=>`<span><b>${x.name}</b> ${Math.floor(x.age)}</span>`).join('')||'<span>leer</span>'}</div>`}
-  else{const w=b.worker,oth=w&&w.multi?myB(w).filter(x=>x!==b).map(x=>B[x.type].n):[];const away=w&&w.multi&&w.job!==b.type&&B[w.job];h+=`<p class="ln">${w?`<b>${w.name}</b> · ${LVL(xpOf(w,b.type))} ${bar(xpOf(w,b.type))}${hasTool(w,b.type)?'':' <span class="note">⚒ fehlt</span>'}<br><span class="sub">${away?`gerade in: ${B[w.job].n} (betreut mehrere Betriebe)`:w.act}</span>`:'<span class="note">Noch niemand – übernimmt jemand, sobald Leute frei sind</span>'}</p>`;if(oth.length)dt+=`<p class="sub">Kettenarbeit – ${w.name} bedient auch: ${oth.join(', ')}</p>`;if(w&&!hasTool(w,b.type))dt+=`<p class="sub">Ohne Werkzeug arbeitet ${w.name} nur halb so schnell.</p>`;
+  else{const w=b.worker,oth=w&&w.multi?myB(w).filter(x=>x!==b).map(x=>B[x.type].n):[];const away=w&&w.multi&&w.job!==b.type&&B[w.job];h+=`<p class="ln">${w?`<b>${w.name}</b> · ${LVL(xpOf(w,b.type))} ${bar(xpOf(w,b.type))}${hasTool(w,b.type)?'':' <span class="note">⚒ fehlt</span>'}<br><span class="sub">${away?`gerade in: ${B[w.job].n} (betreut mehrere Betriebe)`:w.act}</span>`:'<span class="note">Noch niemand – übernimmt jemand, sobald Leute frei sind</span>'}</p>`;if(HOMEW[b.type]){const rs=G.s.filter(x=>x.home===b.ix);h+=`<p class="sub" style="margin:2px 0">${rs.length?`Hier wohnt: ${rs.map(x=>x.name).join(', ')}`:'Wohnung im Haus frei'} (${rs.length}/${capOf(b)})</p>`}if(oth.length)dt+=`<p class="sub">Kettenarbeit – ${w.name} bedient auch: ${oth.join(', ')}</p>`;if(w&&!hasTool(w,b.type))dt+=`<p class="sub">Ohne Werkzeug arbeitet ${w.name} nur halb so schnell.</p>`;
    {const gp=chainGaps(b.type);if(gp.length)dt+=`<p class="note">Kette lückenhaft: ${gp.join(' · ')}</p>`}
    if(d.inp)h+=`<p class="sub" style="margin:2px 0">Zutaten hier: ${d.inp.map(g=>`<b style="color:${(b.inp[g]||0)>0?'inherit':'#e08a6a'}">${b.inp[g]||0} ${gN(g)}</b>`).join(' · ')}</p>`;if(d.out)h+=`<p class="sub" style="margin:2px 0">Fertig zum Abholen: <b>${d.out.map(g=>`${b.out[g]||0} ${gN(g)}`).join(' · ')}</b></p>`;if(b.type==='gasthaus')h+=`<div class="kv">Warme Mahlzeiten: <b>${b.meals||0}</b></div>`;if(b.note&&!(b.note.startsWith('Wartet auf')&&d.inp&&d.inp.every(g=>(b.inp[g]||0)>0)))h+=`<p class="${b.note.startsWith('Vorrat reicht')||b.note.startsWith('Winter')?'ok':'note'}">${b.note}</p>`;if(bwt(b)){const dd=Math.round(stDist(b.x,b.y));dt+=`<p class="${dd>12?'note':'sub'}">Weg zum nächsten Lager: ${dd} Felder${dd>12?' – eine Scheune in der Nähe spart Wege':''}</p>`}}
   if(b.upg){const u=b.upg;h+=`<p style="margin-top:6px">Ausbau auf Stufe ${u.L}: <b>${Math.round(u.prog*100)} %</b> · ${u.builder?u.builder.name+' baut':'wartet auf Material/Bauarbeiter'}</p><div class="kv">${Object.entries(u.cost).map(([g,v])=>`<span>${g} <b>${u.have[g]||0}/${v}</b></span>`).join('')}</div>`}
