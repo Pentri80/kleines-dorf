@@ -154,7 +154,7 @@ h3{font-size:18px;color:var(--gold)}
   </div>
   <div class="row" id="nd" style="display:none"><button class="btn pri" id="ndn">Ja, neu anfangen</button><button class="btn" id="ndx">Abbrechen</button></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 42</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 43</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -225,6 +225,11 @@ const nightF=()=>{const h=hour();return h<5?1:h<7?(7-h)/2:h<19.5?0:h<21.5?(h-19.
 const hm=()=>G.hungry?1.6:1;const xpOf=(s,j)=>(s.xp&&s.xp[j||s.job])||0,LVL=x=>x<.25?'Lehrling':x<.6?'Geselle':'Meister';const wbL=s=>{const b=G.b.find(b=>b.worker===s);return b?(b.lvl||1):1};const hs=s=>(hasTool(s)?1:2)*(1-.18*(wbL(s)-1))*hm()*(1-.2*(s.edu||0))*(1-.3*xpOf(s))*(1.12-(G.happy??50)*.0024)*(s.sick>0?1.8:1);
 const lager=()=>G.b[0];
 const doorPx=b=>[(b.x+1)*T,(b.y+1.82)*T];
+const bwt=b=>{const d=B[b.type];if(b.dead||!b.built||isSt(b)||!d.w)return 0;return(d.out?1:0)+(d.inp?Math.min(2,d.inp.length)*.6:0)+(b.type==='gasthaus'?1.5:0)};
+const stDist=(x,y,ex)=>{let bd=99;for(const q of G.b){if(q.dead||!q.built||!isSt(q)||q===ex)continue;bd=Math.min(bd,Math.hypot(q.x-x,q.y-y))}return bd};
+function stSave(x,y){let sc=0;for(const b of G.b){const w=bwt(b);if(!w)continue;const d0=stDist(b.x,b.y),d1=Math.hypot(b.x-x,b.y-y);if(d1<d0)sc+=w*(d0-d1)}return sc}
+function bestStore(){let best=null,bs=0;for(let y=1;y<H-3;y++)for(let x=1;x<W-2;x++){if(!canPlace(x,y))continue;const v=stSave(x,y);if(v>bs){bs=v;best={x,y}}}return best?{...best,v:bs}:null}
+const farB=()=>G.b.filter(b=>bwt(b)>0).map(b=>[b,stDist(b.x,b.y)]).filter(([,d])=>d>12).sort((a,b)=>b[1]-a[1]);
 function nearSt(x,y){let best=G.b[0],bd=1e9;for(const b of G.b){if(b.dead||!b.built||!isSt(b))continue;const[dx,dy]=doorPx(b),d=Math.hypot(dx-x,dy-y);if(d<bd){bd=d;best=b}}return best}
 const sum=o=>Object.values(o).reduce((a,v)=>a+v,0);
 
@@ -416,7 +421,11 @@ function updFull(){G.full=G.full||{};for(const g of GOODS){let n=G.stock[g];for(
 const isFull=b=>{const o=B[b.type].out;return!!(o&&o.length&&G.full&&o.every(g=>G.full[g]))};
 function* helpOut(s,b){const g=B[b.type].out.join('/');b.note=`Vorrat reicht (${g}) – ${s.name} hilft solange beim Tragen und Bauen`;const t=pickTask(s);
  if(t){s.act=`${g} reicht – hilft beim ${t.k==='b'?'Bauen':'Tragen'}`;s.task=t;if(t.k==='b')yield* doBuild(s,t.site);else yield* doCarry(s,t);s.task=null}else{s.act=`${g} reicht – ruht sich aus`;yield* enter(s,b);yield* wait(s,4)}}
-function* offSeason(s,b,why){const t=pickTask(s);b.note=why+` – ${s.name} hilft solange woanders`;if(t){s.act=`${why.split(' – ')[0]} – hilft beim ${t.k==='b'?'Bauen':'Tragen'}`;s.task=t;if(t.k==='b')yield* doBuild(s,t.site);else yield* doCarry(s,t);s.task=null}else{s.act=why;yield* enter(s,b);yield* wait(s,5)}}
+function* offSeason(s,b,why){
+ const hz=(G.amt&&G.amt.Holz)||G.stock.Holz;
+ if(season()===3&&hz<capG('Holz')*.8){const L=tilesNear(b,20,i=>tree[i]>=1&&!resv[i]);if(L.length){const i=L[(Math.random()*Math.min(L.length,25))|0];b.note=why+` – ${s.name} sammelt solange Brennholz`;return yield* gather(s,b,i,6,'pick','Holz',()=>true,['geht Brennholz sammeln','sammelt Totholz und Reisig','trägt Brennholz ins Lager'])}}
+ if(b.type==='bauer'&&Math.random()<.5){b.note=why+` – ${s.name} drischt und flickt Geräte`;s.act=rnd(['drischt Getreide auf der Tenne','flickt Zäune und Geräte','schärft die Sense']);yield* enter(s,b);yield* wait(s,8,'hammer');return true}
+ const t=pickTask(s);b.note=why+` – ${s.name} hilft solange woanders`;if(t){s.act=`${why.split(' – ')[0]} – hilft beim ${t.k==='b'?'Bauen':'Tragen'}`;s.task=t;if(t.k==='b')yield* doBuild(s,t.site);else yield* doCarry(s,t);s.task=null}else{s.act=why;yield* enter(s,b);yield* wait(s,5)}}
 function* pausedWork(s,b){const o=B[b.type].out[0];if((b.out[o]||0)-(b.outR[o]||0)>0){yield* enter(s,b);yield* selfDeliver(s,b,o)}else yield* helpOut(s,b)}
 function* workerAI(s,b){while(!b.dead&&b.worker===s){if(nightNow()){yield* sleep(s);continue}if(yield* maybeFest(s))continue;if(b.type!=='gasthaus'&&(yield* maybePub(s)))continue;if(isFull(b)){yield* pausedWork(s,b);continue}if(b.note&&b.note.startsWith('Vorrat reicht'))b.note='';const ok=yield* JOBS[b.type](s,b);if(!ok&&!b.dead){yield* enter(s,b);yield* wait(s,2.5)}}}
 
@@ -1055,7 +1064,10 @@ function light(){const h=hour(),nf=nightF();const el=Math.sin(Math.max(0,Math.mi
 
 /* ---------- Bildaufbau ---------- */
 let lastDeco=0,lastTer=0,smokeT=0;
-function frame(t,dt){applySeason(t,dt);
+let ringG=null,ringK='';
+function setRings(on){if(ringG){world.remove(ringG);ringG=null}if(!on)return;ringG=new TH.Group();const gm=new TH.MeshBasicMaterial({color:0xe2b664,transparent:true,opacity:.55,depthWrite:false}),rm=new TH.MeshBasicMaterial({color:0xd9534f,transparent:true,opacity:.8,depthWrite:false});
+ for(const b of G.b){if(b.dead||!b.built)continue;const cx=b.x+1,cz=b.y+1;if(isSt(b)){const g=new TH.RingGeometry(11.6,12,64);g.rotateX(-Math.PI/2);const m=new TH.Mesh(g,gm);m.position.set(cx,hAt(cx,cz)+.25,cz);ringG.add(m)}else if(bwt(b)&&stDist(b.x,b.y)>12){const g=new TH.RingGeometry(1.15,1.35,32);g.rotateX(-Math.PI/2);const m=new TH.Mesh(g,rm);m.position.set(cx,hAt(cx,cz)+.12,cz);ringG.add(m)}}world.add(ringG)}
+function frame(t,dt){applySeason(t,dt);{const k=G&&G.place==='scheune'?'s'+G.b.length:'';if(k!==ringK){ringK=k;setRings(!!k)}}
  if(G.follow&&!G.follow.inside){cam.tx+=(G.follow.x/T-cam.tx)*.08;cam.tz+=(G.follow.y/T-cam.tz)*.08}
  placeCam();light();
  if(t-lastDeco>.5||decoDirty){lastDeco=t;decoDirty=false;updDeco()}
@@ -1143,8 +1155,9 @@ let bsH='';function refreshBar(){if($('bs').style.display!=='flex')return;const 
 function cancelPlace(){G.place=null;G.ghost=null;$('place').style.display='none';$('dock').style.display='';placePanels()}
 function showPlace(){const p=$('place'),d=B[G.place],ok=G.ghost&&canPlace(G.ghost.x,G.ghost.y);$('dock').style.display='none';
  const short=Object.entries(d.cost).filter(([g,v])=>G.stock[g]<v).map(([g])=>g);
- p.innerHTML=`<div class="ph"><img src="${icons[G.place]}" alt=""><div><h3>${d.n}</h3>${costHtml(d.cost)}</div></div><p class="sub">${!G.ghost?'Tippe auf die Karte, wo gebaut werden soll.':ok?'Platz passt. Bestätigen oder woanders tippen.':'<span class="note">Hier geht es nicht – Platz und Eingang müssen frei sein.</span>'}${short.length?`<br>Fehlt noch: ${short.join(', ')} – wird geliefert, sobald vorhanden.`:''}</p><div class="row"><button class="btn pri" id="pOk" ${ok?'':'disabled'}>Hier bauen</button><button class="btn" id="pNo">Abbrechen</button></div>`;
+ p.innerHTML=`<div class="ph"><img src="${icons[G.place]}" alt=""><div><h3>${d.n}</h3>${costHtml(d.cost)}</div></div><p class="sub">${!G.ghost?'Tippe auf die Karte, wo gebaut werden soll.':ok?'Platz passt. Bestätigen oder woanders tippen.':'<span class="note">Hier geht es nicht – Platz und Eingang müssen frei sein.</span>'}${short.length?`<br>Fehlt noch: ${short.join(', ')} – wird geliefert, sobald vorhanden.`:''}${G.place==='scheune'?(()=>{const v=G.ghost?Math.round(stSave(G.ghost.x,G.ghost.y)):0;return`<br>${G.ghost?`<b class="${v>=20?'ok':v>=8?'':'bad'}">Spart hier etwa ${v} Felder Laufweg je Warenrunde</b> – `:''}Goldene Kreise zeigen den Bereich der Lager, rote Ringe Betriebe mit weitem Weg.`})():''}</p>${G.place==='scheune'?'<div class="row"><button class="btn" id="pBest">Besten Platz vorschlagen</button></div>':''}<div class="row"><button class="btn pri" id="pOk" ${ok?'':'disabled'}>Hier bauen</button><button class="btn" id="pNo">Abbrechen</button></div>`;
  p.style.display='block';placePanels();
+ if($('pBest'))$('pBest').onclick=()=>{const b=bestStore();if(!b){toast('Kein freier Platz gefunden');return}G.ghost={x:b.x,y:b.y};V.cam.tx=b.x+1;V.cam.tz=b.y+1.6;showPlace()};
  $('pOk').onclick=()=>{if(!G.ghost||!canPlace(G.ghost.x,G.ghost.y))return;mkB(G.place,G.ghost.x,G.ghost.y,false);toast(d.n+': Baustelle angelegt');cancelPlace()};$('pNo').onclick=cancelPlace}
 let demoArm=false,choose=null,infoH='';
 const UPC=[null,{Bretter:6,Stein:4},{Eisen:1,Bretter:3,Stein:2},{Eisen:3,Werkzeug:1,Stein:3}];const canUp=b=>b.built&&!b.upg&&(b.type==='lager'?(b.lvl??1)<1:(B[b.type].w||b.type==='wohnhaus')&&(b.lvl||1)<3);
@@ -1180,7 +1193,7 @@ function showInfo(){const p=$('info'),b=G.sel,s=G.selS;let h='';
   else if(b.type==='wohnhaus'){const r=G.s.filter(x=>x.home===b.ix);h+=`<p class="sub">Bewohner ${r.length}/${capOf(b)}</p><div class="kv">${r.map(x=>`<span><b>${x.name}</b> ${Math.floor(x.age)}</span>`).join('')||'<span>leer</span>'}</div>`}
   else{const w=b.worker,oth=w&&w.multi?myB(w).filter(x=>x!==b).map(x=>B[x.type].n):[];h+=`<p>${w?`<b>${w.name}</b>${oth.length?` <span class="sub">· Kettenarbeit, auch: ${oth.join(', ')}</span>`:''} · ${LVL(xpOf(w,b.type))} ${bar(xpOf(w,b.type))}<br>${w.act}${hasTool(w,b.type)?'':'<br><span class="note">Ohne Werkzeug – nur halbe Leistung</span>'}`:'<span class="note">Unbesetzt</span>'}</p>`;
    {const gp=chainGaps(b.type);if(gp.length)h+=`<p class="note">Kette lückenhaft: ${gp.join(' · ')}</p>`}
-   if(d.inp)h+=`<div class="kv">Vorrat: ${kv(Object.fromEntries(d.inp.map(g=>[g,b.inp[g]||0])))}</div>`;if(d.out)h+=`<div class="kv">Fertig: ${kv(Object.fromEntries(d.out.map(g=>[g,b.out[g]||0])))}</div>`;if(b.type==='gasthaus')h+=`<div class="kv">Warme Mahlzeiten: <b>${b.meals||0}</b></div>`;if(b.note)h+=`<p class="${b.note.startsWith('Vorrat reicht')||b.note.startsWith('Winter')?'ok':'note'}">${b.note}</p>`}
+   if(d.inp)h+=`<div class="kv">Vorrat: ${kv(Object.fromEntries(d.inp.map(g=>[g,b.inp[g]||0])))}</div>`;if(d.out)h+=`<div class="kv">Fertig: ${kv(Object.fromEntries(d.out.map(g=>[g,b.out[g]||0])))}</div>`;if(b.type==='gasthaus')h+=`<div class="kv">Warme Mahlzeiten: <b>${b.meals||0}</b></div>`;if(b.note)h+=`<p class="${b.note.startsWith('Vorrat reicht')||b.note.startsWith('Winter')?'ok':'note'}">${b.note}</p>`;if(bwt(b)){const dd=Math.round(stDist(b.x,b.y));h+=`<p class="${dd>12?'note':'sum'}" style="margin:4px 0">Weg zum nächsten Lager: ${dd} Felder${dd>12?' – eine Scheune in der Nähe spart Wege':''}</p>`}}
   if(b.upg){const u=b.upg;h+=`<p style="margin-top:8px">Ausbau auf Stufe ${u.L}: <b>${Math.round(u.prog*100)} %</b> · ${u.builder?u.builder.name+' baut':'wartet auf Material/Bauarbeiter'}</p><div class="kv">${Object.entries(u.cost).map(([g,v])=>`<span>${g} <b>${u.have[g]||0}/${v}</b></span>`).join('')}</div>`}
   else if(canUp(b)){const L=(b.lvl??1)+1,c=UPC[L];h+=`<p class="sub" style="margin-top:8px">${b.type==='lager'?'':`Stufe ${b.lvl||1}/3 · `}Ausbau: ${upTxt(b)}</p>${costHtml(c)}<p class="sub">Träger liefern das Material, ein Bauarbeiter baut – der Betrieb läuft weiter.</p>`}else if(b.built&&(B[b.type].w||b.type==='wohnhaus'))h+=`<p class="sub">Stufe 3/3 – voll ausgebaut</p>`;
   h+=`<div class="row">${canUp(b)?`<button class="btn pri" data-a="up">${b.type==='lager'?'Lagerhaus bauen':'Ausbauen'}</button>`:''}${b.built&&d.w&&!b.worker&&sharePartner(b)?`<button class="btn pri" data-a="share">${sharePartner(b).name} macht mit</button>`:''}${b.built&&d.w?`<button class="btn ${b.worker?'':'pri'}" data-a="w">${b.worker?'Arbeiter tauschen':'Arbeiter holen'}</button>`:''}${b.built&&d.w&&b.worker&&b.worker.age<60?`<button class="btn" data-a="pull">${b.worker.name} → ${b.worker.f?'Trägerin':'Träger'}</button>`:''}${b.type!=='lager'?`<button class="btn" data-a="dem">${demoArm?'Wirklich abreißen?':'Abreißen'}</button>`:''}</div>`}
@@ -1226,6 +1239,7 @@ function ovRender(){const c=$('ovc');let h='';
    const d=B[t];if(done.length&&!noW&&d.inp&&d.out&&G.amt&&d.inp.every(g=>(G.amt[g]||0)>=capG(g)*.4)&&(G.amt[d.out[0]]||0)<capG(d.out[0])*.15){const sh=done.some(b=>b.worker&&b.worker.multi);notes.push(`Engpass: Zutaten reichen, aber zu wenig ${d.out[0]} – ${sh?'eigener Arbeiter statt Kettenarbeit oder ':''}ein zweites Gebäude hilft`)}
    const prob=noW?`${noW} ohne Arbeiter`:notes.join(' · ');if(prob)warn++;
    h+=`<button class="rowb" data-go="${t}">${icons[t]?`<img src="${icons[t]}" alt="">`:'<span style="grid-row:span 2"></span>'}<b>${B[t].n}</b><span class="c">${done.length}${site?` <small>+${site} im Bau</small>`:''}</span><small class="${prob?'bad':'ok'}">${prob||info.join(' · ')||(done.length?'läuft':'wird gebaut')}</small></button>`}
+  {const fb=farB();if(fb.length)h+=`<h4>Lange Wege</h4><p class="sum">Weit vom nächsten Lager: ${fb.slice(0,6).map(([b,d])=>`${B[b.type].n} (${Math.round(d)} Felder)`).join(', ')}. Eine Scheune dazwischen spart Laufwege – beim Bauen zeigt sie dir den besten Platz.</p>`}
   const miss=['holz','saege','stein','fischer','bauer','muehle','brunnen','baecker','wohnhaus','foerster'].filter(t=>!G.b.some(b=>!b.dead&&b.type===t));
   if(miss.length)h+=`<p class="sum">Noch nicht gebaut: ${miss.map(t=>B[t].n).join(', ')}</p>`;
   h=`<p class="sum">${warn?`<span class="bad">${warn} Gebäudearten brauchen Aufmerksamkeit.</span> Tippe auf eine Zeile, um hinzuspringen.`:'<span class="ok">Alles läuft.</span> Tippe auf eine Zeile, um hinzuspringen.'}</p>`+h}
