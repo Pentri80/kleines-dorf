@@ -177,7 +177,7 @@ h3{font-size:18px;color:var(--gold)}
   <div id="nd" style="display:none;margin:10px 0;padding:12px;border:1px solid #d9534f;border-radius:12px;background:rgba(217,83,79,.12)"><p id="ndt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="ndx">Abbrechen</button><button class="btn" id="ndn" style="border-color:#d9534f;color:#f2a49f">Neu anfangen</button></div></div>
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 56</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 57</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -418,7 +418,10 @@ const JOBS={
  *gasthaus(s,b){yield* enter(s,b);b.meals=b.meals||0;const ing=['Brot','Fisch','Wurst'].filter(g=>b.inp[g]>0);
   if(!evening()&&b.meals<14&&ing.length){b.working=true;s.act=ing.length===3?'kocht ein Festessen':ing.length===2?'kocht '+(ing.includes('Wurst')?'Brotzeit mit Wurst':'Fischsuppe mit Brot'):ing[0]==='Fisch'?'brät Fisch':ing[0]==='Wurst'?'brät Würstl':'macht Brotzeit';yield* wait(s,6*hs(s));b.working=false;if(b.dead)return true;
    const ok=ing.filter(g=>b.inp[g]>0);for(const g of ok){b.inp[g]--;flow(g,"c",1)}b.meals+=[0,2,5,8][ok.length];b.mlvl=ok.length;b.note='';return true}
-  b.note=!(b.inp.Wasser>0||b.inp.Bier>0)?'Nichts zum Ausschenken – Wasser oder Bier':!ing.length&&!b.meals?'Keine Zutaten – Brot, Fisch oder Wurst':'';s.act=evening()?'zapft und bewirtet die Gäste':b.meals>=14?'hat genug vorgekocht':'wartet auf Zutaten';yield* wait(s,4);return true},
+  if(!evening()){const dr=['Bier','Wasser'],fd=['Brot','Fisch','Wurst'],has=(L)=>L.some(g=>b.inp[g]>0||b.inb[g]>0);
+   const mg=(!has(dr)?dr:[]).concat(!has(fd)&&b.meals<14?fd:[]).find(g=>G.stock[g]-G.lres[g]>0);
+   if(mg){const n=Math.min(3,G.stock[mg]-G.lres[mg]);G.lres[mg]+=n;s.act=`holt ${gN(mg)} selbst aus dem Lager`;yield* enter(s,nearSt(s.x,s.y));G.lres[mg]-=n;const k=Math.min(n,G.stock[mg]);if(k>0){G.stock[mg]-=k;s.carry=mg;s.cn=k;s.act=`trägt ${gN(mg)} ins Gasthaus`;yield* enter(s,b);if(!b.dead)b.inp[mg]=(b.inp[mg]||0)+k;s.carry=null}return true}}
+  b.note=!(b.inp.Wasser>0||b.inp.Bier>0)?'Nichts zum Ausschenken – Wasser oder Bier'+(G.stock.Wasser<1&&G.stock.Bier<1?' (im Dorf knapp – noch ein Brunnen hilft)':''):!ing.length&&!b.meals?'Keine Zutaten – Brot, Fisch oder Wurst':'';s.act=evening()?'zapft und bewirtet die Gäste':b.meals>=14?'hat genug vorgekocht':'wartet auf Zutaten';yield* wait(s,4);return true},
  *muehle(s,b){return yield* craft(s,b,['Getreide'],'Mehl',1,5.5,'mahlt Getreide')},
  *saege(s,b){return yield* craft(s,b,['Holz'],'Bretter',1,4.5,'sägt Bretter')},
  *baecker(s,b){return yield* craft(s,b,['Mehl','Wasser'],'Brot',3,7,'knetet Teig und backt Brot')},
@@ -473,7 +476,7 @@ function pickTask(s){let best=null,bs=1e18;const L=lager();
  for(const b of G.b){if(b.dead)continue;const d=B[b.type];
   const so=siteOf(b);if(so){const st=so.o,tot=sum(so.cost),del=sum(st.have);if(st.builder==null&&st.prog<del/tot-1e-4)con(0,{k:'b',site:b},b);
    for(const g in so.cost){const nd=so.cost[g]-(st.have[g]||0)-(st.inb[g]||0);if(nd>0){const src=findSrc(g,b,b.built&&isSt(b));if(src)con(1,{k:'c',g,from:src,to:b,st,n:Math.max(1,Math.min(CAP,nd,avS(g,src)))},src)}}if(!b.built)continue}
-  if(d.inp)for(const g of d.inp){const nd=(b.type==='gasthaus'&&g!=='Wasser'?6:4)-(b.inp[g]||0)-(b.inb[g]||0);if(nd>0){const src=findSrc(g,b);if(src)con(2,{k:'c',g,from:src,to:b,n:Math.max(1,Math.min(CAP,nd,avS(g,src)))},src)}}
+  if(d.inp)for(const g of d.inp){const tg=b.type==='gasthaus'&&g!=='Wasser'?6:4,nd=tg-(b.inp[g]||0)-(b.inb[g]||0);if(nd>0){const src=findSrc(g,b);if(src)con(1.2+.8*(1-nd/tg),{k:'c',g,from:src,to:b,n:Math.max(1,Math.min(CAP,nd,avS(g,src)))},src)}}
   if(!isSt(b)&&b.built)for(const g of new Set([...(d.out||[]),...Object.keys(b.out)])){const av=(b.out[g]||0)-(b.outR[g]||0);if(av>0)con(av>=2||!b.worker?3:3.6,{k:'c',g,from:b,to:nearSt(...doorPx(b)),n:Math.min(CAP,av)},b)}}
  if(best&&best.k==='c'){const{g,from,to}=best,n=best.n=best.n||1;if(isSt(from))G.lres[g]+=n;else from.outR[g]=(from.outR[g]||0)+n;if(best.st)best.st.inb[g]=(best.st.inb[g]||0)+n;else if(!isSt(to))to.inb[g]=(to.inb[g]||0)+n}
  if(best&&best.k==='b')siteOf(best.site).o.builder=s;
@@ -1465,6 +1468,7 @@ const HINTS=[
  {id:'beds',c:()=>G.time>DAY*.4&&capTotal()<=G.s.length,h:()=>`<div class="big">🛏️</div><h2>Alle Betten sind belegt</h2><p>Ohne freie Betten werden keine Kinder geboren und niemand zieht zu.</p><p>Baue ein neues <b>Wohnhaus</b> – oder baue ein Wohnhaus aus (antippen → Ausbauen), dann passen mehr Leute hinein.</p>`},
  {id:'tool',c:()=>G.time>DAY*1.5&&G.stock.Werkzeug<1&&G.b.some(b=>!b.dead&&b.worker&&!hasTool(b.worker,b.type)),h:()=>`<div class="big">🔨</div><h2>Das Werkzeug ist aus</h2><p>Wer kein Werkzeug hat, arbeitet nur halb so schnell – aber es geht weiter.</p><p>${unlocked('werkzeug')?'Baue Erzmine → Schmiede → <b>Werkzeugmacher</b>, dann macht ihr Werkzeug selbst.':'Ab Stufe 4 (Marktflecken) könnt ihr Werkzeug selbst herstellen. Bis dahin: Ziele erfüllen – manche schenken euch Werkzeug.'}</p>`},
  {id:'now',c:()=>{const b=G.b.find(b=>!b.dead&&b.built&&B[b.type].w&&b.worker==null&&b.type!=='lager');G.nwT=b?(G.nwT||0)+1:0;return G.nwT>=8&&b},h:b=>`<div class="big">🧑‍🌾</div><h2>${nm(b.type)} ohne Arbeiter</h2><p>Gerade ist kein Erwachsener frei – jeder Betrieb braucht eine Person.</p><p>Mehr Leute bekommt ihr durch <b>Kinder</b>: Wohnhäuser, genug Essen und gute Stimmung. Mit 15 suchen sich Kinder ihren ersten Beruf. Bau bis dahin lieber nicht zu viele Betriebe auf einmal.</p>`},
+ {id:'water',c:()=>{const dry=G.stock.Wasser<1&&G.b.some(b=>!b.dead&&b.built&&b.worker&&b.type!=='brunnen'&&B[b.type].inp&&B[b.type].inp.includes('Wasser')&&!(b.inp.Wasser>0)&&!(b.type==='gasthaus'&&b.inp.Bier>0));G.wdT=dry?(G.wdT||0)+1:0;return G.wdT>=12},h:()=>`<div class="big">💧</div><h2>Das Wasser wird knapp</h2><p>Ein Brunnen schafft Wasser für etwa zwei Betriebe. Bäckerei, Brauerei, Schweinezucht, Schäferei und Gasthaus brauchen alle Wasser.</p><p>Bau einen <b>weiteren Brunnen</b> – am besten nah an diesen Betrieben. Unter <b>Dorf → Vorräte</b> siehst du, wie viel Wasser am Tag geschöpft und verbraucht wird.</p>`},
  {id:'birth',c:()=>G.st.births>=1,h:()=>`<div class="big">👶</div><h2>Ein Baby!</h2><p>Im Dorf wurde ein Kind geboren. Kinder wachsen mit den Jahreszeiten – mit 15 nehmen sie ihren ersten Beruf an.</p><p>${unlocked('schule')?'In der <b>Schule</b>':'Später in der <b>Schule</b>'} lernen sie, dann arbeiten sie besser.</p>`},
  {id:'died',c:()=>G.died,h:n=>`<div class="big">🕯️</div><h2>Abschied von ${n}</h2><p>Menschen im Dorf werden alt und sterben irgendwann – das gehört dazu. Die Jüngeren übernehmen ihre Arbeit.</p><p>Mit einem <b>Friedhof</b> haben sie einen Ort, an dem man sich erinnert.</p>`}];
 function hintTick(){if(dlgOn||!tutOn()||!G.tf.w||G.place)return;for(const H of HINTS){if(G.hn.includes(H.id))continue;const v=H.c();if(v){G.hn.push(H.id);dlg(H.h(v),'Verstanden');return}}}
