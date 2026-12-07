@@ -156,9 +156,10 @@ h3{font-size:18px;color:var(--gold)}
     <button class="btn" id="neu">Neues Dorf</button>
     <button class="btn" id="sgn">Schilder: an</button>
   </div>
-  <div class="row" id="nd" style="display:none"><button class="btn pri" id="ndn">Ja, neu anfangen</button><button class="btn" id="ndx">Abbrechen</button></div>
+  <div id="nd" style="display:none;margin:10px 0;padding:12px;border:1px solid #d9534f;border-radius:12px;background:rgba(217,83,79,.12)"><p id="ndt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="ndx">Abbrechen</button><button class="btn" id="ndn" style="border-color:#d9534f;color:#f2a49f">Neu anfangen</button></div></div>
+    <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 52</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 53</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -1326,10 +1327,13 @@ $('ovc').onclick=e=>{const pr=e.target.closest('[data-pr]');if(pr){const g=pr.da
  else{const s=G.s.find(x=>x.ix==r.dataset.s);if(!s)return;G.sel=null;G.selS=s;G.follow=s}showInfo()};
 for(const t of document.querySelectorAll('#ov [data-t]'))t.onclick=()=>{ovTab=t.dataset.t;for(const u of document.querySelectorAll('#ov [data-t]'))u.classList.toggle('on',u===t);$('ovc').scrollTop=0;ovRender()};
 $('ovb').onclick=()=>{closeSheet();const o=$('ov');if(o.style.display==='flex'){o.style.display='none';return}o.style.display='flex';ovRender()};$('ovx').onclick=()=>$('ov').style.display='none';
-$('men').onclick=()=>{renderSync();$('menu').style.display='flex';$('nd').style.display='none';$('neu').style.display=''};
+$('men').onclick=()=>{renderSync();$('menu').style.display='flex';$('nd').style.display='none';$('neu').style.display='';$('prv').style.display=hasPrev()?'':'none'};
 $('go').onclick=()=>{$('menu').style.display='none';try{localStorage.setItem('kleinesdorf_seen','1')}catch(e){}};
-$('neu').onclick=()=>{$('neu').style.display='none';$('nd').style.display='flex'};
-$('ndn').onclick=()=>{cancelPlace();G.sel=G.selS=G.follow=null;showInfo();newGame();V.syncAnimals();$('menu').style.display='none';$('nd').style.display='none';$('neu').style.display='';toast('Ankunft: Zelte aufgeschlagen – jetzt geht es los')};$('ndx').onclick=()=>{$('nd').style.display='none';$('neu').style.display=''};
+let ndAt=0;const hasPrev=()=>{try{return!!localStorage.getItem('kleinesdorf1_prev')}catch(e){return false}};
+$('neu').onclick=()=>{ndAt=Date.now();$('neu').style.display='none';$('nd').style.display='block';$('ndt').innerHTML=`<b>Achtung:</b> Dein jetziges Dorf – ${SEAS[season()]} Jahr ${yearN()}, ${G.s.length} Einwohner, ${G.b.filter(b=>!b.dead).length} Gebäude – wird durch ein neues ersetzt.<br><small>Es wird als „vorheriges Dorf“ aufgehoben und kann im Menü zurückgeholt werden. Aufgehoben wird aber immer nur ein Dorf: Wer zweimal neu anfängt, verliert das ältere endgültig.</small>`;
+ const nb=$('ndn');if(G.time>DAY){let k=3;nb.textContent=`Neu anfangen (${k})`;nb.style.opacity=.5;const iv=setInterval(()=>{k--;if(k<=0||$('nd').style.display==='none'){clearInterval(iv);nb.textContent='Neu anfangen';nb.style.opacity=1}else nb.textContent=`Neu anfangen (${k})`},1000)}else{nb.textContent='Neu anfangen';nb.style.opacity=1}};
+$('prv').onclick=()=>{try{save();const cur=localStorage.getItem('kleinesdorf1'),pv=localStorage.getItem('kleinesdorf1_prev');if(!pv)return;noSave=true;localStorage.setItem('kleinesdorf1',pv);localStorage.setItem('kleinesdorf1_prev',cur);location.reload()}catch(e){toast('Zurückholen hat nicht geklappt')}};
+$('ndn').onclick=()=>{if(G.time>DAY&&Date.now()-ndAt<3000)return;try{save();localStorage.setItem('kleinesdorf1_prev',localStorage.getItem('kleinesdorf1'))}catch(e){}cancelPlace();G.sel=G.selS=G.follow=null;showInfo();newGame();V.syncAnimals();$('menu').style.display='none';$('nd').style.display='none';$('neu').style.display='';toast('Ankunft: Zelte aufgeschlagen – jetzt geht es los')};$('ndx').onclick=()=>{$('nd').style.display='none';$('neu').style.display=''};
 addEventListener('resize',()=>{V.resize();placePanels()});document.addEventListener('visibilitychange',()=>{if(document.hidden){save();syncPush()}});
 
 /* ---------- Abgleich über ein privates GitHub-Gist ---------- */
