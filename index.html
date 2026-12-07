@@ -177,7 +177,7 @@ h3{font-size:18px;color:var(--gold)}
   <div id="nd" style="display:none;margin:10px 0;padding:12px;border:1px solid #d9534f;border-radius:12px;background:rgba(217,83,79,.12)"><p id="ndt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="ndx">Abbrechen</button><button class="btn" id="ndn" style="border-color:#d9534f;color:#f2a49f">Neu anfangen</button></div></div>
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 57</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 58</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -949,7 +949,14 @@ function campModel(){const a=[],wins=[];
  for(let k=0;k<7;k++){const an=k/7*Math.PI*2;a.push(P(dod(.045),'#8e8d86',.05+Math.cos(an)*.16,.03,.1+Math.sin(an)*.16))}a.push(bx(.26,.04,.04,'#5a3a22',.05,.05,.1,0,.6,0),bx(.26,.04,.04,'#5a3a22',.05,.05,.1,0,-.6,0));wins.push(P(cone(.08,.2,6),'#fff',.05,.13,.1));
  a.push(...cr(-1.0,.0),...cr(-1.0,.25,.8),...barrel(1.05,-.2),...barrel(1.0,.05));for(let k=0;k<3;k++)a.push(bx(.5,.03,.12,k%2?'#c99a58':'#e0b878',-.1,.02+k*.035,.8));a.push(bx(.16,.13,.16,'#9aa0a5',.35,.07,.85),bx(.14,.11,.14,'#b5b4ad',.5,.06,.82));
  const g=new TH.Group(),st=mesh(merge(a));g.add(st);const wm=mesh(merge(wins),winMat,false);g.add(wm);return{g,st,wm,anim:{},chim:null}}
-const scaffoldGeo=merge((()=>{const a=[bx(1.9,.08,1.9,'#a89878',0,.04,0)];for(const x of[-.95,.95])for(const z of[-.85,.85])a.push(bx(.06,1.3,.06,'#7a5a3a',x,.65,z));for(const y of[.45,.9])for(const z of[-.85,.85])a.push(bx(1.95,.04,.05,'#8a6a44',0,y,z)),a.push(bx(1.9,.03,.18,'#c9a26b',0,y-.03,z+(z>0?.08:-.08)));for(const y of[.45,.9])for(const x of[-.95,.95])a.push(bx(.05,.04,1.75,'#8a6a44',x,y,0));a.push(bx(.04,1.2,.04,'#8a6a44',-.95,.65,.85,0,0,.6));return a})());
+const scaffoldGeo=merge((()=>{const a=[bx(2.05,.02,2.05,'#8a7356',0,.01,0)],P1='#7a5a3a',P2='#6b4e30',L='#8a6a44',PL='#c9a26b',H=1.58,XF=1.04,ZF=1.0,xs=[-XF,-.35,.35,XF],zs=[-ZF,-.33,.33,ZF];
+ for(const z of[-ZF,ZF])for(const x of xs)a.push(bx(.055,H,.055,(x*3+z)%2?P1:P2,x,H/2,z));for(const x of[-XF,XF])for(const z of zs.slice(1,3))a.push(bx(.055,H,.055,P1,x,H/2,z));
+ for(const y of[.55,1.07]){for(const z of[-ZF,ZF]){a.push(bx(2.16,.04,.04,L,0,y,z));for(const x of xs)a.push(bx(.04,.04,.3,L,x,y-.01,z-Math.sign(z)*.15));a.push(bx(2.02,.025,.17,PL,0,y+.03,z-Math.sign(z)*.11))}
+  for(const x of[-XF,XF]){a.push(bx(.04,.04,2.08,L,x,y,0));for(const z of zs.slice(1,3))a.push(bx(.3,.04,.04,L,x-Math.sign(x)*.15,y-.01,z));a.push(bx(.17,.025,1.76,PL,x-Math.sign(x)*.11,y+.03,0))}}
+ const dg=Math.atan2(1.0,2.08),ds=Math.atan2(1.0,2.0);a.push(bx(2.3,.035,.035,L,0,.58,-ZF-.03,0,0,dg));a.push(bx(2.3,.035,.035,L,0,.58,-ZF-.03,0,0,-dg));for(const x of[-XF,XF])a.push(bx(.035,.035,2.24,L,x+Math.sign(x)*.03,.58,0,(x>0?1:-1)*ds,0,0));
+ a.push(bx(.72,.035,.035,L,-.69,1.32,ZF+.03,0,0,.6),bx(.72,.035,.035,L,.69,1.32,ZF+.03,0,0,-.6));
+ const lz=ZF+.2,lr=-.22;for(const x of[.5,.74])a.push(bx(.035,1.25,.035,'#9a7a4a',x,.62,lz,lr,0,0));for(let k=0;k<6;k++){const yy=.12+k*.19;a.push(bx(.26,.022,.022,'#9a7a4a',.62,yy,lz-(yy-.62)*Math.tan(lr)*-1,0,0,0))}
+ return a})());
 const pileGeo={Bretter:merge([0,1,2].map(k=>bx(.4,.03,.12,k%2?'#c99a58':'#e0b878',0,.02+k*.035,0))),Stein:merge([bx(.14,.12,.14,'#9aa0a5',0,.06,0),bx(.12,.1,.12,'#b9bec2',.15,.05,.03)])};
 
 /* ---------- Menschen ---------- */
