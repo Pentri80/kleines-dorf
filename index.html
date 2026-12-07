@@ -179,7 +179,7 @@ h3{font-size:18px;color:var(--gold)}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 65</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 66</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -187,7 +187,7 @@ h3{font-size:18px;color:var(--gold)}
 {
 /* =================== SIMULATION =================== */
 let SIGNS_ON=true;try{SIGNS_ON=localStorage.getItem('kd_signs')!=='0'}catch(e){}
-const T=32,W=56,H=56,N=W*H,DAY=600,YEAR=2400,SPEED=34;
+const T=32,W=96,H=96,N=W*H,DAY=600,YEAR=2400,SPEED=34;
 const GOODS=['Holz','Bretter','Stein','Fisch','Wild','Beeren','Getreide','Mehl','Wasser','Brot','Wurst','Honig','Bier','Erz','Eisen','Werkzeug','Schwein','Wolle','Kleidung','Kraeuter'];
 const GN={Kraeuter:'Kräuter'},gN=g=>GN[g]||g;
 const FOODS=['Brot','Fisch','Wurst','Wild','Beeren','Honig'],TOOLJ=new Set(['holz','stein','fischer','bauer','saege','foerster','metzger','erzmine','schmied','werkzeug']);const TOOLN={holz:'eine Axt',stein:'eine Spitzhacke',fischer:'eine Angel',bauer:'eine Sense',saege:'eine Säge',foerster:'einen Spaten',metzger:'ein Messer',erzmine:'eine Spitzhacke',schmied:'einen Hammer',werkzeug:'eine Zange'};const hasTool=(s,j)=>!TOOLJ.has(j||s.job)||(s.tools||[]).includes(j||s.job);
@@ -215,6 +215,7 @@ const B={
  friedhof:{n:'Friedhof',cost:{Stein:2},d:'Verstorbene finden hier ihre letzte Ruhe. Gibt etwas Stimmung.'},
  schule:{n:'Schule',f:1,cost:{Bretter:4,Stein:3},w:1,d:'Kinder ab 6 lernen vormittags. Wer zur Schule ging, arbeitet später schneller. Lehrer am liebsten ein Senior.'},
  gasthaus:{n:'Gasthaus',cost:{Bretter:4,Stein:2},w:1,inp:['Wasser','Bier','Brot','Fisch','Wurst'],d:'Der Wirt kocht aus Brot, Fisch und Wurst warme Mahlzeiten – je mehr Zutaten, desto besser. Abends gibt es Bier.'},
+ spaeher:{n:'Späherhütte',cost:{Bretter:3,Stein:1},w:1,d:'Ein Späher erkundet das Land im Nebel – neue Wälder, Seen, Gebirge und Funde.'},
  jaeger:{n:'Jäger',cost:{Bretter:2},w:1,out:['Wild'],d:'Pirscht im Wald und bringt Wildbret – Fleisch für die ersten Jahre.'},
  sammler:{n:'Sammlerin',cost:{Bretter:1},w:1,out:['Beeren'],d:'Sammelt am Waldrand Beeren und Pilze. Im Herbst am meisten, im Winter nichts.'},
  imker:{n:'Imkerei',f:1,cost:{Bretter:2,Stein:1},w:1,out:['Honig'],d:'Bienenkörbe geben Honig – außer im Winter.'},
@@ -224,11 +225,11 @@ const B={
  markt:{n:'Markt',f:1,cost:{Bretter:5,Stein:3},w:1,d:'Alle 3 Tage kommt der fahrende Händler und tauscht Überschüsse gegen das, was fehlt.'},
  baecker:{n:'Bäckerei',f:1,cost:{Bretter:2,Stein:3},w:1,inp:['Mehl','Wasser'],out:['Brot'],d:'Mehl + Wasser → Brot'},
 };
-const JOBN={traeger:['Träger','Trägerin'],holz:['Holzfäller','Holzfällerin'],foerster:['Förster','Försterin'],saege:['Säger','Sägerin'],stein:['Steinmetz','Steinmetzin'],fischer:['Fischer','Fischerin'],bauer:['Bauer','Bäuerin'],muehle:['Müller','Müllerin'],brunnen:['Brunnenknecht','Brunnenmagd'],baecker:['Bäcker','Bäckerin'],schule:['Lehrer','Lehrerin'],erzmine:['Bergmann','Bergfrau'],schmied:['Schmied','Schmiedin'],werkzeug:['Werkzeugmacher','Werkzeugmacherin'],jaeger:['Jäger','Jägerin'],sammler:['Sammler','Sammlerin'],imker:['Imker','Imkerin'],schaefer:['Schäfer','Schäferin'],weber:['Weber','Weberin'],heiler:['Kräutermann','Kräuterfrau'],markt:['Marktmeister','Marktmeisterin'],geologe:['Geologe','Geologin'],brauerei:['Brauer','Brauerin'],schweine:['Schweinehirt','Schweinehirtin'],metzger:['Metzger','Metzgerin'],kirche:['Pfarrer','Pfarrerin'],gasthaus:['Wirt','Wirtin'],rentner:['Rentner','Rentnerin'],kind:['Kind','Kind']};
+const JOBN={spaeher:['Späher','Späherin'],traeger:['Träger','Trägerin'],holz:['Holzfäller','Holzfällerin'],foerster:['Förster','Försterin'],saege:['Säger','Sägerin'],stein:['Steinmetz','Steinmetzin'],fischer:['Fischer','Fischerin'],bauer:['Bauer','Bäuerin'],muehle:['Müller','Müllerin'],brunnen:['Brunnenknecht','Brunnenmagd'],baecker:['Bäcker','Bäckerin'],schule:['Lehrer','Lehrerin'],erzmine:['Bergmann','Bergfrau'],schmied:['Schmied','Schmiedin'],werkzeug:['Werkzeugmacher','Werkzeugmacherin'],jaeger:['Jäger','Jägerin'],sammler:['Sammler','Sammlerin'],imker:['Imker','Imkerin'],schaefer:['Schäfer','Schäferin'],weber:['Weber','Weberin'],heiler:['Kräutermann','Kräuterfrau'],markt:['Marktmeister','Marktmeisterin'],geologe:['Geologe','Geologin'],brauerei:['Brauer','Brauerin'],schweine:['Schweinehirt','Schweinehirtin'],metzger:['Metzger','Metzgerin'],kirche:['Pfarrer','Pfarrerin'],gasthaus:['Wirt','Wirtin'],rentner:['Rentner','Rentnerin'],kind:['Kind','Kind']};
 const NM=['Hans','Konrad','Sepp','Michl','Lorenz','Georg','Xaver','Anton','Korbinian','Wastl','Jakob','Benedikt','Florian','Leonhard','Quirin','Vitus','Kaspar','Lenz'],NF=['Anna','Resi','Vroni','Kathi','Marei','Leni','Burgl','Gretl','Rosl','Zenzi','Agnes','Afra','Cilli','Liesl','Franzi','Wally','Monika','Theres'];
 const ABBR={Holz:'Hz',Bretter:'Br',Stein:'St'};const isSt=b=>b&&b.built&&(b.type==='lager'||b.type==='scheune');
 const beim=b=>(B[b.type].f?'bei der ':'beim ')+B[b.type].n,zum=b=>!b.built?'zur Baustelle':(B[b.type].f?'zur ':'zum ')+B[b.type].n;
-const water=new Uint8Array(N),tree=new Float32Array(N),rock=new Uint8Array(N),field=new Int8Array(N),fieldG=new Float32Array(N),occ=new Int16Array(N),ore=new Uint8Array(N),fOwn=new Int16Array(N),door=new Uint8Array(N),resv=new Uint8Array(N),wear=new Float32Array(N);
+const water=new Uint8Array(N),tree=new Float32Array(N),rock=new Uint8Array(N),field=new Int8Array(N),fieldG=new Float32Array(N),occ=new Int16Array(N),ore=new Uint8Array(N),fOwn=new Int16Array(N),door=new Uint8Array(N),resv=new Uint8Array(N),wear=new Float32Array(N),seen=new Uint8Array(N);var FOGD=true,G_OLD=false;
 let G;
 const $=id=>document.getElementById(id);
 const rnd=a=>a[Math.random()*a.length|0];
@@ -236,7 +237,7 @@ function rngF(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);
 function mkNoise(r,cell){const gw=Math.ceil(W/cell)+4,g=[];for(let i=0;i<gw*gw;i++)g.push(r());return(x,y)=>{x=Math.max(0,x);y=Math.max(0,y);const fx=x/cell,fy=y/cell,ix=Math.floor(fx),iy=Math.floor(fy);let tx=fx-ix,ty=fy-iy;tx=tx*tx*(3-2*tx);ty=ty*ty*(3-2*ty);const a=g[iy*gw+ix],b=g[iy*gw+ix+1],c=g[(iy+1)*gw+ix],d=g[(iy+1)*gw+ix+1];return a+(b-a)*tx+(c-a)*ty+(a-b-c+d)*tx*ty}}
 const tileAt=(x,y)=>Math.max(0,Math.min(H-1,Math.floor(y/T)))*W+Math.max(0,Math.min(W-1,Math.floor(x/T)));
 const pass=i=>!water[i]&&!occ[i];
-const mtn=new Float32Array(N),MR=17;
+const mtn=new Float32Array(N),MR=24;
 function mtF(x,z){if(!G||!G.mt)return 0;const[cx,cy]=G.mt,a=Math.atan2(z-cy,x-cx),d=Math.hypot(x-cx,z-cy)/(MR*(1+.1*Math.sin(a*5+cx)+.06*Math.sin(a*11)));return Math.max(0,1-d)}
 const mtH=(x,z)=>{const f=mtF(x,z);if(f<=0)return 0;const rid=Math.abs(Math.sin(x*.85+z*.37)+Math.sin(x*.33-z*.91)+.6*Math.sin(x*1.7+z*1.3))/2.6;return 6.4*f*f*(3-2*f)*(.7+.6*rid)};
 const isMt=i=>mtn[i]>.1;
@@ -262,11 +263,11 @@ function genWorld(seed){
  const r=rngF(seed),nL=mkNoise(r,5),nT=mkNoise(r,7);
  water.fill(0);ore.fill(0);fOwn.fill(0);tree.fill(0);rock.fill(0);field.fill(-1);fieldG.fill(0);occ.fill(0);door.fill(0);resv.fill(0);wear.fill(0);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;
-  const d1=Math.hypot((x-44)/10,(y-13)/8)+(nL(x,y)-.5)*.7,d2=Math.hypot(x-11,y-17)/4.2+(nL(x+30,y)-.5)*.6;
-  if(d1<1||d2<1){water[i]=1;continue}
-  if(Math.hypot(x-28,y-30)<6.5)continue;
-  let rk=false;for(const[cx,cy]of[[8,47],[49,49],[6,6]])if(Math.hypot(x-cx,y-cy)<2.6&&r()<.6){ore[i]=12+Math.floor(r()*10);rk=true;break}
-  if(rk)continue;for(const[cx,cy]of[[13,42],[42,44],[22,8],[51,31]])if(Math.hypot(x-cx,y-cy)<3.3&&r()<.55){rock[i]=4+Math.floor(r()*4);rk=true;break}
+  const d1=Math.hypot((x-64)/10,(y-33)/8)+(nL(x,y)-.5)*.7,d2=Math.hypot(x-31,y-37)/4.2+(nL(x+30,y)-.5)*.6,d3=Math.hypot((x-76)/11,(y-76)/7)+(nL(x,y+40)-.5)*.8,d4=Math.hypot(x-17,y-72)/5+(nL(x+60,y)-.5)*.6,d5=Math.hypot((x-44)/4,(y-86)/3)+(nL(x+9,y+9)-.5)*.5;
+  if(d1<1||d2<1||d3<1||d4<1||d5<1){water[i]=1;continue}
+  if(Math.hypot(x-48,y-50)<6.5)continue;
+  let rk=false;for(const[cx,cy]of[[28,67],[69,69],[26,26],[84,22],[12,86]])if(Math.hypot(x-cx,y-cy)<2.6&&r()<.6){ore[i]=12+Math.floor(r()*10);rk=true;break}
+  if(rk)continue;for(const[cx,cy]of[[33,62],[62,64],[42,28],[71,51],[14,42],[86,50],[54,88],[52,10],[22,14]])if(Math.hypot(x-cx,y-cy)<3.3&&r()<.55){rock[i]=4+Math.floor(r()*4);rk=true;break}
   if(rk)continue;
   if((nT(x,y)>.56&&r()<.8)||r()<.025)tree[i]=r()<.85?1:.3+r()*.6;
  }
@@ -277,13 +278,14 @@ const yard=new Int16Array(N),NOYARD={lager:1,brunnen:1,friedhof:1,markt:1,erzmin
 function yardRebuild(){yard.fill(0);if(!G||!G.b)return;for(const b of G.b){if(b.dead||NOYARD[b.type])continue;for(let dy=-1;dy<=2;dy++)for(let dx=-1;dx<=2;dx++){if(dx>=0&&dx<=1&&dy>=0&&dy<=1)continue;const x=b.x+dx,y=b.y+dy;if(x<0||y<0||x>=W||y>=H)continue;const i=y*W+x;if(yard[i]||occ[i]||door[i]||water[i]||isMt(i)||field[i]>=0||rock[i]||ore[i])continue;yard[i]=b.ix+1}}PLOTD=true}
 function canPlace(x,y){
  if(x<0||y<0||x+1>=W||y+2>=H)return false;
+ for(let dy=-1;dy<=2;dy++)for(let dx=-1;dx<=2;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<W&&yy<H&&(!seen[yy*W+xx]||poiAt(xx,yy)))return false}
  for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){const i=(y+dy)*W+x+dx;if(water[i]||occ[i]||door[i]||tree[i]>0||rock[i]||ore[i]||field[i]>=0||isMt(i)||(yard[i]&&!(G.mv&&yard[i]===G.mv.ix+1)))return false}
  const d=(y+2)*W+x+1;if(water[d]||occ[d]||isMt(d)||(yard[d]&&!(G.mv&&yard[d]===G.mv.ix+1)))return false;
  if(!NOYARD[G.place])for(let dy=-1;dy<=2;dy++)for(let dx=-1;dx<=2;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;const i=yy*W+xx;if((occ[i]&&!(G.mv&&occ[i]===G.mv.ix+1))||(door[i]&&i!==d&&!(G.mv&&i===(G.mv.y+2)*W+G.mv.x+1)))return false}
  if(G.place==='erzmine'){let near=false;for(let dy=-3;dy<=4&&!near;dy++)for(let dx=-3;dx<=4&&!near;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<W&&yy<H&&isMt(yy*W+xx))near=true}if(!near)return false}
  return true;
 }
-const HOMEW={bauer:6,baecker:4,metzger:4,weber:4,schmied:4,werkzeug:4,muehle:3,brauerei:4,gasthaus:4,imker:3,schaefer:4,heiler:3,jaeger:3,sammler:3,fischer:3,foerster:3,holz:3,schule:3,kirche:2,geologe:3,schweine:3};
+const HOMEW={spaeher:3,bauer:6,baecker:4,metzger:4,weber:4,schmied:4,werkzeug:4,muehle:3,brauerei:4,gasthaus:4,imker:3,schaefer:4,heiler:3,jaeger:3,sammler:3,fischer:3,foerster:3,holz:3,schule:3,kirche:2,geologe:3,schweine:3};
 const capOf=b=>HOMEW[b.type]?Math.max(HOMEW[b.type]+((b.lvl||1)-1),G.s.filter(x=>x.home===b.ix).length+1):b.type==='lager'?((b.lvl??1)<1?10:4):(B[b.type].cap||0)+(b.type==='wohnhaus'?((b.lvl||1)-1)*2:0);
 const isNot=b=>b&&b.type==='lager'&&(b.lvl??1)>=1;
 function capTotal(){return G.b.reduce((a,b)=>a+(!b.dead&&b.built&&!isNot(b)?(HOMEW[b.type]?residents(b):capOf(b)):0),0)}
@@ -309,7 +311,7 @@ function findPath(si,ti){
  const push=(f,i)=>{h.push([f,i]);let k=h.length-1;while(k>0){const p=(k-1)>>1;if(h[p][0]<=h[k][0])break;[h[p],h[k]]=[h[k],h[p]];k=p}};
  const pop=()=>{const top=h[0],last=h.pop();if(h.length){h[0]=last;let k=0;for(;;){const l=2*k+1,r=l+1;let m=k;if(l<h.length&&h[l][0]<h[m][0])m=l;if(r<h.length&&h[r][0]<h[m][0])m=r;if(m===k)break;[h[m],h[k]]=[h[k],h[m]];k=m}}return top};
  ps[si]=pid;pg[si]=0;push(0,si);let it=0;
- while(h.length&&it++<8000){const i=pop()[1];if(pcl[i]===pid)continue;pcl[i]=pid;
+ while(h.length&&it++<30000){const i=pop()[1];if(pcl[i]===pid)continue;pcl[i]=pid;
   if(i===ti){const out=[];let k=ti;while(k!==si){out.push(k);k=pc[k]}return out.reverse()}
   const x=i%W,y=i/W|0;
   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=ny*W+nx;
@@ -322,7 +324,7 @@ function findPath(si,ti){
 function* stepTo(s,x,y){for(;;){const dx=x-s.x,dy=y-s.y,d=Math.hypot(dx,dy);if(d<.5){s.moving=false;return}
  const dt=yield;const st=SPEED*dt*(s.carry?.85:1)/(G.hungry?1.3:1)*(s.age<10?.8:s.age>=60?.7:1)*(s.job==='traeger'?1+.18*xpOf(s):1)*(s.onP?1.1:1);s.moving=true;
  if(st>=d){s.x=x;s.y=y}else{s.x+=dx/d*st;s.y+=dy/d*st}
- const k=tileAt(s.x,s.y);if(k!==s.lt){s.lt=k;s.onP=wear[k]>=100;wear[k]=Math.min(400,wear[k]+3)}}}
+ const k=tileAt(s.x,s.y);if(k!==s.lt){s.lt=k;if(s.scout)revealAt(k%W+.5,(k/W|0)+.5,4.5);s.onP=wear[k]>=100;wear[k]=Math.min(400,wear[k]+3)}}}
 function* walkPx(s,px,py){s.inside=false;s.at=null;const ti=tileAt(px,py),p=findPath(tileAt(s.x,s.y),ti);if(!p)return false;
  for(const j of p){if(j===ti)break;yield* stepTo(s,(j%W+.5)*T+s.jx,((j/W|0)+.5)*T+s.jy)}
  yield* stepTo(s,px,py);s.moving=false;return true}
@@ -332,7 +334,14 @@ function* enter(s,b){if(b.dead)return false;if(s.at===b.ix&&s.inside)return true
 function nearestHome(s){let best=lager(),bd=1e9;for(const b of G.b)if(!b.dead&&b.built&&B[b.type].cap){const[x,y]=doorPx(b),d=Math.hypot(x-s.x,y-s.y);if(d<bd){bd=d;best=b}}return best}
 function* sleep(s){s.act='geht schlafen';yield* enter(s,homeB(s)||nearestHome(s));s.act='schläft';while(nightNow())yield}
 const FMAX=54,plotOf=i=>{const x=i%W,y=(i/W)|0,ax=x-x%3,ay=y-y%3;if(ax+2>=W||ay+2>=H)return null;const o=[];for(let dy=0;dy<3;dy++)for(let dx=0;dx<3;dx++)o.push((ay+dy)*W+ax+dx);return o},nb4=i=>{const x=i%W,o=[];if(x>0)o.push(i-1);if(x<W-1)o.push(i+1);if(i>=W)o.push(i-W);if(i<N-W)o.push(i+W);return o};
-function tilesNear(b,r,f){const cx=b.x+1,cy=b.y+1,out=[];for(let y=Math.max(0,cy-r-1);y<Math.min(H,cy+r+1);y++)for(let x=Math.max(0,cx-r-1);x<Math.min(W,cx+r+1);x++){const i=y*W+x;if(Math.hypot(x+.5-cx,y+.5-cy)<=r&&f(i))out.push(i)}return out}
+function revealAt(cx,cy,r,quiet){let ch=false;for(let y=Math.max(0,Math.floor(cy-r));y<=Math.min(H-1,Math.ceil(cy+r));y++)for(let x=Math.max(0,Math.floor(cx-r));x<=Math.min(W-1,Math.ceil(cx+r));x++){const i=y*W+x;if(!seen[i]&&Math.hypot(x+.5-cx,y+.5-cy)<=r){seen[i]=1;ch=true}}if(ch){FOGD=true;if(typeof decoDirty!=='undefined')decoDirty=true;if(!quiet)poiCheck()}return ch}
+const POIT={ruine:{n:'Verlassener Hof',d:'Zwischen alten Mauern liegt noch brauchbares Material.'},truhe:{n:'Vergrabene Truhe',d:'Eine alte Truhe mit Werkzeug und Eisen.'},familie:{n:'Wandernde Familie',d:'Eine Familie sucht ein neues Zuhause und zieht ins Dorf.'},beeren:{n:'Beerenhang',d:'Ein Hang voller Beeren – die Sammlerin freut sich.'},grab:{n:'Alter Steinkreis',d:'Ein geheimnisvoller Ort. Das Dorf ist stolz auf den Fund.'}};
+function mkPoi(seed){const r=rngF(seed+333),L=[],ty=['ruine','ruine','truhe','truhe','familie','familie','beeren','grab'];for(let k=0;k<ty.length;k++){for(let t=0;t<200;t++){const an=r()*6.283,d=27+r()*18,x=Math.round(48+Math.cos(an)*d),y=Math.round(50+Math.sin(an)*d);if(x<3||y<3||x>W-4||y>H-4)continue;let ok=true;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const i=(y+dy)*W+x+dx;if(water[i]||mtn[i]>.1||ore[i]||rock[i])ok=false}if(!ok||L.some(q=>Math.hypot(q.x-x,q.y-y)<9))continue;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)tree[(y+dy)*W+x+dx]=0;L.push({t:ty[k],x,y,f:0});break}}return L}
+const poiAt=(x,y)=>G.poi&&G.poi.some(q=>Math.abs(q.x-x)<=1&&Math.abs(q.y-y)<=1);
+function poiCheck(){if(!G.poi)return;for(const q of G.poi){if(q.f||!seen[q.y*W+q.x])continue;q.f=1;const P=POIT[q.t];
+ if(q.t==='ruine'){G.stock.Bretter+=10;G.stock.Stein+=8;toast(`Fund: ${P.n} – 10 Bretter und 8 Stein`)}else if(q.t==='truhe'){G.stock.Werkzeug+=3;G.stock.Eisen+=4;toast(`Fund: ${P.n} – 3 Werkzeuge und 4 Eisen`)}else if(q.t==='familie'){G.immQ.push('p');toast(`Fund: ${P.n} – sie kommt ins Dorf`)}else if(q.t==='beeren'){G.stock.Beeren+=15;toast(`Fund: ${P.n} – 15 Beeren`)}else{G.pride+=3;toast(`Fund: ${P.n} – Dorfstolz +3`)}
+ chron(`Der Späher entdeckt: ${P.n}`);G.st.poi=(G.st.poi||0)+1;if(V&&V.poiDirty!==undefined)V.poiDirty=true}}
+function tilesNear(b,r,f){const cx=b.x+1,cy=b.y+1,out=[];for(let y=Math.max(0,cy-r-1);y<Math.min(H,cy+r+1);y++)for(let x=Math.max(0,cx-r-1);x<Math.min(W,cx+r+1);x++){const i=y*W+x;if(!seen[i])continue;if(Math.hypot(x+.5-cx,y+.5-cy)<=r&&f(i))out.push(i)}return out}
 function nearest(b,l){let bi=-1,bd=1e9;for(const i of l){const d=Math.hypot(i%W+.5-b.x-1,(i/W|0)+.5-b.y-1);if(d<bd){bd=d;bi=i}}return bi}
 const freeT=i=>!isMt(i)&&!water[i]&&!occ[i]&&!door[i]&&!yard[i]&&tree[i]===0&&!rock[i]&&!ore[i]&&field[i]<0&&!resv[i]&&wear[i]<120;
 const waterNb=i=>{const x=i%W,y=i/W|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx>=0&&ny>=0&&nx<W&&ny<H&&water[ny*W+nx])return ny*W+nx}return -1};
@@ -395,6 +404,10 @@ const JOBS={
  *imker(s,b){if(season()===3){yield* enter(s,b);yield* offSeason(s,b,'Winter – die Bienen ruhen');return true}return yield* craft(s,b,[],'Honig',1,30,'kümmert sich um die Bienenkörbe')},
  *schaefer(s,b){return yield* craft(s,b,['Wasser'],'Wolle',2,season()===3?18:11,'versorgt und schert die Schafe')},
  *weber(s,b){return yield* craft(s,b,['Wolle'],'Kleidung',1,10,'webt am Webstuhl')},
+ *spaeher(s,b){yield* enter(s,b);const hx=b.x+1,hy=b.y+1;const fr=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(seen[i]||water[i])continue;if(seen[i-1]||seen[i+1]||seen[i-W]||seen[i+W])fr.push([Math.hypot(x-hx,y-hy)+Math.random()*8,x,y])}
+  if(!fr.length){b.note='Das ganze Land ist erkundet';s.act='erzählt von seinen Reisen';yield* wait(s,12);return true}b.note='';fr.sort((a,c)=>a[0]-c[0]);const[,tx,ty]=fr[Math.floor(Math.random()*Math.min(6,fr.length))];
+  s.scout=true;s.act='zieht los, das Land zu erkunden';const ok=yield* walkPx(s,(tx+.5)*T,(ty+.5)*T);if(ok){s.act='hält Ausschau';revealAt(s.x/T,s.y/T,7);yield* wait(s,3)}s.scout=false;if(!ok){revealAt(tx+.5,ty+.5,3)}
+  s.act='kehrt heim und berichtet';yield* enter(s,b);yield* wait(s,4);return true},
  *markt(s,b){yield* enter(s,b);s.act=dayN()+1>=G.tradeD?'wartet auf den Händler':'ordnet die Marktstände';yield* wait(s,6);return true},
  *fischer(s,b){yield* enter(s,b);if((b.out.Fisch||0)>=3)return yield* selfDeliver(s,b,'Fisch');
   const i=nearest(b,tilesNear(b,26,i=>shore(i)&&!resv[i]));if(i<0){b.note='Kein Ufer in der Gegend';s.act='findet kein Ufer';return false}
@@ -548,19 +561,19 @@ const SEAS=['Frühling','Sommer','Herbst','Winter'],season=()=>Math.floor(G.time
 function freshG(seed,time,stock){G={seed,time,b:[],s:[],nid:1,tut:0,tf:{},hn:[],stock,lres:{},speed:1,paused:false,hungry:false,foodAcc:0,growT:0,sel:null,place:null,ghost:null,acc:0,happy:55,lastT:time,prio:{},nextImm:3000,tier:1,tradeD:3,st:{births:0,wed:0,cwed:0},goals:[],pride:0,immQ:[],chron:[],warnD:0};for(const g of GOODS){G.lres[g]=0;G.stock[g]=G.stock[g]||0}}
 function newGame(hard){
  const seed=(Math.random()*1e9)|0;V.clear();freshG(seed,DAY*7.2/24,{Holz:6,Bretter:22,Stein:12,Fisch:10,Brot:6,Werkzeug:0});
- genWorld(seed);G.mt=pickMt([{x:27,y:28}]);applyMtn(true);V.world(seed);mkB('lager',27,28,true,0);const[x,y]=doorPx(lager()),P=()=>[x+(Math.random()-.5)*50,y+10+Math.random()*30];
+ genWorld(seed);G.mt=pickMt([{x:47,y:48}]);applyMtn(true);G.poi=mkPoi(seed);seen.fill(0);revealAt(48,50,22,true);V.world(seed);mkB('lager',47,48,true,0);const[x,y]=doorPx(lager()),P=()=>[x+(Math.random()-.5)*50,y+10+Math.random()*30];
  for(const[ma,fa,kids]of[[34,36,[14,9,5]],[27,29,[3]]]){const m=mkS(...P(),{f:true,age:ma+Math.random()}),v=mkS(...P(),{f:false,age:fa+Math.random()});m.partner=v;v.partner=m;
   for(const ka of kids)mkS(...P(),{age:ka+Math.random()*.5,mom:m,dad:v,skin:rnd([m.skin,v.skin]),hair:rnd([m.hair,v.hair])})}
  chron(`Ankunft: zwei Familien schlagen ihr Zeltlager auf – ${G.s.map(s=>s.name).join(", ")}`);V.center(lager());save();
 }
 let noSave=false;function save(){if(noSave)return;try{const bl=G.b.filter(b=>!b.dead),hi=s=>bl.indexOf(G.b[s.home]),si=s=>s?G.s.indexOf(s):-1;
- const js=JSON.stringify({v:4,ts:Date.now(),prio:G.prio,seed:G.seed,time:G.time,stock:G.stock,hungry:G.hungry,happy:G.happy,mt:G.mt,ti:G.tier,td:G.tradeD,gs:G.st,go:G.goals,pr:G.pride,iq:G.immQ,ch:G.chron,wv2:1,tu:G.tut,tf:G.tf,hn:G.hn,
+ const js=JSON.stringify({v:5,ts:Date.now(),prio:G.prio,seed:G.seed,time:G.time,stock:G.stock,hungry:G.hungry,happy:G.happy,mt:G.mt,ti:G.tier,td:G.tradeD,gs:G.st,go:G.goals,pr:G.pride,iq:G.immQ,ch:G.chron,wv2:1,poi:G.poi,sn:Array.from(seen).join(''),tu:G.tut,tf:G.tf,hn:G.hn,
  tree:Array.from(tree,v=>Math.round(v*100)/100),rock:Array.from(rock),ore:Array.from(ore),field:Array.from(field),fieldG:Array.from(fieldG,v=>Math.round(v*100)/100),wear:Array.from(wear,v=>Math.round(v)),
  b:bl.map(b=>({t:b.type,x:b.x,y:b.y,built:b.built,prog:b.prog,have:b.have,inp:b.inp,out:b.out,me:b.meals||0,gr:b.graves||0,gn:b.gn||[],lv:b.lvl??1,co:b.cost||null,rl:b.reloc&&!b.reloc.dead?bl.indexOf(b.reloc):-1,up:b.upg?{L:b.upg.L,cost:b.upg.cost,have:b.upg.have,prog:b.upg.prog}:null})),
  people:G.s.map(s=>({n:s.name,f:s.f,a:+s.age.toFixed(3),d:+s.death.toFixed(1),sk:s.skin,h:s.hair,tr:s.trou,tu:s.tun,e:+(s.edu||0).toFixed(3),fu:+(s.fun||0).toFixed(2),fx:s.fixed?1:0,tl:s.tools||[],jb:s.job==='traeger'?(s.fixed?'t':-1):G.b.filter(b=>!b.dead).indexOf(G.b.find(b=>b.worker===s)),x:Object.fromEntries(Object.entries(s.xp||{}).map(([k,v])=>[k,+v.toFixed(3)])),ho:hi(s),p:si(s.partner),m:si(s.mom),da:si(s.dad),bv:s.bv?1:0,fj:s.fj?1:0}))});const old=localStorage.getItem('kleinesdorf1');if(old&&G.s.length)localStorage.setItem('kleinesdorf1_bak',old);if(G.s.length)localStorage.setItem('kleinesdorf1',js)}catch(e){}}
-function load(key='kleinesdorf1'){let d;try{d=JSON.parse(localStorage.getItem(key))}catch(e){}if(!d||!d.b)return false;
+function load(key='kleinesdorf1'){let d;try{d=JSON.parse(localStorage.getItem(key))}catch(e){}if(!d||!d.b)return false;if((d.v||0)<5){try{localStorage.removeItem(key)}catch(e){}G_OLD=true;return false}
  V.clear();freshG(d.seed,convT(d),d.stock);if(d.stock.Werkzeug==null)G.stock.Werkzeug=8;G.prio=d.prio||{};G.hungry=d.hungry;G.happy=d.happy??55;if(d.gs)G.st=d.gs;G.tier=d.ti||0;G.tradeD=d.td||0;G.goals=d.go||[];G.pride=d.pr||0;G.immQ=d.iq||[];G.chron=d.ch||[];G.tut=d.tu??-1;G.tf=d.tf||{};G.hn=d.hn||[];
- genWorld(d.seed);tree.set(d.tree);rock.set(d.rock);if(d.ore)ore.set(d.ore);field.set(d.field);fieldG.set(d.fieldG);wear.set(d.wear);if(!d.wv2)for(let i=0;i<N;i++)wear[i]=Math.min(wear[i],140)*.8;G.mt=d.mt||pickMt(d.b);applyMtn(!d.mt);V.world(d.seed);
+ genWorld(d.seed);tree.set(d.tree);rock.set(d.rock);if(d.ore)ore.set(d.ore);field.set(d.field);fieldG.set(d.fieldG);wear.set(d.wear);seen.fill(0);if(d.sn)for(let i=0;i<N&&i<d.sn.length;i++)seen[i]=d.sn.charCodeAt(i)===49?1:0;G.poi=d.poi||[];FOGD=true;if(!d.wv2)for(let i=0;i<N;i++)wear[i]=Math.min(wear[i],140)*.8;G.mt=d.mt||pickMt(d.b);applyMtn(!d.mt);V.world(d.seed);
  for(const o of d.b){const b=mkB(o.t,o.x,o.y,o.built);if(o.co)b.cost=o.co;b._rl=o.rl;Object.assign(b,{prog:o.prog,have:o.have||{},inp:o.inp||{},out:o.out||{},meals:o.me||0,graves:o.gr||0,gn:o.gn||[],lvl:o.lv??1,upg:o.up?Object.assign(o.up,{inb:{},builder:null}):null});if((o.lv??1)!==1)V.rebuild(b);if(o.gr)V.graves(b)}
  {const nb=G.b.slice();for(const b of nb){if(b.upg&&b.upg.L===2&&b.upg.cost&&b.upg.cost.Eisen)b.upg.cost=UPC[2];if(b.upg&&b.upg.L===3&&!unlocked('schmied')){for(const g in b.upg.have)G.stock[g]=(G.stock[g]||0)+b.upg.have[g];b.upg=null}if(b._rl>=0&&nb[b._rl])b.reloc=nb[b._rl];delete b._rl}}
  const[x,y]=doorPx(lager()),P=()=>[x+(Math.random()-.5)*50,y+10+Math.random()*30];
@@ -610,7 +623,7 @@ const GOALS=[
  {id:'a80',n:'Hohes Alter',d:'Ein Mensch im Dorf wird 80',p:()=>[G.s.some(x=>x.age>=80)?1:0,1],r:'Dorfstolz +3',f:()=>{G.pride+=3}}];
 const TIERS=[null,
  {n:'Zeltlager',need:[],un:['lager','wohnhaus','holz','stein','saege','fischer','brunnen','jaeger','sammler','friedhof']},
- {n:'Weiler',need:[['10 Einwohner',()=>G.s.length>=10],['Lagerhaus statt Zeltlager',()=>(lager().lvl??1)>=1]],un:['foerster','bauer','muehle','baecker','scheune']},
+ {n:'Weiler',need:[['10 Einwohner',()=>G.s.length>=10],['Lagerhaus statt Zeltlager',()=>(lager().lvl??1)>=1]],un:['foerster','bauer','muehle','baecker','scheune','spaeher']},
  {n:'Dorf',need:[['18 Einwohner',()=>G.s.length>=18],['ein Kind im Dorf geboren',()=>G.st.births>=1]],un:['schweine','metzger','brauerei','gasthaus','schule','imker']},
  {n:'Marktflecken',need:[['28 Einwohner',()=>G.s.length>=28],['Schule mit Lehrer',()=>hasW('schule')]],un:['kirche','heiler','geologe','erzmine','schmied','werkzeug']},
  {n:'Marktort',need:[['40 Einwohner',()=>G.s.length>=40],['Kirche mit Pfarrer',()=>hasW('kirche')]],un:['markt','schaefer','weber']}];
@@ -751,7 +764,7 @@ const mesh=(geo,mat,sh=true,ol=.014)=>{const m=new TH.Mesh(geo,mat||vc);m.castSh
 /* ---------- Gelände ---------- */
 const MTR=new TH.Color('#7d7a74'),MTD=new TH.Color('#5c5955'),SNOW=new TH.Color('#f1f1ee');
 function mtCol(c,mh,x,z){const n=(Math.sin(x*1.7+z*.9)+Math.sin(x*.6-z*1.3))*.25+.5;c.lerp(n>.5?MTR:MTD,Math.min(1,mh/.9));if(mh>4.8)c.lerp(SNOW,Math.min(1,(mh-4.8)/.8))}
-const SEG=2,VW=W*SEG+1;let terr,tGeo,hts=new Float32Array(VW*VW),baseCol,waterM,wGeo,inst={},decoDirty=true;
+const SEG=2,VW=W*SEG+1;let fogGeo,fogM,fogN,terr,tGeo,hts=new Float32Array(VW*VW),baseCol,waterM,wGeo,inst={},decoDirty=true;
 function hAt(x,z){const fx=Math.max(0,Math.min(W-.001,x))*SEG,fz=Math.max(0,Math.min(H-.001,z))*SEG,ix=fx|0,iz=fz|0,tx=fx-ix,tz=fz-iz,a=hts[iz*VW+ix],b=hts[iz*VW+ix+1],c=hts[(iz+1)*VW+ix],d=hts[(iz+1)*VW+ix+1];return a+(b-a)*tx+(c-a)*tz+(a-b-c+d)*tx*tz}
 function sampT(f,x,z){const fx=x-.5,fz=z-.5,ix=Math.floor(fx),iz=Math.floor(fz),tx=fx-ix,tz=fz-iz;const g=(a,b)=>f(Math.max(0,Math.min(W-1,a))+Math.max(0,Math.min(H-1,b))*W);return g(ix,iz)*(1-tx)*(1-tz)+g(ix+1,iz)*tx*(1-tz)+g(ix,iz+1)*(1-tx)*tz+g(ix+1,iz+1)*tx*tz}
 const world=new TH.Group();scene.add(world);
@@ -772,15 +785,18 @@ function buildWorld(seed){
     const n=nC(x,z);c2.setHSL(.24+n*.05,.42+n*.1,.3+n*.09);if(h<.06)c2.lerp(sand2,Math.min(1,(.06-h)*6));if(h<-.25)c2.lerp(mud,Math.min(1,(-.25-h)*3));c3.setRGB(baseCol[q*3],baseCol[q*3+1],baseCol[q*3+2]);c3.lerp(c2,Math.min(1,d/5));c3.multiplyScalar(1-Math.min(.12,d*.006));{const mh=mtH(x,z);if(mh>0)mtCol(c3,mh,x,z)}oc[k*3]=c3.r;oc[k*3+1]=c3.g;oc[k*3+2]=c3.b}
    g.setAttribute('color',new TH.BufferAttribute(oc,3));g.computeVertexNormals();const m=mesh(g,om,false);m.receiveShadow=true;world.add(m)}}
  wGeo=new TH.PlaneGeometry(W+40,H+40,64,64);wGeo.rotateX(-Math.PI/2);wGeo.translate(W/2,-.1,H/2);waterM=new TH.Mesh(wGeo,new TH.MeshPhongMaterial({color:0x2f72a3,transparent:true,opacity:.84,shininess:110,specular:0xbfd9ee,flatShading:true}));waterM.receiveShadow=true;world.add(waterM);
+ {const E=14,fw=W+2*E,fh=H+2*E;fogGeo=new TH.PlaneGeometry(fw,fh,fw,fh);fogGeo.rotateX(-Math.PI/2);fogGeo.translate(W/2,0,H/2);const fp=fogGeo.attributes.position,fr2=rngF(seed+55);fogN=new Float32Array(fp.count);for(let k=0;k<fp.count;k++){const x=fp.getX(k),z=fp.getZ(k),inside=x>=0&&x<=W&&z>=0&&z<=H,h=inside?hAt(x,z):V.oh(x,z);fp.setY(k,Math.max(h,-.1)+.42+fr2()*.08);fogN[k]=fr2()}
+  fogGeo.setAttribute('color',new TH.BufferAttribute(new Float32Array(fp.count*4),4));fogM=new TH.Mesh(fogGeo,new TH.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false}));fogM.renderOrder=3;fogM.raycast=()=>{};window.__fogM=fogM;world.add(fogM);FOGD=true}
  const mkI=(geo,n,mat,shadow)=>{const m=new TH.InstancedMesh(geo,mat||white,n);m.castShadow=shadow;m.receiveShadow=true;for(let k=0;k<n;k++){m.setMatrixAt(k,m4.makeScale(0,0,0));m.setColorAt(k,col.set(0xffffff))}world.add(m);return m};
  inst={trunk:mkI(cyl(.06,.1,.6,6).clone().translate(0,.3,0),N,0,true),leafA:mkI(ico(.42,2),N,0,true),leafB:mkI(ico(.28,1),N,0,true),conA:mkI(cone(.42,.7,7),N,0,true),conB:mkI(cone(.33,.6,7),N,0,true),conC:mkI(cone(.22,.5,7),N,0,true),
   oreA:mkI(dod(.34),N,0,true),oreB:mkI(sph(.05,6,4),N,0,false),rockA:mkI(dod(.32),N,0,true),rockB:mkI(dod(.18),N,0,true),crop:mkI(merge((()=>{const a=[];for(let i=0;i<5;i++)for(let j=0;j<5;j++){const x=-.4+i*.2,z=-.4+j*.2;a.push(bx(.03,.2,.03,'#fff',x,.1,z));a.push(P(sph(.032,5,4),'#fff',x,.22,z,1,1.7,1))}return a})()),N,0,false),
-  tuft:mkI(cone(.05,.16,4),1800,0,false),flower:mkI(sph(.035,5,4),500,0,false),stump:mkI(cyl(.1,.12,.12,7),N,0,true)};
+  tuft:mkI(cone(.05,.16,4),4500,0,false),flower:mkI(sph(.035,5,4),1300,0,false),stump:mkI(cyl(.1,.12,.12,7),N,0,true)};
  for(const k in inst)inst[k].material=white;
  leafMat=new TH.MeshToonMaterial({color:0xffffff,gradientMap:grad});conMat=new TH.MeshToonMaterial({color:0xffffff,gradientMap:grad});inst.leafA.material=inst.leafB.material=leafMat;inst.conA.material=inst.conB.material=inst.conC.material=conMat;
- for(const[k,th]of[['leafA',.03],['leafB',.03],['conA',.03],['conB',.03],['conC',.03],['trunk',.02],['rockA',.025],['oreA',.025],['rockB',.025],['stump',.02]]){const I=inst[k],o=new TH.InstancedMesh(smooth(I.geometry),olMat(th),N);o.instanceMatrix=I.instanceMatrix;o.frustumCulled=false;world.add(o)}
- const rr=rngF(seed+9);V.tuft=[];for(let k=0;k<1800;k++){const x=rr()*W,z=rr()*H;V.tuft.push([x,z,rr()]);}
- V.flower=[];for(let k=0;k<500;k++){const x=rr()*W,z=rr()*H;V.flower.push([x,z,rnd(['#fff6d8','#f7d64a','#b48ae0','#f08a8a','#ffffff'])])}
+ for(const[k,th]of[['leafA',.03],['leafB',.03],['conA',.03],['conB',.03],['conC',.03],['trunk',.02],['rockA',.025],['oreA',.025],['rockB',.025],['stump',.02]]){const I=inst[k],o=new TH.InstancedMesh(smooth(I.geometry),olMat(th),N);o.instanceMatrix=I.instanceMatrix;o.frustumCulled=false;I.ol=o;world.add(o)}
+ for(const k in inst)inst[k].frustumCulled=false;
+ const rr=rngF(seed+9);V.tuft=[];for(let k=0;k<4500;k++){const x=rr()*W,z=rr()*H;V.tuft.push([x,z,rr()]);}
+ V.flower=[];for(let k=0;k<1300;k++){const x=rr()*W,z=rr()*H;V.flower.push([x,z,rnd(['#fff6d8','#f7d64a','#b48ae0','#f08a8a','#ffffff'])])}
  // Waldrand außerhalb der Karte
  const fr=[];for(let k=0;k<4000&&fr.length<1700;k++){const x=-26+rr()*(W+52),z=-26+rr()*(H+52);if(x>-.4&&x<W+.4&&z>-.4&&z<H+.4)continue;const ex=Math.max(0,Math.min(W,x)),ez=Math.max(0,Math.min(H,z)),d=Math.hypot(x-ex,z-ez);if(d<1.5&&rr()<.6)continue;const h=V.oh(x,z);if(h<.05)continue;if(mtH(x,z)>1&&rr()<.85)continue;if(rr()>.5+d*.06)continue;fr.push([x,z,rr(),h])}
  const fM={trunk:cyl(.06,.1,.6,6).clone().translate(0,.3,0),la:ico(.42,1),lb:ico(.28,1),ca:cone(.42,.7,7),cb:cone(.33,.6,7),cc:cone(.22,.5,7)},fI={};for(const k in fM){fI[k]=new TH.InstancedMesh(fM[k],k==='la'||k==='lb'?leafMat:k[0]==='c'?conMat:white,fr.length);fI[k].receiveShadow=true;world.add(fI[k])}
@@ -797,20 +813,29 @@ function buildWorld(seed){
 }
 const jit=i=>[((i*928371)%1000)/1000-.5,((i*512927)%1000)/1000-.5];
 const stumpT=new Float32Array(N);
-function updDeco(){const I=inst;
- for(let i=0;i<N;i++){const x=i%W+.5,z=(i/W|0)+.5,[jx,jz]=jit(i),px=x+jx*.35,pz=z+jz*.35,h=hAt(px,pz),t=tree[i],con=i%3===0,hid=V.falling.has(i);
-  if(t>0&&!hid){const s=1.35*(.32+.68*Math.min(1,t)),ry=(i%17)*.37;m4.compose(v3.set(px,h,pz),q4.setFromEuler(eu.set(0,ry,0)),sc3.set(s,s*(1+(i%5)*.06),s));I.trunk.setMatrixAt(i,m4);I.trunk.setColorAt(i,col.set(con?'#5a3a22':'#6b4423'));
-   if(con){for(const[k,y]of[['conA',.55],['conB',.88],['conC',1.15]]){m4.compose(v3.set(px,h+y*s,pz),q4,sc3.set(s,s,s));I[k].setMatrixAt(i,m4);I[k].setColorAt(i,col.setHSL(.33+(i%7)*.008,.5,.2+(k==='conC'?.06:k==='conB'?.03:0)))}I.leafA.setMatrixAt(i,m4.makeScale(0,0,0));I.leafB.setMatrixAt(i,m4)}
-   else{m4.compose(v3.set(px,h+.82*s,pz),q4,sc3.set(s,s*.9,s));I.leafA.setMatrixAt(i,m4);I.leafA.setColorAt(i,col.setHSL(.27+(i%9)*.012,.5,.27+(i%4)*.02));m4.compose(v3.set(px-.1*s,h+1.12*s,pz+.08*s),q4,sc3.set(s,s,s));I.leafB.setMatrixAt(i,m4);I.leafB.setColorAt(i,col.setHSL(.26,.5,.36));for(const k of['conA','conB','conC'])I[k].setMatrixAt(i,m4.makeScale(0,0,0))}}
-  else for(const k of['trunk','leafA','leafB','conA','conB','conC'])I[k].setMatrixAt(i,m4.makeScale(0,0,0));
-  if(stumpT[i]>0){m4.compose(v3.set(px,h+.04,pz),q4,sc3.set(1,1,1));I.stump.setMatrixAt(i,m4);I.stump.setColorAt(i,col.set('#8a6a44'))}else I.stump.setMatrixAt(i,m4.makeScale(0,0,0));
-  if(ore[i]){const s=.6+.5*Math.min(1,ore[i]/20);m4.compose(v3.set(x,h+.08,z),q4.setFromEuler(eu.set(.2,i*.7,.1)),sc3.set(s*1.15,s*.85,s));I.oreA.setMatrixAt(i,m4);I.oreA.setColorAt(i,col.set(i%2?'#7a4a32':'#6b3f2c'));m4.compose(v3.set(x+.12*s,h+.3*s,z+.18*s),q4,sc3.set(1,1,1));I.oreB.setMatrixAt(i,m4);I.oreB.setColorAt(i,col.set('#e2b23a'))}else{I.oreA.setMatrixAt(i,m4.makeScale(0,0,0));I.oreB.setMatrixAt(i,m4)}
-  if(rock[i]){const s=.55+.5*rock[i]/7;m4.compose(v3.set(x,h+.05,z),q4.setFromEuler(eu.set(.3,i,.2)),sc3.set(s*1.2,s*.8,s));I.rockA.setMatrixAt(i,m4);I.rockA.setColorAt(i,col.setHSL(.58,.04,.48+(i%5)*.03));m4.compose(v3.set(x+.25*s,h+.02,z+.18*s),q4.setFromEuler(eu.set(i,.4,0)),sc3.set(s,s*.7,s));I.rockB.setMatrixAt(i,m4);I.rockB.setColorAt(i,col.setHSL(.6,.05,.56))}
-  else{I.rockA.setMatrixAt(i,m4.makeScale(0,0,0));I.rockB.setMatrixAt(i,m4)}
-  if(field[i]>0){const g=field[i]===2?1:fieldG[i];m4.compose(v3.set(x,h,z),q4.set(0,0,0,1),sc3.set(1,.2+.8*g,1));I.crop.setMatrixAt(i,m4);I.crop.setColorAt(i,field[i]===2?col.set('#e2bc45'):col.setHSL(.27-.1*g*g,.55,.35+.1*g))}else I.crop.setMatrixAt(i,m4.makeScale(0,0,0))}
- V.tuft.forEach(([x,z,s],k)=>{const i=tileAt(x*T,z*T),hide=occ[i]||water[i]||mtn[i]>.1||field[i]>=0||wear[i]>60||rock[i]||ore[i]||hAt(x,z)<-.08;m4.compose(v3.set(x,hAt(x,z)+.06,z),q4.setFromEuler(eu.set(0,s*6,(s-.5)*.4)),hide?sc3.set(0,0,0):sc3.set(1,.7+s,1));inst.tuft.setMatrixAt(k,m4);inst.tuft.setColorAt(k,col.setHSL(.24+s*.06,.5,.24+s*.1))});
- V.flower.forEach(([x,z,c],k)=>{const i=tileAt(x*T,z*T),hide=occ[i]||water[i]||mtn[i]>.1||field[i]>=0||wear[i]>45||hAt(x,z)<-.05;m4.compose(v3.set(x,hAt(x,z)+.08,z),q4,hide?sc3.set(0,0,0):sc3.set(1,1,1));inst.flower.setMatrixAt(k,m4);inst.flower.setColorAt(k,col.set(c))});
- for(const k in inst){inst[k].instanceMatrix.needsUpdate=true;if(inst[k].instanceColor)inst[k].instanceColor.needsUpdate=true}}
+function updFog(){if(!fogGeo)return;const fp=fogGeo.attributes.position,fc=fogGeo.attributes.color;for(let k=0;k<fp.count;k++){const x=fp.getX(k),z=fp.getZ(k);let a=1;
+  if(x>-2&&x<W+2&&z>-2&&z<H+2){let sw=0,sv=0;for(let dz=-2;dz<2;dz++)for(let dx=-2;dx<2;dx++){const tx=Math.floor(x)+dx,tz=Math.floor(z)+dz;const d=Math.hypot(tx+.5-x,tz+.5-z),w=Math.max(0,2.1-d);if(!w)continue;sw+=w;sv+=w*(tx>=0&&tz>=0&&tx<W&&tz<H&&seen[tz*W+tx]?1:0)}a=1-sv/sw;a=a<.02?0:Math.min(1,a*1.15)}
+  const n=fogN[k];fc.setXYZW(k,.11+n*.05,.12+n*.05,.15+n*.06,a*.97)}fc.needsUpdate=true}
+let poiG=null;
+function poiMeshes(){if(poiG){world.remove(poiG)}poiG=new TH.Group();world.add(poiG);for(const q of (G.poi||[])){if(!seen[q.y*W+q.x])continue;const a=[];const r=rngF(q.x*31+q.y*17);
+  if(q.t==='ruine'){for(const[x,z,w,d,h]of[[-.8,-.6,1.4,.18,.55],[-1.4,0,.18,1.2,.4],[.5,.6,.9,.18,.3],[.9,-.3,.18,.8,.7]])a.push(bx(w,h,d,r()<.5?'#8a847a':'#9a948a',x,h/2,z));a.push(bx(.6,.06,.08,'#5a3a22',-.2,.08,.1,0,.6,0),bx(.5,.06,.08,'#5a3a22',.2,.06,-.2,0,-.4,0),P(dod(.15),'#8a847a',.3,.06,.1),P(sph(.2,6,4),'#3f7a35',-1.1,.12,.6))}
+  else if(q.t==='truhe')a.push(bx(.4,.22,.28,'#7a4a2a',0,.11,0),bx(.42,.05,.3,'#b5893a',0,.23,-.12,-.9,0,0),bx(.1,.1,.1,'#8c959c',.1,.25,.02));
+  else if(q.t==='familie'){for(let k=0;k<7;k++){const an=k/7*6.28;a.push(P(dod(.06),'#7a7468',Math.cos(an)*.25,.04,Math.sin(an)*.25))}a.push(bx(.3,.04,.05,'#3a2a1a',0,.05,0,0,.5,0),bx(.3,.04,.05,'#3a2a1a',0,.05,0,0,-.6,0))}
+  else if(q.t==='beeren'){for(let k=0;k<6;k++){const x=(r()-.5)*2,z=(r()-.5)*2;a.push(P(sph(.2,6,5),'#3f7a35',x,.15,z));for(let j=0;j<4;j++)a.push(P(sph(.04,4,3),j%2?'#5a2a6a':'#b8263a',x+(r()-.5)*.3,.25,z+(r()-.5)*.3))}}
+  else{for(let k=0;k<8;k++){const an=k/8*6.28;a.push(bx(.18,.55+r()*.25,.14,'#8d8a84',Math.cos(an)*.9,.3,Math.sin(an)*.9,0,an,0))}a.push(bx(.5,.12,.3,'#7d7a74',0,.06,0))}
+  const m=mesh(merge(a),vc,true,.012);m.position.set(q.x+.5,hAt(q.x+.5,q.y+.5),q.y+.5);m.raycast=()=>{};poiG.add(m)}}
+function updDeco(){const I=inst,K={},put=(k,c)=>{const n=K[k]||0;I[k].setMatrixAt(n,m4);if(c)I[k].setColorAt(n,c);K[k]=n+1};
+ for(let i=0;i<N;i++){if(!seen[i])continue;const x=i%W+.5,z=(i/W|0)+.5,[jx,jz]=jit(i),px=x+jx*.35,pz=z+jz*.35,t=tree[i],hid=V.falling.has(i);if(!(t>0&&!hid)&&!stumpT[i]&&!ore[i]&&!rock[i]&&!(field[i]>0))continue;const h=hAt(px,pz),con=i%3===0;
+  if(t>0&&!hid){const s=1.35*(.32+.68*Math.min(1,t)),ry=(i%17)*.37;m4.compose(v3.set(px,h,pz),q4.setFromEuler(eu.set(0,ry,0)),sc3.set(s,s*(1+(i%5)*.06),s));put('trunk',col.set(con?'#5a3a22':'#6b4423'));
+   if(con){for(const[k,y]of[['conA',.55],['conB',.88],['conC',1.15]]){m4.compose(v3.set(px,h+y*s,pz),q4,sc3.set(s,s,s));put(k,col.setHSL(.33+(i%7)*.008,.5,.2+(k==='conC'?.06:k==='conB'?.03:0)))}}
+   else{m4.compose(v3.set(px,h+.82*s,pz),q4,sc3.set(s,s*.9,s));put('leafA',col.setHSL(.27+(i%9)*.012,.5,.27+(i%4)*.02));m4.compose(v3.set(px-.1*s,h+1.12*s,pz+.08*s),q4,sc3.set(s,s,s));put('leafB',col.setHSL(.26,.5,.36))}}
+  if(stumpT[i]>0){m4.compose(v3.set(px,h+.04,pz),q4,sc3.set(1,1,1));put('stump',col.set('#8a6a44'))}
+  if(ore[i]){const s=.6+.5*Math.min(1,ore[i]/20);m4.compose(v3.set(x,h+.08,z),q4.setFromEuler(eu.set(.2,i*.7,.1)),sc3.set(s*1.15,s*.85,s));put('oreA',col.set(i%2?'#7a4a32':'#6b3f2c'));m4.compose(v3.set(x+.12*s,h+.3*s,z+.18*s),q4,sc3.set(1,1,1));put('oreB',col.set('#e2b23a'))}
+  if(rock[i]){const s=.55+.5*rock[i]/7;m4.compose(v3.set(x,h+.05,z),q4.setFromEuler(eu.set(.3,i,.2)),sc3.set(s*1.2,s*.8,s));put('rockA',col.setHSL(.58,.04,.48+(i%5)*.03));m4.compose(v3.set(x+.25*s,h+.02,z+.18*s),q4.setFromEuler(eu.set(i,.4,0)),sc3.set(s,s*.7,s));put('rockB',col.setHSL(.6,.05,.56))}
+  if(field[i]>0){const g=field[i]===2?1:fieldG[i];m4.compose(v3.set(x,h,z),q4.set(0,0,0,1),sc3.set(1,.2+.8*g,1));put('crop',field[i]===2?col.set('#e2bc45'):col.setHSL(.27-.1*g*g,.55,.35+.1*g))}}
+ V.tuft.forEach(([x,z,s],k)=>{const i=tileAt(x*T,z*T),hide=!seen[i]||occ[i]||water[i]||mtn[i]>.1||field[i]>=0||wear[i]>60||rock[i]||ore[i]||hAt(x,z)<-.08;m4.compose(v3.set(x,hAt(x,z)+.06,z),q4.setFromEuler(eu.set(0,s*6,(s-.5)*.4)),hide?sc3.set(0,0,0):sc3.set(1,.7+s,1));inst.tuft.setMatrixAt(k,m4);inst.tuft.setColorAt(k,col.setHSL(.24+s*.06,.5,.24+s*.1))});
+ V.flower.forEach(([x,z,c],k)=>{const i=tileAt(x*T,z*T),hide=!seen[i]||occ[i]||water[i]||mtn[i]>.1||field[i]>=0||wear[i]>45||hAt(x,z)<-.05;m4.compose(v3.set(x,hAt(x,z)+.08,z),q4,hide?sc3.set(0,0,0):sc3.set(1,1,1));inst.flower.setMatrixAt(k,m4);inst.flower.setColorAt(k,col.set(c))});
+ for(const k in inst){if(k!=='tuft'&&k!=='flower'){inst[k].count=K[k]||0;if(inst[k].ol)inst[k].ol.count=K[k]||0}inst[k].instanceMatrix.needsUpdate=true;if(inst[k].instanceColor)inst[k].instanceColor.needsUpdate=true}}
 const gardC=new TH.Color('#4f8a32'),pathC=new TH.Color('#a08660'),trodC=new TH.Color('#6f8a3c'),soil=new TH.Color('#5e4128'),pad=new TH.Color('#8c7c62');
 let leafMat=null,conMat=null,outerMat=null,snowP=null,festG=null;
 const SVP=[{tg:'#8ad85e',ta:.12,lc:[1.05,1.18,1],le:[0,0,0],cc:[1,1.06,1],ce:[0,0,0],oc:[1.03,1.08,1],oe:[0,0,0],wc:'#2f72a3',fl:1,sn:0},
@@ -880,7 +905,7 @@ const cr=(x,z,s=1,c='#8a6038')=>[bx(.2*s,.2*s,.2*s,c,x,.1*s,z),bx(.21*s,.03,.03,
 const barrel=(x,z)=>[P(cyl(.09,.08,.24,10),'#7a4f2b',x,.12,z),P(cyl(.095,.095,.02,10),'#3a3a3a',x,.06,z),P(cyl(.095,.095,.02,10),'#3a3a3a',x,.18,z)];
 const logs=(x,z,n,len=.5,rot=0)=>{const a=[];let k=0;for(let row=0;row<n;row++)for(let c=0;c<n-row;c++){const xx=x+(c-(n-row-1)/2)*.15;a.push(P(cyl(.07,.07,len,7),'#7a4c24',xx,.07+row*.125,z,1,1,1,Math.PI/2,rot,0));k++}return a};
 const fence=(x0,x1,z)=>{const a=[];for(let x=x0;x<=x1+.001;x+=.25)a.push(bx(.04,.22,.04,'#7a5a3a',x,.11,z));a.push(bx(x1-x0+.04,.03,.02,'#8a6a44',(x0+x1)/2,.17,z),bx(x1-x0+.04,.03,.02,'#8a6a44',(x0+x1)/2,.08,z));return a};
-const SIGNK={holz:'Holz',foerster:'tree',saege:'Bretter',stein:'Stein',fischer:'Fisch',bauer:'Getreide',muehle:'Mehl',brunnen:'Wasser',baecker:'Brot',erzmine:'Erz',schmied:'Eisen',werkzeug:'Werkzeug',geologe:'geo',jaeger:'Wild',sammler:'Beeren',imker:'Honig',schaefer:'Wolle',weber:'Kleidung',heiler:'Kraeuter',markt:'coin',brauerei:'Bier',schweine:'Schwein',metzger:'Wurst',gasthaus:'meal',schule:'book'};
+const SIGNK={spaeher:'geo',holz:'Holz',foerster:'tree',saege:'Bretter',stein:'Stein',fischer:'Fisch',bauer:'Getreide',muehle:'Mehl',brunnen:'Wasser',baecker:'Brot',erzmine:'Erz',schmied:'Eisen',werkzeug:'Werkzeug',geologe:'geo',jaeger:'Wild',sammler:'Beeren',imker:'Honig',schaefer:'Wolle',weber:'Kleidung',heiler:'Kraeuter',markt:'coin',brauerei:'Bier',schweine:'Schwein',metzger:'Wurst',gasthaus:'meal',schule:'book'};
 const siteC={};function siteTex(k){if(siteC[k])return siteC[k];const cv=document.createElement('canvas');cv.width=cv.height=128;const c=cv.getContext('2d');
  c.fillStyle='#6b4423';c.fillRect(60,92,8,36);c.beginPath();c.roundRect?c.roundRect(10,10,108,88,14):c.rect(10,10,108,88);c.fillStyle='#f3e6c4';c.fill();c.lineWidth=7;c.strokeStyle='#6b4423';c.stroke();
  const t=new TH.CanvasTexture(cv);const im=new Image();im.onload=()=>{c.drawImage(im,24,16,80,72);t.needsUpdate=true};const go=()=>{const ic=window.__icons&&window.__icons[k];if(ic)im.src=ic;else setTimeout(go,400)};go();return siteC[k]=t}
@@ -940,6 +965,7 @@ function model(type,lvl=1){LV=lvl;if(type==='lager'&&lvl<1)return campModel();le
   a.push(bx(.46,1.9,.46,'#f2efe6',0,.95+.07,-.78),bx(.48,.05,.48,'#d9d4c4',0,1.1,-.78),bx(.48,.05,.48,'#d9d4c4',0,1.9,-.78),bx(.2,.24,.47,'#2a2018',0,1.75,-.78),bx(.47,.24,.2,'#2a2018',0,1.75,-.78),P(cyl(.11,.11,.02,14),'#fbfaf5',0,1.42,-.545,1,1,1,Math.PI/2,0,0),bx(.012,.08,.01,'#222',0,1.44,-.53),bx(.06,.012,.01,'#222',.02,1.42,-.53),
    P(cyl(.26,.24,.12,12),'#4f7f6a',0,2.03,-.78),P(sph(.24,12,10),'#4f7f6a',0,2.25,-.78,1,1.15,1),P(cyl(.04,.06,.2,8),'#4f7f6a',0,2.55,-.78),P(sph(.06,8,6),'#c9a227',0,2.66,-.78),bx(.025,.26,.025,'#c9a227',0,2.82,-.78),bx(.13,.025,.025,'#c9a227',0,2.86,-.78));
   for(const sx of[-1,1])for(const z of[-.3,.2])wins.push(bx(.03,.3,.14,'#fff',sx*.512,.6,z));break;
+ case'spaeher':r=house({w:.9,d:.8,h:.55,rh:.5,logs:1,wall:'#7a5a3a',roof:'#5a4a3a',win:[-.25]});a.push(bx(.07,1.5,.07,'#5a3a22',.6,.75,-.4),bx(.07,1.5,.07,'#5a3a22',.95,.75,-.4),bx(.07,1.5,.07,'#5a3a22',.6,.75,-.05),bx(.07,1.5,.07,'#5a3a22',.95,.75,-.05),bx(.5,.05,.5,'#8a6a44',.775,1.5,-.225),bx(.5,.18,.03,'#8a6a44',.775,1.6,.02),bx(.5,.18,.03,'#8a6a44',.775,1.6,-.47),P(cone(.38,.3,4),'#6b3a22',.775,1.82,-.225,1,1,1,0,Math.PI/4,0),bx(.03,1.5,.03,'#9a7a4a',.7,.75,.12,-.15,0,0),bx(.03,1.5,.03,'#9a7a4a',.85,.75,.12,-.15,0,0));break;
  case'jaeger':r=house({w:.95,d:.85,h:.58,rh:.55,logs:1,wall:'#7a5232',roof:'#4a3a2a',win:[-.28]});a.push(bx(.34,.03,.03,'#efe4c8',0,.86,.45),bx(.03,.16,.03,'#efe4c8',-.15,.95,.45,0,0,.3),bx(.03,.16,.03,'#efe4c8',.15,.95,.45,0,0,-.3),bx(.03,.1,.03,'#efe4c8',-.1,.98,.45,0,0,-.4),bx(.03,.1,.03,'#efe4c8',.1,.98,.45,0,0,.4),bx(.03,.55,.03,'#5a3a22',.72,.27,.3),bx(.03,.55,.03,'#5a3a22',.72,.27,.72),bx(.03,.03,.46,'#5a3a22',.72,.53,.51),bx(.02,.36,.34,'#9a6a3a',.72,.33,.51),bx(.02,.55,.02,'#6b4423',-.66,.27,.48,0,0,.25),P(cyl(.12,.14,.16,8),'#7a5a3a',-.85,.08,.2));break;
  case'sammler':r=house({w:.85,d:.75,h:.5,rh:.5,thatch:1,wall:'#b89a6a',roof:'#c9a35a',win:[.25]});a.push(P(cyl(.12,.09,.14,8),'#a0703f',.62,.07,.5),P(sph(.1,6,5),'#7a1f3a',.62,.15,.5,1,.45,1),P(cyl(.11,.08,.13,8),'#a0703f',.86,.07,.32),P(sph(.09,6,5),'#c98a3a',.86,.14,.32,1,.45,1),P(ico(.22,1),'#3f7a3a',-.72,.2,.5),P(ico(.18,1),'#356b34',-.95,.17,.25),P(sph(.04,5,4),'#c0283a',-.62,.32,.62),P(sph(.04,5,4),'#c0283a',-.8,.3,.64),P(sph(.04,5,4),'#5a1f5a',-.9,.26,.36));break;
  case'imker':r=house({w:.85,d:.75,h:.52,rh:.5,timber:1,wall:'#efe0b8',roof:'#8a5a2e',win:[-.25]});for(const[x,z]of[[.55,.55],[.88,.55],[.72,.22],[-.7,.55]])a.push(bx(.3,.05,.3,'#6b4423',x,.03,z),P(cyl(.13,.14,.1,10),'#c9962a',x,.1,z),P(cone(.14,.24,10),'#d9a83a',x,.27,z),bx(.04,.03,.02,'#3a2a1a',x,.1,z+.14));for(let k=0;k<5;k++)a.push(P(sph(.035,5,4),rnd(['#f7d64a','#b48ae0','#f08a8a']),-.95+k*.12,.06,.88));break;
@@ -1195,7 +1221,7 @@ let lastDeco=0,lastTer=0,smokeT=0;
 let ringG=null,ringK='';
 function setRings(on){if(ringG){world.remove(ringG);ringG=null}if(!on)return;ringG=new TH.Group();const gm=new TH.MeshBasicMaterial({color:0xe2b664,transparent:true,opacity:.55,depthWrite:false}),rm=new TH.MeshBasicMaterial({color:0xd9534f,transparent:true,opacity:.8,depthWrite:false});
  for(const b of G.b){if(b.dead||!b.built)continue;const cx=b.x+1,cz=b.y+1;if(isSt(b)){const g=new TH.RingGeometry(11.6,12,64);g.rotateX(-Math.PI/2);const m=new TH.Mesh(g,gm);m.position.set(cx,hAt(cx,cz)+.25,cz);ringG.add(m)}else if(bwt(b)&&stDist(b.x,b.y)>12){const g=new TH.RingGeometry(1.15,1.35,32);g.rotateX(-Math.PI/2);const m=new TH.Mesh(g,rm);m.position.set(cx,hAt(cx,cz)+.12,cz);ringG.add(m)}}world.add(ringG)}
-function frame(t,dt){applySeason(t,dt);if(PLOTD){plots();V&&(V.terrDirty=true)}{const k=G&&G.place==='scheune'?'s'+G.b.length:'';if(k!==ringK){ringK=k;setRings(!!k)}}
+function frame(t,dt){applySeason(t,dt);if(FOGD){FOGD=false;updFog();decoDirty=true;poiMeshes()}if(PLOTD){plots();V&&(V.terrDirty=true)}{const k=G&&G.place==='scheune'?'s'+G.b.length:'';if(k!==ringK){ringK=k;setRings(!!k)}}
  if(G.follow&&!G.follow.inside){cam.tx+=(G.follow.x/T-cam.tx)*.08;cam.tz+=(G.follow.y/T-cam.tz)*.08}
  placeCam();light();
  if(t-lastDeco>.5||decoDirty){lastDeco=t;decoDirty=false;updDeco()}
@@ -1276,7 +1302,7 @@ function drawGood(c,g,x,y){c.save();c.translate(x,y);
 let icons={};const gicons={};
 function mkIcons(){icons=window.__icons=V.icons(Object.keys(B).filter(k=>k!=='lager'));for(const g of GOODS){const c0=document.createElement('canvas');c0.width=44;c0.height=44;const c=c0.getContext('2d');c.scale(2.6,2.6);drawGood(c,g,8.5,8.5);gicons[g]=c0.toDataURL()}}
 const costHtml=c=>`<span class="cost">${Object.entries(c).map(([g,v])=>`<span class="${G.stock[g]<v?'miss':''}"><img src="${gicons[g]}" alt="">${v} <small class="cn">${gN(g)}</small></span>`).join('')}</span>`;
-const CATS=[['Jagen & Sammeln',['jaeger','sammler','fischer']],['Wohnen & Versorgung',['wohnhaus','brunnen','scheune']],['Holz & Stein',['holz','foerster','saege','stein']],['Ackerbau & Viehzucht',['bauer','muehle','baecker','schweine','metzger','brauerei','imker']],['Gemeinschaft',['schule','gasthaus','kirche','friedhof','heiler']],['Metall & Werkzeug',['geologe','erzmine','schmied','werkzeug']],['Handel & Handwerk',['markt','schaefer','weber']]];
+const CATS=[['Jagen & Sammeln',['jaeger','sammler','fischer','spaeher']],['Wohnen & Versorgung',['wohnhaus','brunnen','scheune']],['Holz & Stein',['holz','foerster','saege','stein']],['Ackerbau & Viehzucht',['bauer','muehle','baecker','schweine','metzger','brauerei','imker']],['Gemeinschaft',['schule','gasthaus','kirche','friedhof','heiler']],['Metall & Werkzeug',['geologe','erzmine','schmied','werkzeug']],['Handel & Handwerk',['markt','schaefer','weber']]];
 function buildBar(){$('bbtn').onclick=()=>{if($('bs').style.display==='flex'){closeSheet();return}$('ov').style.display='none';$('info').style.display='none';G.sel=G.selS=null;$('bs').style.display='flex';bsH='';refreshBar();const hc=$('bsc').querySelector('.card.hl');if(hc)hc.scrollIntoView({block:'center'})};$('bsx').onclick=closeSheet;
  $('bsc').onclick=e=>{const c=e.target.closest('[data-k]');if(!c)return;G.place=c.dataset.k;G.ghost=null;G.sel=null;G.selS=null;closeSheet();$('info').style.display='none';showPlace()}}
 function closeSheet(){$('bs').style.display='none'}
@@ -1367,7 +1393,7 @@ function xpRow(s){if(s.age<15)return s.edu>0?`<small style="grid-column:1/-1">Sc
 const MCAT={};for(const[n,ks]of CATS)for(const k of ks)MCAT[k]=n;
 const MCOL={'Jagen & Sammeln':'#c98a3a','Wohnen & Versorgung':'#d9534f','Holz & Stein':'#8a6a44','Ackerbau & Viehzucht':'#e2b23a','Gemeinschaft':'#9a6ad0','Metall & Werkzeug':'#6f8aa8','Handel & Handwerk':'#3aa39a'};
 function drawMap(){const cv=$('mapC');if(!cv)return;const sz=cv.width,k=sz/W,c=cv.getContext('2d');c.clearRect(0,0,sz,sz);const wi=season()===3;
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;let col;if(water[i])col=wi?'#bcd6e4':'#3a7fb0';else if(isMt(i))col=mtn[i]>.55?'#d8d8d4':mtn[i]>.3?'#8d8a84':'#77736c';else if(field[i]>=0)col=field[i]===2?'#d9b23a':field[i]===1?'#7aa84a':'#7a5a3a';else if(wear[i]>15)col='#b89a68';else col=wi?'#e3e8ed':season()===2?'#a8a250':'#6aa84a';c.fillStyle=col;c.fillRect(x*k,y*k,k+.5,k+.5);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;let col;if(!seen[i]){c.fillStyle='#1d222a';c.fillRect(x*k,y*k,k+.5,k+.5);continue}if(water[i])col=wi?'#bcd6e4':'#3a7fb0';else if(isMt(i))col=mtn[i]>.55?'#d8d8d4':mtn[i]>.3?'#8d8a84':'#77736c';else if(field[i]>=0)col=field[i]===2?'#d9b23a':field[i]===1?'#7aa84a':'#7a5a3a';else if(wear[i]>15)col='#b89a68';else col=wi?'#e3e8ed':season()===2?'#a8a250':'#6aa84a';c.fillStyle=col;c.fillRect(x*k,y*k,k+.5,k+.5);
   if(tree[i]>=.3){c.fillStyle=wi?'#7f9a88':season()===2?'#c98a2a':'#2f6b34';c.beginPath();c.arc((x+.5)*k,(y+.5)*k,k*.42*Math.min(1,tree[i]),0,Math.PI*2);c.fill()}else if(rock[i]){c.fillStyle='#c4c8cc';c.fillRect((x+.2)*k,(y+.2)*k,k*.6,k*.6)}else if(ore[i]){c.fillStyle='#b5673a';c.fillRect((x+.2)*k,(y+.2)*k,k*.6,k*.6)}}
  for(const b of G.b){if(b.dead||!isSt(b))continue;c.strokeStyle='rgba(226,182,100,.85)';c.lineWidth=1.5;c.setLineDash([4,3]);c.beginPath();c.arc((b.x+1)*k,(b.y+1)*k,12*k,0,Math.PI*2);c.stroke();c.setLineDash([])}
  for(const b of G.b){if(b.dead)continue;const st=isSt(b),col=st?'#e2b664':b.type==='lager'?'#e2b664':(MCOL[MCAT[b.type]]||'#ccc');c.globalAlpha=b.built?1:.5;c.fillStyle=col;c.fillRect(b.x*k,b.y*k,2*k,2*k);c.globalAlpha=1;c.lineWidth=st?2.5:1.2;c.strokeStyle=st?'#fff4d6':'rgba(0,0,0,.65)';c.strokeRect(b.x*k,b.y*k,2*k,2*k);
@@ -1438,7 +1464,7 @@ for(const t of document.querySelectorAll('#ov [data-t]'))t.onclick=()=>{ovTab=t.
 $('ovb').onclick=()=>{closeSheet();const o=$('ov');if(o.style.display==='flex'){o.style.display='none';return}o.style.display='flex';ovRender()};$('ovx').onclick=()=>$('ov').style.display='none';
 $('men').onclick=()=>{renderSync();$('menu').style.display='flex';$('nd').style.display='none';$('pvd').style.display='none';$('neu').style.display='';$('prv').style.display=hasPrev()?'':'none'};
 $('go').onclick=()=>{$('menu').style.display='none';try{localStorage.setItem('kleinesdorf_seen','1')}catch(e){}};
-let ndAt=0;const hasPrev=()=>{try{return!!localStorage.getItem('kleinesdorf1_prev')}catch(e){return false}};
+let ndAt=0;const hasPrev=()=>{try{const v=localStorage.getItem('kleinesdorf1_prev');if(v&&!/^\{"v":5/.test(v)){localStorage.removeItem('kleinesdorf1_prev');return false}return!!v}catch(e){return false}};
 $('neu').onclick=()=>{ndAt=Date.now();$('neu').style.display='none';$('pvd').style.display='none';$('prv').style.display=hasPrev()?'':'none';$('nd').style.display='block';$('ndt').innerHTML=`<b>Achtung:</b> Dein jetziges Dorf – ${SEAS[season()]} Jahr ${yearN()}, ${G.s.length} Einwohner, ${G.b.filter(b=>!b.dead).length} Gebäude – wird durch ein neues ersetzt.<br><small>Es wird als „vorheriges Dorf“ aufgehoben und kann im Menü zurückgeholt werden. Aufgehoben wird aber immer nur ein Dorf: Wer zweimal neu anfängt, verliert das ältere endgültig.</small>`;
  const nb=$('ndn');if(G.time>DAY){let k=3;nb.textContent=`Neu anfangen (${k})`;nb.style.opacity=.5;const iv=setInterval(()=>{k--;if(k<=0||$('nd').style.display==='none'){clearInterval(iv);nb.textContent='Neu anfangen';nb.style.opacity=1}else nb.textContent=`Neu anfangen (${k})`},1000)}else{nb.textContent='Neu anfangen';nb.style.opacity=1}};
 let pvAt=0;$('prv').onclick=()=>{let info='';try{const d=JSON.parse(localStorage.getItem('kleinesdorf1_prev'));info=`${SEAS[Math.floor(d.time/DAY)%4]} Jahr ${Math.floor(d.time/YEAR)+1}, ${(d.people||d.set||[]).length} Einwohner, ${(d.b||[]).length} Gebäude`}catch(e){}
@@ -1461,7 +1487,7 @@ async function syncConnect(token){syncErr='';const list=await gh('/gists?per_pag
  SY.set({token,id:g.id,base:-1});await syncPull()}
 async function syncPull(){const c=SY.get();if(!c.id)return;const g=await gh('/gists/'+c.id),f=g.files[FN];if(!f){pulled=true;return}
  let txt=f.content;if(f.truncated)txt=await(await fetch(f.raw_url)).text();const o=JSON.parse(txt);
- if(o.ts&&o.ts!==c.base){const raw=await ungz(o.z);noSave=true;localStorage.setItem('kleinesdorf1',raw);c.base=o.ts;c.last=Date.now();SY.set(c);sessionStorage.setItem('kd_pulled','1');location.reload();return}
+ if(o.ts&&o.ts!==c.base){const raw=await ungz(o.z);if(!/^\{"v":5/.test(raw)){c.base=o.ts;SY.set(c);pulled=true;return}noSave=true;localStorage.setItem('kleinesdorf1',raw);c.base=o.ts;c.last=Date.now();SY.set(c);sessionStorage.setItem('kd_pulled','1');location.reload();return}
  pulled=true;c.last=Date.now();SY.set(c);renderSync()}
 async function syncPush(){const c=SY.get();if(!canSync||!c.id||!pulled||syncBusy)return;syncBusy=true;try{const p=await packSave();await gh('/gists/'+c.id,{method:'PATCH',body:JSON.stringify({files:{[FN]:{content:p.body}}})});const n=SY.get();n.base=p.ts;n.last=Date.now();SY.set(n);syncErr=''}catch(e){syncErr=e.message}finally{syncBusy=false;renderSync()}}
 function renderSync(){const el=$('sync');if(!el)return;const c=SY.get();
@@ -1473,8 +1499,8 @@ function renderSync(){const el=$('sync');if(!el)return;const c=SY.get();
 
 G={b:[],s:[],stock:{},time:0};mkIcons();
 const sgB=$('sgn');const sgU=()=>sgB.textContent='Schilder: '+(SIGNS_ON?'an':'aus');sgU();sgB.onclick=()=>{SIGNS_ON=!SIGNS_ON;try{localStorage.setItem('kd_signs',SIGNS_ON?'1':'0')}catch(e){}V.setSigns(SIGNS_ON);sgU()};
-let ok=false;try{ok=load()}catch(e){console.error(e)}if(!ok){try{ok=load('kleinesdorf1_bak')}catch(e){}}if(!ok)newGame();else setTimeout(()=>toast(`Spielstand geladen – Tag ${Math.floor(G.time/DAY)+1}, ${G.s.length} Einwohner`),600);V.syncAnimals();buildBar();refreshBar();hud();placePanels();$('load').remove();
-let seen=null;try{seen=localStorage.getItem('kleinesdorf_seen')}catch(e){}
+let ok=false;try{ok=load()}catch(e){console.error(e)}if(!ok){try{ok=load('kleinesdorf1_bak')}catch(e){}}if(!ok){newGame();if(G_OLD)setTimeout(()=>toast('Neue, größere Karte mit Nebel – ein neues Dorf beginnt'),900)}else setTimeout(()=>toast(`Spielstand geladen – Tag ${Math.floor(G.time/DAY)+1}, ${G.s.length} Einwohner`),600);V.syncAnimals();buildBar();refreshBar();hud();placePanels();$('load').remove();
+let seen0=null;try{seen0=localStorage.getItem('kleinesdorf_seen')}catch(e){}
 /* ---------- Tutorial, Tipps & Stufenaufstieg ---------- */
 var dlgOn=false;
 const hasB=t=>G.b.some(b=>!b.dead&&b.type===t),hasAll=(...t)=>t.every(hasB),nm=t=>B[t].n;
@@ -1489,6 +1515,7 @@ const TUT=[
  {id:'ov',hl:'ovb',t:'Dein Dorf im Blick',x:'Tippe oben auf <b>Dorf</b> und dann auf <b>Ziele</b>. Dort siehst du, was dein Dorf für die nächste Stufe braucht.',c:()=>!!G.tf.z},
  {id:'sp',hl:'spd',t:'Zeit vergeht',x:'Mit dem Knopf <b>1×</b> oben spielst du schneller (2×, 4×, 8×) oder machst Pause. Ein Tag ist eine Jahreszeit.',c:()=>!!G.tf.p},
  {id:'t2',t:'Auf zum Weiler',x:'Jetzt heißt es wachsen: genug Essen, freie Betten – dann kommen Kinder und ab und zu neue Leute.',p:()=>[G.s.length,10,'Einwohner'],c:()=>(G.tier||1)>=2},
+ {id:'ex',k:['spaeher'],t:'Was liegt hinter dem Nebel?',x:'Rund um euer Tal liegt unbekanntes Land. Baue eine <b>Späherhütte</b> – der Späher zieht los und entdeckt Wälder, Seen, das Gebirge und manchmal einen Schatz.',c:()=>hasB('spaeher')},
  {id:'br',k:['bauer','muehle','baecker','brunnen'],t:'Brot backen',x:'Baue <b>Bauernhof → Mühle → Bäckerei</b> und einen <b>Brunnen</b>. Getreide wird Mehl, Mehl mit Wasser wird Brot.',p:()=>[['bauer','muehle','baecker','brunnen'].filter(hasB).length,4,'gebaut'],c:()=>hasAll('bauer','muehle','baecker','brunnen')},
  {id:'fo',k:['foerster'],t:'Der Wald wächst nach',x:'Holzfäller machen den Wald leer. Ein <b>Förster</b> pflanzt neue Bäume.',c:()=>hasB('foerster')},
  {id:'t3',t:'Auf zum Dorf',x:'Für die nächste Stufe braucht ihr 18 Einwohner und ein Kind, das hier geboren wurde.',p:()=>[G.s.length,18,'Einwohner'],c:()=>(G.tier||1)>=3},
@@ -1499,7 +1526,7 @@ const TUT=[
  {id:'ki',k:['kirche'],t:'Eine Kirche',x:'Mit einer <b>Kirche</b> und einem Pfarrer kann dein Dorf zum Marktort werden.',c:()=>hasB('kirche')},
  {id:'t5',t:'Auf zum Marktort',x:'40 Einwohner und eine Kirche mit Pfarrer.',p:()=>[G.s.length,40,'Einwohner'],c:()=>(G.tier||1)>=5},
  {id:'mk',k:['markt'],t:'Der Markt',x:'Auf dem <b>Markt</b> kommt alle paar Tage ein Händler und tauscht, was ihr zu viel habt.',c:()=>hasB('markt')}];
-const TIP={2:'Jetzt gibt es <b>Brot</b>: Bauernhof → Mühle → Bäckerei, dazu ein Brunnen. Ein <b>Förster</b> sorgt dafür, dass euch das Holz nicht ausgeht.',
+const TIP={2:'Mit der <b>Späherhütte</b> erkundet ihr das Land im Nebel. Jetzt gibt es <b>Brot</b>: Bauernhof → Mühle → Bäckerei, dazu ein Brunnen. Ein <b>Förster</b> sorgt dafür, dass euch das Holz nicht ausgeht.',
  3:'Eine <b>Schule</b> macht die Kinder klug – und ihr braucht sie für die nächste Stufe. Mit <b>Gasthaus</b>, Brauerei und Metzgerei wird das Leben schöner.',
  4:'Jetzt macht ihr <b>Werkzeug</b> selbst: Erzmine → Schmiede → Werkzeugmacher. Die <b>Kräuterfrau</b> pflegt Kranke gesund. Mit der <b>Kirche</b> geht es zur letzten Stufe.',
  5:'Am <b>Markt</b> kommt ein Händler zum Tauschen. Schäfer und Weber nähen <b>Kleidung</b> – warm angezogen sind alle zufriedener. Und jetzt: ein Dorf für viele Generationen!'};
@@ -1524,7 +1551,7 @@ $('trs').onclick=()=>{G.tut=0;G.tf={w:1};G.hn=[];try{localStorage.setItem('kd_ti
 let dlgQ=[];
 function dlg(html,btn='Weiter',cb){dlgQ.push({html,btn,cb});if(!dlgOn)dlgNext()}
 function dlgNext(){const d=dlgQ.shift();if(!d){dlgOn=false;$('dlg').style.display='none';return}dlgOn=true;$('dlgb').innerHTML=d.html+`<div class="row" style="justify-content:flex-end"><button class="btn pri" id="dlgok">${d.btn}</button></div>`;$('dlg').style.display='flex';$('dlgok').onclick=()=>{d.cb&&d.cb();dlgNext()}}
-function welcome(){dlg(`<div class="big">🏕️</div><h2>Willkommen im Kleinen Dorf!</h2><p class="sub">Zwei Familien haben einen Platz für ein neues Zuhause gefunden.</p><p>Du bestimmst, was gebaut wird. Deine Leute machen den Rest: Sie fällen Bäume, tragen jedes Brett selbst, heiraten, bekommen Kinder und werden alt.</p><h4>So bewegst du dich</h4><p>Wischen verschiebt · zwei Finger zoomen und drehen · zwei Finger hoch/runter kippen die Ansicht.</p><p>Oben links erscheinen ab jetzt <b>💡 Tipps</b>, Schritt für Schritt.</p>`,'Los geht’s!',()=>{G.tf.w=1;try{localStorage.setItem('kleinesdorf_seen','1')}catch(e){}})}
+function welcome(){dlg(`<div class="big">🏕️</div><h2>Willkommen im Kleinen Dorf!</h2><p class="sub">Zwei Familien haben einen Platz für ein neues Zuhause gefunden.</p><p>Du bestimmst, was gebaut wird. Deine Leute machen den Rest: Sie fällen Bäume, tragen jedes Brett selbst, heiraten, bekommen Kinder und werden alt.</p><h4>So bewegst du dich</h4><p>Wischen verschiebt · zwei Finger zoomen und drehen · zwei Finger hoch/runter kippen die Ansicht.</p><p>Rund um das Tal liegt Nebel – dort wartet unbekanntes Land. Später schickt ihr einen Späher los.</p><p>Oben links erscheinen ab jetzt <b>💡 Tipps</b>, Schritt für Schritt.</p>`,'Los geht’s!',()=>{G.tf.w=1;try{localStorage.setItem('kleinesdorf_seen','1')}catch(e){}})}
 function levelUp(t){const T=TIERS[t],nx=TIERS[t+1];
  dlg(`<div class="big">🎉</div><h2>Glückwunsch!</h2><p class="sub">Dein Dorf ist jetzt ein <b style="color:var(--gold)">${T.n}</b> – Stufe ${t} von ${TIERS.length-1}</p><p>Zur Feier: Dorfstolz +3, und ein gelernter Handwerker zieht zu.</p><h4>Neu freigeschaltet</h4><div class="ul">${T.un.map(k=>`<img src="${icons[k]}" alt=""><div><b>${nm(k)}</b><small>${B[k].d}</small></div>`).join('')}</div><h4>Was jetzt sinnvoll ist</h4><p>${TIP[t]||''}</p>`+(nx?`<h4>Nächste Stufe: ${nx.n}</h4><p style="font-size:14.5px">${nx.need.map(([n,f])=>(f()?'✓ ':'○ ')+n).join('<br>')}</p>`:''),'Weiter bauen')}
 // Situative Tipps
@@ -1554,7 +1581,7 @@ try{if(sessionStorage.getItem('kd_pulled')){sessionStorage.removeItem('kd_pulled
 let last=performance.now();
 function loop(now){requestAnimationFrame(loop);const rdt=Math.min(.1,(now-last)/1000);last=now;try{if(!G.paused&&!dlgOn){let g=rdt*G.speed;while(g>0){const d=Math.min(.05,g);update(d);g-=d}}}catch(e){console.error(e);if(!loop.err){loop.err=1;toast('Kleiner Fehler im Spiel – läuft weiter')}}try{V.frame(now/1000,rdt)}catch(e){console.error(e)}}
 requestAnimationFrame(loop);
-window.__wear=wear;window.__dorf={get G(){return G},resWarn,mkS,die,kin,capOf,update,B,mkB,canPlace,V,field,fOwn,tree,rock,startMove,showPlace,clearOre:()=>{for(let i=0;i<N;i++)ore[i]=0},oreSum:()=>ore.reduce((a,v)=>a+v,0)};
+window.__wear=wear;window.__seenCount=()=>seen.reduce((a,v)=>a+v,0);window.__dorf={get G(){return G},resWarn,mkS,die,kin,capOf,update,B,mkB,canPlace,V,field,fOwn,tree,rock,startMove,showPlace,clearOre:()=>{for(let i=0;i<N;i++)ore[i]=0},oreSum:()=>ore.reduce((a,v)=>a+v,0)};
 }
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});</script>
