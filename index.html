@@ -179,7 +179,7 @@ h3{font-size:18px;color:var(--gold)}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 66</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 67</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -187,7 +187,7 @@ h3{font-size:18px;color:var(--gold)}
 {
 /* =================== SIMULATION =================== */
 let SIGNS_ON=true;try{SIGNS_ON=localStorage.getItem('kd_signs')!=='0'}catch(e){}
-const T=32,W=96,H=96,N=W*H,DAY=600,YEAR=2400,SPEED=34;
+const T=32,W=96,H=96,N=W*H,DAY=600,YEAR=2400,SPEED=34,TS=.5;
 const GOODS=['Holz','Bretter','Stein','Fisch','Wild','Beeren','Getreide','Mehl','Wasser','Brot','Wurst','Honig','Bier','Erz','Eisen','Werkzeug','Schwein','Wolle','Kleidung','Kraeuter'];
 const GN={Kraeuter:'Kräuter'},gN=g=>GN[g]||g;
 const FOODS=['Brot','Fisch','Wurst','Wild','Beeren','Honig'],TOOLJ=new Set(['holz','stein','fischer','bauer','saege','foerster','metzger','erzmine','schmied','werkzeug']);const TOOLN={holz:'eine Axt',stein:'eine Spitzhacke',fischer:'eine Angel',bauer:'eine Sense',saege:'eine Säge',foerster:'einen Spaten',metzger:'ein Messer',erzmine:'eine Spitzhacke',schmied:'einen Hammer',werkzeug:'eine Zange'};const hasTool=(s,j)=>!TOOLJ.has(j||s.job)||(s.tools||[]).includes(j||s.job);
@@ -1058,7 +1058,7 @@ function animPerson(P,s,t,dt,kid){const R=P.root;
  R.position.set(x,y,z);
  let ta=P.ang;if(s.anim&&s.tx!=null)ta=Math.atan2(s.tx-s.x,s.ty-s.y);else if(moving&&(s.vx||s.vy))ta=Math.atan2(s.vx,s.vy);else if(s.anim==='chat')ta=P.ang;
  let da=ta-P.ang;while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;P.ang+=da*Math.min(1,dt*10);R.rotation.y=P.ang;
- const ph=t*11+s.ph,A=s.anim;let lL=0,lR=0,aL=0,aR=0,aRz=0,aLz=0,bob=0,lean=0,headY=0,twist=0;
+ if(moving)P.wp=((P.wp||0)+dt*7*Math.min(3,G.speed))%62.83;const ph=(P.wp||0)+s.ph,A=s.anim;let lL=0,lR=0,aL=0,aR=0,aRz=0,aLz=0,bob=0,lean=0,headY=0,twist=0;
  if(moving){lL=Math.sin(ph)*.65;lR=-lL;aL=-Math.sin(ph)*.5;aR=-aL;bob=Math.abs(Math.cos(ph))*.018}
  else if(!A){aL=Math.sin(t*1.7+s.ph)*.04;aR=-aL;headY=Math.sin(t*.6+s.ph)*.5;bob=Math.sin(t*2+s.ph)*.003}
  if(s.carry){aL=aR=-1.15;aLz=.18;aRz=-.18}
@@ -1227,7 +1227,7 @@ function frame(t,dt){applySeason(t,dt);if(FOGD){FOGD=false;updFog();decoDirty=tr
  if(t-lastDeco>.5||decoDirty){lastDeco=t;decoDirty=false;updDeco()}
  if(t-lastTer>1.2||V.terrDirty){lastTer=t;V.terrDirty=false;updTerrCol()}
  const wp=wGeo.attributes.position;for(let k=0;k<wp.count;k++){const x=wp.getX(k),z=wp.getZ(k);wp.setY(k,-.1+Math.sin(x*1.7+t*1.3)*.018+Math.cos(z*1.3+t*1.1)*.018)}wp.needsUpdate=true;wGeo.computeVertexNormals();
- const sd=G.paused?0:dt*G.speed;
+ const sd=G.paused?0:dt*G.speed*TS;
  for(const[s,p]of pm){p.root.visible=!s.inside;if(s.inside)continue;const key=pkey(s);if(p.job!==key){people.remove(p.root);if(p.fl)scene.remove(p.fl,p.bob);const np=mkPerson(s);np.ang=p.ang;pm.set(s,np);continue}animPerson(p,s,t,dt)}
  smokeT+=sd;const doSmoke=smokeT>.3;if(doSmoke)smokeT=0;
  for(const[b,m]of bm){if(!b.built){cutUpd(b,m);const left=Math.max(0,sum(b.have)-Math.round(b.prog*sum(bCost(b))));if(m.pile.children.length!==left){m.pile.clear();for(let k=0;k<left;k++){const g=k%2?'Stein':'Bretter',pm2=mesh(pileGeo[b.have.Stein&&k%2?'Stein':'Bretter']);pm2.position.set((k%3)*-.25,Math.floor(k/3)*.11,0);m.pile.add(pm2)}}continue}
@@ -1579,7 +1579,7 @@ setInterval(save,10000);
 if(canSync){if(SY.get().id)syncPull().catch(e=>{syncErr=e.message});setInterval(()=>{if(!SY.get().id)return;if(!pulled)syncPull().catch(e=>{syncErr=e.message});else syncPush()},60000)}
 try{if(sessionStorage.getItem('kd_pulled')){sessionStorage.removeItem('kd_pulled');setTimeout(()=>toast('Neuester Spielstand aus der Cloud geladen'),1200)}}catch(e){}
 let last=performance.now();
-function loop(now){requestAnimationFrame(loop);const rdt=Math.min(.1,(now-last)/1000);last=now;try{if(!G.paused&&!dlgOn){let g=rdt*G.speed;while(g>0){const d=Math.min(.05,g);update(d);g-=d}}}catch(e){console.error(e);if(!loop.err){loop.err=1;toast('Kleiner Fehler im Spiel – läuft weiter')}}try{V.frame(now/1000,rdt)}catch(e){console.error(e)}}
+function loop(now){requestAnimationFrame(loop);const rdt=Math.min(.1,(now-last)/1000);last=now;try{if(!G.paused&&!dlgOn){let g=rdt*G.speed*TS;while(g>0){const d=Math.min(.05,g);update(d);g-=d}}}catch(e){console.error(e);if(!loop.err){loop.err=1;toast('Kleiner Fehler im Spiel – läuft weiter')}}try{V.frame(now/1000,rdt)}catch(e){console.error(e)}}
 requestAnimationFrame(loop);
 window.__wear=wear;window.__seenCount=()=>seen.reduce((a,v)=>a+v,0);window.__dorf={get G(){return G},resWarn,mkS,die,kin,capOf,update,B,mkB,canPlace,V,field,fOwn,tree,rock,startMove,showPlace,clearOre:()=>{for(let i=0;i<N;i++)ore[i]=0},oreSum:()=>ore.reduce((a,v)=>a+v,0)};
 }
