@@ -85,6 +85,22 @@ h3{font-size:18px;color:var(--gold)}
 <div class="panel" id="place"></div>
 <div class="panel" id="info"></div>
 <div id="toast"></div>
+<style>
+#tut{position:fixed;z-index:5;left:max(10px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 100px);max-width:min(440px,calc(100vw - 20px));background:var(--glass2);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--gold);border-radius:12px;padding:8px 12px;box-shadow:0 8px 24px rgba(0,0,0,.45);display:none}
+#tut .th{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:700}#tut .th b{color:var(--gold);flex:1}#tut .th small{color:var(--mut);font-weight:600;white-space:nowrap}
+#tut p{margin:6px 0 2px;font-size:14.5px;line-height:1.35}#tut .row{margin-top:8px}#tut .row .btn{min-height:32px;font-size:13.5px;padding:3px 10px}
+#tut .pb{height:4px;border-radius:2px;background:rgba(255,255,255,.1);margin-top:6px;overflow:hidden}#tut .pb i{display:block;height:100%;background:var(--gold)}
+#dlg{position:fixed;inset:0;z-index:10;background:rgba(10,7,4,.62);display:none;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px)}
+#dlg .box{background:var(--glass2);border:1px solid var(--gold);border-radius:16px;max-width:440px;width:100%;max-height:100%;overflow:auto;padding:20px 18px 16px;box-shadow:0 12px 36px rgba(0,0,0,.6)}
+#dlg h2{font-size:26px;color:var(--gold);margin:0 0 4px}#dlg .sub{color:var(--mut);font-size:14px;margin:0 0 10px}#dlg p{font-size:15.5px;line-height:1.4;margin:8px 0}
+#dlg h4{font-size:12.5px;color:var(--mut);letter-spacing:.12em;text-transform:uppercase;font-family:"Source Sans 3",sans-serif;margin:14px 0 6px}
+#dlg .ul{display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px 10px;align-items:center}#dlg .ul img{width:44px;height:38px}#dlg .ul small{display:block;color:var(--mut);font-size:13px;line-height:1.25}
+#dlg .big{font-size:44px;text-align:center;line-height:1;margin:0 0 6px}
+.hl{animation:hlp 1.3s ease-in-out infinite;border-color:var(--gold)!important}@keyframes hlp{0%,100%{box-shadow:0 0 0 0 rgba(226,182,100,.0)}50%{box-shadow:0 0 0 5px rgba(226,182,100,.55)}}
+.intro{margin:2px 0 10px;padding:8px 10px;border-radius:10px;background:rgba(226,182,100,.1);border:1px solid rgba(226,182,100,.3);font-size:14px;line-height:1.35}
+</style>
+<div id="tut"></div>
+<div id="dlg" role="dialog" aria-modal="true"><div class="box" id="dlgb"></div></div>
 
 <style>
 #bs{position:fixed;z-index:8;left:0;right:0;bottom:0;max-height:78vh;display:none;flex-direction:column;background:var(--glass2);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.5)}
@@ -147,7 +163,7 @@ h3{font-size:18px;color:var(--gold)}
     <dt>Bauen</dt><dd>Knopf unten rechts, Gebäude wählen, Platz antippen, bestätigen. Träger liefern, ein Bauarbeiter baut.</dd>
     <dt>Rohstoffe</dt><dd>Holzfäller, Steinmetz und Fischer gehen selbst zur nächsten Quelle. Ein Förster versorgt 2–3 Holzfäller.</dd>
     <dt>Nahrung</dt><dd>Bauernhof → Mühle → Bäckerei (+ Brunnen) = Brot. Fischer liefern Fisch.</dd>
-    <dt>Familien</dt><dd>Siedler werden Paare, bekommen Kinder, gehen mit 60 in Rente und sterben irgendwann. Ein Tag ist ein Jahr. Meister arbeiten bis 65.</dd><dt>Ankunft</dt><dd>Zwei Familien ziehen los: 4 Erwachsene, 4 Kinder, Zelte und ein Karren voller Vorräte. Das Dorf wächst vor allem durch eigene Kinder, Zuzug ist selten. Erst das Lagerhaus bauen (Lagerplatz antippen), dann Stück für Stück das Dorf.</dd><dt>Werkzeug</dt><dd>Ohne Werkzeug arbeiten Handwerker nur halb so schnell. Erzmine → Schmiede → Werkzeugmacher bringt das Dorf richtig ins Laufen.</dd><dt>Ausbau</dt><dd>Gebäude antippen → Ausbauen. Material wird geliefert und Stück für Stück verbaut. Stufe 2 und 3 brauchen Eisen; Betriebe arbeiten schneller, Wohnhäuser fassen mehr.</dd><dt>Gemeinschaft</dt><dd>Schule macht Kinder schneller, Gasthaus und Kirche heben die Stimmung, Bier und Wurst machen die Mahlzeiten besser.</dd>
+    <dt>Familien</dt><dd>Siedler werden Paare, bekommen Kinder, gehen mit 60 in Rente und sterben irgendwann. Ein Tag ist eine Jahreszeit, vier Tage sind ein Jahr. Meister arbeiten bis 65.</dd><dt>Ankunft</dt><dd>Zwei Familien ziehen los: 4 Erwachsene, 4 Kinder, Zelte und ein Karren voller Vorräte. Das Dorf wächst vor allem durch eigene Kinder, Zuzug ist selten. Erst das Lagerhaus bauen (Lagerplatz antippen), dann Stück für Stück das Dorf.</dd><dt>Werkzeug</dt><dd>Ohne Werkzeug arbeiten Handwerker nur halb so schnell. Erzmine → Schmiede → Werkzeugmacher bringt das Dorf richtig ins Laufen.</dd><dt>Ausbau</dt><dd>Gebäude antippen → Ausbauen. Material wird geliefert und Stück für Stück verbaut. Stufe 2 und 3 brauchen Eisen; Betriebe arbeiten schneller, Wohnhäuser fassen mehr.</dd><dt>Gemeinschaft</dt><dd>Schule macht Kinder schneller, Gasthaus und Kirche heben die Stimmung, Bier und Wurst machen die Mahlzeiten besser.</dd>
     <dt>Übersicht</dt><dd>„Dorf“ zeigt Vorräte, Gebäude und Bewohner – und wo etwas fehlt.</dd>
     <dt>Kamera</dt><dd>iPhone: wischen verschiebt, zwei Finger zoomen und drehen. Computer: linke Maustaste verschiebt, rechte dreht und neigt, Mausrad zoomt; WASD/Pfeile, Q/E drehen, Leertaste Tempo, B Baumenü, Esc schließt. Siedler antippen, um ihnen zu folgen.</dd>
   </dl>
@@ -155,11 +171,13 @@ h3{font-size:18px;color:var(--gold)}
     <button class="btn pri" id="go">Weiterspielen</button>
     <button class="btn" id="neu">Neues Dorf</button>
     <button class="btn" id="sgn">Schilder: an</button>
+    <button class="btn" id="tgl">Tipps: an</button>
+    <button class="btn" id="trs">Tutorial von vorn</button>
   </div>
   <div id="nd" style="display:none;margin:10px 0;padding:12px;border:1px solid #d9534f;border-radius:12px;background:rgba(217,83,79,.12)"><p id="ndt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="ndx">Abbrechen</button><button class="btn" id="ndn" style="border-color:#d9534f;color:#f2a49f">Neu anfangen</button></div></div>
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 54</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 55</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -519,7 +537,7 @@ function mkS(x,y,o={}){const f=o.f??Math.random()<.5;const s=Object.assign({ix:G
  if(s.home==null){const h=findHome(1);s.home=h?h.ix:0}s.job=jobFor(s);s.stg=stage(s);s.ai=aiFor(s);G.s.push(s);V&&V.addS(s);return s}
 function convT(d){let t=d.time;const v=d.v||2;if(v<3)t=t/360*600;if(v<4){const dd=Math.floor(t/600),fr=(t%600)/600;t=dd*YEAR+fr*DAY}return t}
 const SEAS=['Frühling','Sommer','Herbst','Winter'],season=()=>Math.floor(G.time/DAY)%4,yearN=()=>Math.floor(G.time/YEAR)+1;
-function freshG(seed,time,stock){G={seed,time,b:[],s:[],nid:1,stock,lres:{},speed:1,paused:false,hungry:false,foodAcc:0,growT:0,sel:null,place:null,ghost:null,acc:0,happy:55,lastT:time,prio:{},nextImm:3000,tier:1,tradeD:3,st:{births:0,wed:0,cwed:0},goals:[],pride:0,immQ:[],chron:[],warnD:0};for(const g of GOODS){G.lres[g]=0;G.stock[g]=G.stock[g]||0}}
+function freshG(seed,time,stock){G={seed,time,b:[],s:[],nid:1,tut:0,tf:{},hn:[],stock,lres:{},speed:1,paused:false,hungry:false,foodAcc:0,growT:0,sel:null,place:null,ghost:null,acc:0,happy:55,lastT:time,prio:{},nextImm:3000,tier:1,tradeD:3,st:{births:0,wed:0,cwed:0},goals:[],pride:0,immQ:[],chron:[],warnD:0};for(const g of GOODS){G.lres[g]=0;G.stock[g]=G.stock[g]||0}}
 function newGame(hard){
  const seed=(Math.random()*1e9)|0;V.clear();freshG(seed,DAY*7.2/24,{Holz:6,Bretter:22,Stein:12,Fisch:10,Brot:6,Werkzeug:0});
  genWorld(seed);G.mt=pickMt([{x:27,y:28}]);applyMtn(true);V.world(seed);mkB('lager',27,28,true,0);const[x,y]=doorPx(lager()),P=()=>[x+(Math.random()-.5)*50,y+10+Math.random()*30];
@@ -528,12 +546,12 @@ function newGame(hard){
  chron(`Ankunft: zwei Familien schlagen ihr Zeltlager auf – ${G.s.map(s=>s.name).join(", ")}`);V.center(lager());save();
 }
 let noSave=false;function save(){if(noSave)return;try{const bl=G.b.filter(b=>!b.dead),hi=s=>bl.indexOf(G.b[s.home]),si=s=>s?G.s.indexOf(s):-1;
- const js=JSON.stringify({v:4,ts:Date.now(),prio:G.prio,seed:G.seed,time:G.time,stock:G.stock,hungry:G.hungry,happy:G.happy,mt:G.mt,ti:G.tier,td:G.tradeD,gs:G.st,go:G.goals,pr:G.pride,iq:G.immQ,ch:G.chron,
+ const js=JSON.stringify({v:4,ts:Date.now(),prio:G.prio,seed:G.seed,time:G.time,stock:G.stock,hungry:G.hungry,happy:G.happy,mt:G.mt,ti:G.tier,td:G.tradeD,gs:G.st,go:G.goals,pr:G.pride,iq:G.immQ,ch:G.chron,tu:G.tut,tf:G.tf,hn:G.hn,
  tree:Array.from(tree,v=>Math.round(v*100)/100),rock:Array.from(rock),ore:Array.from(ore),field:Array.from(field),fieldG:Array.from(fieldG,v=>Math.round(v*100)/100),wear:Array.from(wear,v=>Math.round(v)),
  b:bl.map(b=>({t:b.type,x:b.x,y:b.y,built:b.built,prog:b.prog,have:b.have,inp:b.inp,out:b.out,me:b.meals||0,gr:b.graves||0,gn:b.gn||[],lv:b.lvl??1,co:b.cost||null,rl:b.reloc&&!b.reloc.dead?bl.indexOf(b.reloc):-1,up:b.upg?{L:b.upg.L,cost:b.upg.cost,have:b.upg.have,prog:b.upg.prog}:null})),
  people:G.s.map(s=>({n:s.name,f:s.f,a:+s.age.toFixed(3),d:+s.death.toFixed(1),sk:s.skin,h:s.hair,tr:s.trou,tu:s.tun,e:+(s.edu||0).toFixed(3),fu:+(s.fun||0).toFixed(2),fx:s.fixed?1:0,tl:s.tools||[],jb:s.job==='traeger'?(s.fixed?'t':-1):G.b.filter(b=>!b.dead).indexOf(G.b.find(b=>b.worker===s)),x:Object.fromEntries(Object.entries(s.xp||{}).map(([k,v])=>[k,+v.toFixed(3)])),ho:hi(s),p:si(s.partner),m:si(s.mom),da:si(s.dad),bv:s.bv?1:0,fj:s.fj?1:0}))});const old=localStorage.getItem('kleinesdorf1');if(old&&G.s.length)localStorage.setItem('kleinesdorf1_bak',old);if(G.s.length)localStorage.setItem('kleinesdorf1',js)}catch(e){}}
 function load(key='kleinesdorf1'){let d;try{d=JSON.parse(localStorage.getItem(key))}catch(e){}if(!d||!d.b)return false;
- V.clear();freshG(d.seed,convT(d),d.stock);if(d.stock.Werkzeug==null)G.stock.Werkzeug=8;G.prio=d.prio||{};G.hungry=d.hungry;G.happy=d.happy??55;if(d.gs)G.st=d.gs;G.tier=d.ti||0;G.tradeD=d.td||0;G.goals=d.go||[];G.pride=d.pr||0;G.immQ=d.iq||[];G.chron=d.ch||[];
+ V.clear();freshG(d.seed,convT(d),d.stock);if(d.stock.Werkzeug==null)G.stock.Werkzeug=8;G.prio=d.prio||{};G.hungry=d.hungry;G.happy=d.happy??55;if(d.gs)G.st=d.gs;G.tier=d.ti||0;G.tradeD=d.td||0;G.goals=d.go||[];G.pride=d.pr||0;G.immQ=d.iq||[];G.chron=d.ch||[];G.tut=d.tu??-1;G.tf=d.tf||{};G.hn=d.hn||[];
  genWorld(d.seed);tree.set(d.tree);rock.set(d.rock);if(d.ore)ore.set(d.ore);field.set(d.field);fieldG.set(d.fieldG);wear.set(d.wear);G.mt=d.mt||pickMt(d.b);applyMtn(!d.mt);V.world(d.seed);
  for(const o of d.b){const b=mkB(o.t,o.x,o.y,o.built);if(o.co)b.cost=o.co;b._rl=o.rl;Object.assign(b,{prog:o.prog,have:o.have||{},inp:o.inp||{},out:o.out||{},meals:o.me||0,graves:o.gr||0,gn:o.gn||[],lvl:o.lv??1,upg:o.up?Object.assign(o.up,{inb:{},builder:null}):null});if((o.lv??1)!==1)V.rebuild(b);if(o.gr)V.graves(b)}
  {const nb=G.b.slice();for(const b of nb){if(b._rl>=0&&nb[b._rl])b.reloc=nb[b._rl];delete b._rl}}
@@ -543,7 +561,7 @@ function load(key='kleinesdorf1'){let d;try{d=JSON.parse(localStorage.getItem(ke
  else for(let k=0;k<(d.pop||10);k++)mkS(...P(),{f:k%2===0});
  V.center(lager());return true}
 function die(s){const i=G.s.indexOf(s);if(i<0)return;if(s.ri!=null)resv[s.ri]=0;G.s.splice(i,1);for(const b of G.b){if(b.worker===s)b.worker=null;if(b.builder===s)b.builder=null}
- if(s.partner&&s.partner.partner===s)s.partner.partner=null;if(G.selS===s){G.selS=null}if(G.follow===s)G.follow=null;V.delS(s);const fh=G.b.find(b=>!b.dead&&b.built&&b.type==='friedhof');if(fh){fh.graves=(fh.graves||0)+1;fh.gn=(fh.gn||[]).concat(`${s.name} (${Math.floor(s.age)})`).slice(-40);V.graves(fh)}toast(`${s.name} ist mit ${Math.floor(s.age)} Jahren gestorben`+(fh?' – beigesetzt auf dem Friedhof':''));chron(`${s.name} ist mit ${Math.floor(s.age)} Jahren gestorben`)}
+ if(s.partner&&s.partner.partner===s)s.partner.partner=null;if(G.selS===s){G.selS=null}if(G.follow===s)G.follow=null;G.died=s.name;V.delS(s);const fh=G.b.find(b=>!b.dead&&b.built&&b.type==='friedhof');if(fh){fh.graves=(fh.graves||0)+1;fh.gn=(fh.gn||[]).concat(`${s.name} (${Math.floor(s.age)})`).slice(-40);V.graves(fh)}toast(`${s.name} ist mit ${Math.floor(s.age)} Jahren gestorben`+(fh?' – beigesetzt auf dem Friedhof':''));chron(`${s.name} ist mit ${Math.floor(s.age)} Jahren gestorben`)}
 const dayN=()=>Math.floor(G.time/DAY)+1;
 function chron(t){(G.chron=G.chron||[]).push({y:yearN(),s:season(),t});if(G.chron.length>300)G.chron.shift()}
 const hasW=t=>G.b.some(b=>!b.dead&&b.built&&b.type===t&&b.worker);
@@ -590,7 +608,7 @@ const TIERS=[null,
 const tierOf=t=>{for(let k=1;k<TIERS.length;k++)if(TIERS[k].un.includes(t))return k;return 1};
 const unlocked=t=>tierOf(t)<=(G.tier||1);
 function initTier(){if(G.tier)return;let t=1;for(const b of G.b)if(!b.dead)t=Math.max(t,tierOf(b.type));while(t<TIERS.length-1&&TIERS[t+1].need.every(([,f])=>f()))t++;G.tier=t}
-function checkTier(){initTier();const nx=TIERS[G.tier+1];if(!nx||!nx.need.every(([,f])=>f()))return;G.tier++;G.pride+=3;G.immQ.push('1');toast(`Das Dorf ist jetzt ein ${nx.n}! Neu: ${nx.un.map(t=>B[t].n).join(', ')}`);chron(`Aufstieg zum ${nx.n} – neu: ${nx.un.map(t=>B[t].n).join(', ')}`)}
+function checkTier(){initTier();const nx=TIERS[G.tier+1];if(!nx||!nx.need.every(([,f])=>f()))return;G.tier++;G.pride+=3;G.immQ.push('1');G.lvQ=G.tier;chron(`Aufstieg zum ${nx.n} – neu: ${nx.un.map(t=>B[t].n).join(', ')}`)}
 const festOn=()=>G.fest&&G.time<G.fest.until;
 function seasonal(st){const sn=season(),dn=dayN();
  if(G.seasD!==dn){G.seasD=dn;if(G.lastSeas!=null&&G.lastSeas!==sn){toast(`${SEAS[sn]} beginnt`+(sn===3?' – Felder ruhen, Brennholz wird gebraucht':sn===0?' – die Felder können bestellt werden':''));if(sn===0)chron(`Jahr ${yearN()} beginnt`)}G.lastSeas=sn;
@@ -1160,7 +1178,7 @@ function tap(px,py){const h=V.pick(px,py);
  G.sel=null;G.selS=null;demoArm=false;choose=null;
  if(h.s)G.selS=h.s;else if(h.b)G.sel=h.b;else if(h.p){const i=tileAt(h.p.x*T,h.p.z*T);if(occ[i])G.sel=G.b[occ[i]-1]}
  showInfo()}
-let toastT=0;function toast(m){const e=$('toast');e.textContent=m;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,2600)}
+let toastT=0;function toast(m){const e=$('toast'),tu=$('tut');e.style.top=tu&&tu.style.display==='block'?Math.round(tu.getBoundingClientRect().bottom+8)+'px':'';e.textContent=m;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,2600)}
 function placePanels(){const d=$('dock').offsetHeight+22;$('info').style.bottom=$('place').style.bottom=`calc(env(safe-area-inset-bottom) + ${d}px)`}
 function ell(c,x,y,rx,ry,col){c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill()}
 function poly(c,col,p){c.fillStyle=col;c.beginPath();c.moveTo(p[0],p[1]);for(let k=2;k<p.length;k+=2)c.lineTo(p[k],p[k+1]);c.closePath();c.fill()}
@@ -1190,11 +1208,11 @@ let icons={};const gicons={};
 function mkIcons(){icons=V.icons(Object.keys(B).filter(k=>k!=='lager'));for(const g of GOODS){const c0=document.createElement('canvas');c0.width=44;c0.height=44;const c=c0.getContext('2d');c.scale(2.6,2.6);drawGood(c,g,8.5,8.5);gicons[g]=c0.toDataURL()}}
 const costHtml=c=>`<span class="cost">${Object.entries(c).map(([g,v])=>`<span class="${G.stock[g]<v?'miss':''}"><img src="${gicons[g]}" alt="">${v} <small class="cn">${gN(g)}</small></span>`).join('')}</span>`;
 const CATS=[['Jagen & Sammeln',['jaeger','sammler','fischer']],['Wohnen & Versorgung',['wohnhaus','brunnen','scheune']],['Holz & Stein',['holz','foerster','saege','stein']],['Ackerbau & Viehzucht',['bauer','muehle','baecker','schweine','metzger','brauerei','imker']],['Gemeinschaft',['schule','gasthaus','kirche','friedhof','heiler']],['Metall & Werkzeug',['geologe','erzmine','schmied','werkzeug']],['Handel & Handwerk',['markt','schaefer','weber']]];
-function buildBar(){$('bbtn').onclick=()=>{if($('bs').style.display==='flex'){closeSheet();return}$('ov').style.display='none';$('info').style.display='none';G.sel=G.selS=null;$('bs').style.display='flex';refreshBar()};$('bsx').onclick=closeSheet;
+function buildBar(){$('bbtn').onclick=()=>{if($('bs').style.display==='flex'){closeSheet();return}$('ov').style.display='none';$('info').style.display='none';G.sel=G.selS=null;$('bs').style.display='flex';bsH='';refreshBar();const hc=$('bsc').querySelector('.card.hl');if(hc)hc.scrollIntoView({block:'center'})};$('bsx').onclick=closeSheet;
  $('bsc').onclick=e=>{const c=e.target.closest('[data-k]');if(!c)return;G.place=c.dataset.k;G.ghost=null;G.sel=null;G.selS=null;closeSheet();$('info').style.display='none';showPlace()}}
 function closeSheet(){$('bs').style.display='none'}
 let bsH='';function refreshBar(){if($('bs').style.display!=='flex')return;const st=$('bsc').scrollTop;
- const html=CATS.map(([n,ks])=>`<h4>${n}</h4><div class="cards">${ks.map(k=>{const cnt=G.b.filter(b=>!b.dead&&b.type===k).length,lk=!unlocked(k);if(lk)return`<button class="card lock" disabled><img src="${icons[k]}" alt=""><b>${B[k].n}</b><small class="lk">ab Stufe ${tierOf(k)} – ${TIERS[tierOf(k)].n}</small><small>${B[k].d}</small></button>`;return`<button class="card${G.place===k?' sel':''}" data-k="${k}"><img src="${icons[k]}" alt=""><b>${B[k].n}${cnt?` <small>· ${cnt}</small>`:''}</b>${costHtml(B[k].cost)}<small>${B[k].d}</small></button>`}).join('')}</div>`).join('');if(html!==bsH){bsH=html;$('bsc').innerHTML=html;$('bsc').scrollTop=st}}
+ const html=CATS.map(([n,ks])=>`<h4>${n}</h4><div class="cards">${ks.map(k=>{const cnt=G.b.filter(b=>!b.dead&&b.type===k).length,lk=!unlocked(k);if(lk)return`<button class="card lock" disabled><img src="${icons[k]}" alt=""><b>${B[k].n}</b><small class="lk">ab Stufe ${tierOf(k)} – ${TIERS[tierOf(k)].n}</small><small>${B[k].d}</small></button>`;return`<button class="card${G.place===k?' sel':''}${tutOn()&&curTut()&&curTut().k&&curTut().k.includes(k)&&!hasB(k)?' hl':''}" data-k="${k}"><img src="${icons[k]}" alt=""><b>${B[k].n}${cnt?` <small>· ${cnt}</small>`:''}</b>${costHtml(B[k].cost)}<small>${B[k].d}</small></button>`}).join('')}</div>`).join('');if(html!==bsH){bsH=html;$('bsc').innerHTML=html;$('bsc').scrollTop=st}}
 function cancelPlace(){G.place=null;G.ghost=null;G.mv=null;$('place').style.display='none';$('dock').style.display='';placePanels()}
 function showPlace(){const p=$('place'),d=B[G.place],ok=G.ghost&&canPlace(G.ghost.x,G.ghost.y);$('dock').style.display='none';
  if(G.mv){const b=G.mv,hc=Object.fromEntries(Object.entries(d.cost).map(([g,v])=>[g,Math.ceil(v/2)]));
@@ -1287,7 +1305,7 @@ const sec=(k,t,body)=>`<div class="sec${secOpen(k)?' open':''}"><button class="s
 function secWrap(h,tab){const P=h.split('<h4>');let o=P[0];for(let i=1;i<P.length;i++){const j=P[i].indexOf('</h4>');const t=P[i].slice(0,j),b=P[i].slice(j+5),k=tab+':'+t.replace(/<[^>]*>/g,'').replace(/[\d/ ]+$/,'').trim();o+=sec(k,t,b)}return o}
 document.addEventListener('click',e=>{const sc=e.target.closest('[data-sec]');if(!sc)return;e.stopPropagation();const k=sc.dataset.sec;SECS[k]=!secOpen(k);ovRender&&$('ov').style.display==='flex'&&ovRender();showInfo()},true);
 function ovRender(){const c=$('ovc');let h='';
- if(ovTab==='k'){if(!$('mapC')){const w=Math.min(520,(c.clientWidth||340)-30),dpr=Math.min(2,devicePixelRatio||1);c.__h='';c.innerHTML=`<canvas id="mapC" width="${Math.round(w*dpr)}" height="${Math.round(w*dpr)}" style="width:100%;max-width:520px;aspect-ratio:1;border-radius:10px;display:block;margin:4px auto;touch-action:none;cursor:crosshair"></canvas><p class="sum" style="margin:6px 2px">Tippen springt zur Stelle. Goldene Kreise: Bereich der Lager (12 Felder). Rot umrandet: Betrieb mit weitem Weg. Punkte: Siedler unterwegs (weiß = trägt etwas).</p><div style="display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px">${Object.entries(MCOL).map(([n,col])=>`<span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${col};margin-right:4px"></span>${n}</span>`).join('')}<span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#e2b664;outline:2px solid #fff4d6;margin-right:4px"></span>Lager</span></div>`;
+ if(ovTab==='k'){if(!$('mapC')){const w=Math.min(520,(c.clientWidth||340)-30),dpr=Math.min(2,devicePixelRatio||1);c.__h='';c.innerHTML=`<canvas id="mapC" width="${Math.round(w*dpr)}" height="${Math.round(w*dpr)}" style="width:100%;max-width:520px;aspect-ratio:1;border-radius:10px;display:block;margin:4px auto;touch-action:none;cursor:crosshair"></canvas><p class="sum" style="margin:6px 2px">Dein Dorf von oben. Tippen springt zur Stelle. Goldene Kreise: Bereich der Lager (12 Felder). Rot umrandet: Betrieb mit weitem Weg. Punkte: Siedler unterwegs (weiß = trägt etwas).</p><div style="display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px">${Object.entries(MCOL).map(([n,col])=>`<span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${col};margin-right:4px"></span>${n}</span>`).join('')}<span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#e2b664;outline:2px solid #fff4d6;margin-right:4px"></span>Lager</span></div>`;
    $('mapC').onclick=e=>{const r=e.target.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;V.cam.tx=x;V.cam.tz=y+.6;G.follow=null;$('ov').style.display='none'}}
   drawMap();return}
 
@@ -1336,7 +1354,7 @@ function ovRender(){const c=$('ovc');let h='';
   h+=`<p class="sum" style="opacity:.75">${bau.length} bauen gerade, ${busy.length-bau.length} tragen Waren.</p><h4>Alle Bewohner</h4>`;
   const ord=[...G.s].sort((a,b)=>b.age-a.age);
   h+=ord.map(s=>`<button class="rowb" data-s="${s.ix}" style="grid-template-columns:1fr auto"><b>${s.name} <small>${Math.floor(s.age)}</small></b><span class="c" style="font-weight:700;font-size:14px">${s.role==='bau'?(s.f?'Bauarbeiterin':'Bauarbeiter'):JOBN[s.job][s.f?1:0]}</span><small style="grid-column:1/-1">${s.act}</small>${xpRow(s)}</button>`).join('')}
- h=secWrap(h,ovTab);if(c.__h!==h){c.__h=h;const st=c.scrollTop;c.innerHTML=h;c.scrollTop=st}}
+ h=`<p class="intro">${INTRO[ovTab]}</p>`+h;h=secWrap(h,ovTab);if(c.__h!==h){c.__h=h;const st=c.scrollTop;c.innerHTML=h;c.scrollTop=st}}
 $('ovc').onclick=e=>{const pr=e.target.closest('[data-pr]');if(pr){const g=pr.dataset.pr;G.prio[g]=((G.prio[g]??1)+1)%3;ovRender();return}const r=e.target.closest('[data-go],[data-s]');if(!r)return;$('ov').style.display='none';G.place&&cancelPlace();
  if(r.dataset.go){const all=G.b.filter(b=>!b.dead&&b.type===r.dataset.go),b=all.find(b=>b.built&&((B[b.type].w&&b.worker==null)||b.note))||all[0];G.selS=null;G.follow=null;G.sel=b;V.cam.tx=b.x+1;V.cam.tz=b.y+1.6}
  else{const s=G.s.find(x=>x.ix==r.dataset.s);if(!s)return;G.sel=null;G.selS=s;G.follow=s}showInfo()};
@@ -1377,13 +1395,83 @@ function renderSync(){const el=$('sync');if(!el)return;const c=SY.get();
 G={b:[],s:[],stock:{},time:0};mkIcons();
 const sgB=$('sgn');const sgU=()=>sgB.textContent='Schilder: '+(SIGNS_ON?'an':'aus');sgU();sgB.onclick=()=>{SIGNS_ON=!SIGNS_ON;try{localStorage.setItem('kd_signs',SIGNS_ON?'1':'0')}catch(e){}V.setSigns(SIGNS_ON);sgU()};
 let ok=false;try{ok=load()}catch(e){console.error(e)}if(!ok){try{ok=load('kleinesdorf1_bak')}catch(e){}}if(!ok)newGame();else setTimeout(()=>toast(`Spielstand geladen – Tag ${Math.floor(G.time/DAY)+1}, ${G.s.length} Einwohner`),600);V.syncAnimals();buildBar();refreshBar();hud();placePanels();$('load').remove();
-let seen=null;try{seen=localStorage.getItem('kleinesdorf_seen')}catch(e){}if(!seen)$('menu').style.display='flex';
+let seen=null;try{seen=localStorage.getItem('kleinesdorf_seen')}catch(e){}
+/* ---------- Tutorial, Tipps & Stufenaufstieg ---------- */
+var dlgOn=false;
+const hasB=t=>G.b.some(b=>!b.dead&&b.type===t),hasAll=(...t)=>t.every(hasB),nm=t=>B[t].n;
+const TUT=[
+ {id:'lg',t:'Aus Zelten wird ein Lagerhaus',x:'Tippe auf das Zeltlager in der Mitte und dann auf <b>Ausbauen</b>. Ein festes Lagerhaus macht alle froher – und ohne es zieht niemand zu.',c:()=>(lager().lvl??1)>=1||!!lager().upg},
+ {id:'hz',k:['holz'],t:'Holz für alles',x:'Tippe unten rechts auf <b>Bauen</b> und wähle den <b>Holzfäller</b>. Dann eine freie Stelle nah am Wald antippen und bestätigen.',c:()=>hasB('holz')},
+ {id:'sg',k:['saege'],t:'Bretter sägen',x:'Fast jedes Haus braucht Bretter. Das <b>Sägewerk</b> macht aus Holz Bretter – stell es zwischen Holzfäller und Lager.',c:()=>hasB('saege')},
+ {id:'st',k:['stein'],t:'Steine brechen',x:'Für Wohnhäuser und Werkstätten braucht ihr Steine. Baue einen <b>Steinmetz</b> in die Nähe der grauen Felsen.',c:()=>hasB('stein')},
+ {id:'es',k:['fischer','sammler','jaeger'],t:'Niemand soll hungern',x:'Eure Vorräte reichen nicht lange. Baue einen <b>Fischer</b> ans Wasser – oder eine <b>Sammlerin</b> bzw. einen <b>Jäger</b> an den Waldrand.',c:()=>hasB('fischer')||hasB('sammler')||hasB('jaeger')},
+ {id:'wh',k:['wohnhaus'],t:'Ein eigenes Zuhause',x:'Familien mit eigenem <b>Wohnhaus</b> bekommen Kinder – so wächst dein Dorf. Bau eins in die Nähe vom Lager.',c:()=>hasB('wohnhaus')},
+ {id:'ps',t:'Schau deinen Leuten zu',x:'Tippe auf eine Person. Du siehst, wie sie heißt, was sie gerade macht und was sie kann – und die Kamera folgt ihr.',c:()=>!!G.tf.s},
+ {id:'ov',hl:'ovb',t:'Dein Dorf im Blick',x:'Tippe oben auf <b>Dorf</b> und dann auf <b>Ziele</b>. Dort siehst du, was dein Dorf für die nächste Stufe braucht.',c:()=>!!G.tf.z},
+ {id:'sp',hl:'spd',t:'Zeit vergeht',x:'Mit dem Knopf <b>1×</b> oben spielst du schneller (2×, 4×, 8×) oder machst Pause. Ein Tag ist eine Jahreszeit.',c:()=>!!G.tf.p},
+ {id:'t2',t:'Auf zum Weiler',x:'Jetzt heißt es wachsen: genug Essen, freie Betten – dann kommen Kinder und ab und zu neue Leute.',p:()=>[G.s.length,10,'Einwohner'],c:()=>(G.tier||1)>=2},
+ {id:'br',k:['bauer','muehle','baecker','brunnen'],t:'Brot backen',x:'Baue <b>Bauernhof → Mühle → Bäckerei</b> und einen <b>Brunnen</b>. Getreide wird Mehl, Mehl mit Wasser wird Brot.',p:()=>[['bauer','muehle','baecker','brunnen'].filter(hasB).length,4,'gebaut'],c:()=>hasAll('bauer','muehle','baecker','brunnen')},
+ {id:'fo',k:['foerster'],t:'Der Wald wächst nach',x:'Holzfäller machen den Wald leer. Ein <b>Förster</b> pflanzt neue Bäume.',c:()=>hasB('foerster')},
+ {id:'t3',t:'Auf zum Dorf',x:'Für die nächste Stufe braucht ihr 18 Einwohner und ein Kind, das hier geboren wurde.',p:()=>[G.s.length,18,'Einwohner'],c:()=>(G.tier||1)>=3},
+ {id:'sc',k:['schule'],t:'Kinder lernen',x:'In der <b>Schule</b> lernen Kinder – später arbeiten sie besser. Ihr braucht sie auch für die nächste Stufe.',c:()=>hasB('schule')},
+ {id:'gh',k:['gasthaus'],t:'Ein Ort zum Feiern',x:'Im <b>Gasthaus</b> gibt es warmes Essen – das macht alle glücklich.',c:()=>hasB('gasthaus')},
+ {id:'t4',t:'Auf zum Marktflecken',x:'28 Einwohner und eine Schule mit Lehrer – dann geht es weiter.',p:()=>[G.s.length,28,'Einwohner'],c:()=>(G.tier||1)>=4},
+ {id:'wz',k:['geologe','erzmine','schmied','werkzeug'],t:'Eigenes Werkzeug',x:'Ohne Werkzeug arbeiten Leute nur halb so schnell. <b>Erzmine</b> (am Gebirge) → <b>Schmiede</b> → <b>Werkzeugmacher</b>. Der <b>Geologe</b> findet neues Erz.',p:()=>[['erzmine','schmied','werkzeug'].filter(hasB).length,3,'gebaut'],c:()=>hasAll('erzmine','schmied','werkzeug')},
+ {id:'ki',k:['kirche'],t:'Eine Kirche',x:'Mit einer <b>Kirche</b> und einem Pfarrer kann dein Dorf zum Marktort werden.',c:()=>hasB('kirche')},
+ {id:'t5',t:'Auf zum Marktort',x:'40 Einwohner und eine Kirche mit Pfarrer.',p:()=>[G.s.length,40,'Einwohner'],c:()=>(G.tier||1)>=5},
+ {id:'mk',k:['markt'],t:'Der Markt',x:'Auf dem <b>Markt</b> kommt alle paar Tage ein Händler und tauscht, was ihr zu viel habt.',c:()=>hasB('markt')}];
+const TIP={2:'Jetzt gibt es <b>Brot</b>: Bauernhof → Mühle → Bäckerei, dazu ein Brunnen. Ein <b>Förster</b> sorgt dafür, dass euch das Holz nicht ausgeht.',
+ 3:'Eine <b>Schule</b> macht die Kinder klug – und ihr braucht sie für die nächste Stufe. Mit <b>Gasthaus</b>, Brauerei und Metzgerei wird das Leben schöner.',
+ 4:'Jetzt macht ihr <b>Werkzeug</b> selbst: Erzmine → Schmiede → Werkzeugmacher. Die <b>Kräuterfrau</b> pflegt Kranke gesund. Mit der <b>Kirche</b> geht es zur letzten Stufe.',
+ 5:'Am <b>Markt</b> kommt ein Händler zum Tauschen. Schäfer und Weber nähen <b>Kleidung</b> – warm angezogen sind alle zufriedener. Und jetzt: ein Dorf für viele Generationen!'};
+const tutOn=()=>{try{return localStorage.getItem('kd_tips')!=='0'}catch(e){return true}};
+const curTut=()=>G.tut>=0&&G.tut<TUT.length?TUT[G.tut]:null;
+let tutOpen=true,tutLast=-2,tutH='';
+function tutTick(){
+ if(G.tut<0){G.tut=0;const old=G.time>DAY*.5||G.b.filter(b=>!b.dead).length>3;if(old){G.tf.w=1;G.hn.push('birth');if((G.tier||1)>=2)Object.assign(G.tf,{s:1,z:1,p:1})}while(G.tut<TUT.length&&TUT[G.tut].c())G.tut++}
+ while(curTut()&&curTut().c()){toast(`Geschafft: ${curTut().t}`);G.tut++}
+ const st=curTut(),el=$('tut');
+ for(const id of['bbtn','ovb','spd'])$(id).classList.toggle('hl',!!(st&&tutOn()&&!dlgOn&&((st.hl===id)||(id==='bbtn'&&st.k&&$('bs').style.display!=='flex'&&!G.place))));
+ if(!st||!tutOn()||!G.tf.w||$('bs').style.display==='flex'||G.place){el.style.display='none';return}
+ if(G.tut!==tutLast){tutLast=G.tut;tutOpen=true}
+ const pr=st.p&&st.p(),h=`<div class="th" data-tt="1"><span>💡</span><b>${st.t}</b><small>Schritt ${G.tut+1}/${TUT.length} ${tutOpen?'▴':'▾'}</small></div>`+(tutOpen?`<p>${st.x}</p>${pr?`<p style="color:var(--mut);font-size:13.5px">${Math.min(pr[0],pr[1])} von ${pr[1]} ${pr[2]}</p><div class="pb"><i style="width:${Math.min(100,pr[0]/pr[1]*100)}%"></i></div>`:''}<div class="row"><button class="btn" data-tt="2">Einklappen</button><button class="btn" data-tt="3">Tipps aus</button></div>`:'');
+ if(h!==tutH){tutH=h;el.innerHTML=h}el.style.display='block'}
+$('tut').onclick=e=>{const a=e.target.closest('[data-tt]');if(!a)return;const k=a.dataset.tt;if(k==='1'||k==='2')tutOpen=!tutOpen;else if(k==='3'){try{localStorage.setItem('kd_tips','0')}catch(e){}toast('Tipps aus – im Menü wieder einschaltbar');updTgl()}tutTick()};
+function updTgl(){$('tgl').textContent='Tipps: '+(tutOn()?'an':'aus')}
+$('tgl').onclick=()=>{try{localStorage.setItem('kd_tips',tutOn()?'0':'1')}catch(e){}updTgl();tutTick()};
+$('trs').onclick=()=>{G.tut=0;G.tf={w:1};G.hn=[];try{localStorage.setItem('kd_tips','1')}catch(e){}updTgl();$('menu').style.display='none';tutLast=-2;tutTick();toast('Tutorial startet von vorn – erledigte Schritte werden übersprungen')};
+// Dialog
+let dlgQ=[];
+function dlg(html,btn='Weiter',cb){dlgQ.push({html,btn,cb});if(!dlgOn)dlgNext()}
+function dlgNext(){const d=dlgQ.shift();if(!d){dlgOn=false;$('dlg').style.display='none';return}dlgOn=true;$('dlgb').innerHTML=d.html+`<div class="row" style="justify-content:flex-end"><button class="btn pri" id="dlgok">${d.btn}</button></div>`;$('dlg').style.display='flex';$('dlgok').onclick=()=>{d.cb&&d.cb();dlgNext()}}
+function welcome(){dlg(`<div class="big">🏕️</div><h2>Willkommen im Kleinen Dorf!</h2><p class="sub">Zwei Familien haben einen Platz für ein neues Zuhause gefunden.</p><p>Du bestimmst, was gebaut wird. Deine Leute machen den Rest: Sie fällen Bäume, tragen jedes Brett selbst, heiraten, bekommen Kinder und werden alt.</p><h4>So bewegst du dich</h4><p>Wischen verschiebt · zwei Finger zoomen und drehen · zwei Finger hoch/runter kippen die Ansicht.</p><p>Oben links erscheinen ab jetzt <b>💡 Tipps</b>, Schritt für Schritt.</p>`,'Los geht’s!',()=>{G.tf.w=1;try{localStorage.setItem('kleinesdorf_seen','1')}catch(e){}})}
+function levelUp(t){const T=TIERS[t],nx=TIERS[t+1];
+ dlg(`<div class="big">🎉</div><h2>Glückwunsch!</h2><p class="sub">Dein Dorf ist jetzt ein <b style="color:var(--gold)">${T.n}</b> – Stufe ${t} von ${TIERS.length-1}</p><p>Zur Feier: Dorfstolz +3, und ein gelernter Handwerker zieht zu.</p><h4>Neu freigeschaltet</h4><div class="ul">${T.un.map(k=>`<img src="${icons[k]}" alt=""><div><b>${nm(k)}</b><small>${B[k].d}</small></div>`).join('')}</div><h4>Was jetzt sinnvoll ist</h4><p>${TIP[t]||''}</p>`+(nx?`<h4>Nächste Stufe: ${nx.n}</h4><p style="font-size:14.5px">${nx.need.map(([n,f])=>(f()?'✓ ':'○ ')+n).join('<br>')}</p>`:''),'Weiter bauen')}
+// Situative Tipps
+const HINTS=[
+ {id:'sick',c:()=>G.s.find(x=>x.sick>0),h:x=>`<div class="big">🤒</div><h2>${x.name} ist krank</h2><p><b>Keine Sorge – ein Krankenhaus brauchst du nicht.</b> Kranke werden nach etwa einem halben Tag von selbst wieder gesund.</p><p>Wenn viele gleichzeitig krank sind, sinkt aber die Stimmung im Dorf. Im Winter passiert das öfter.</p><p>${hasB('heiler')?'Deine <b>Kräuterfrau</b> sammelt Kräuter und pflegt Kranke schneller gesund.':`Später (Stufe 4 – Marktflecken) kannst du eine <b>Kräuterfrau</b> bauen. Sie sammelt Kräuter und pflegt Kranke schneller gesund.`}</p>`},
+ {id:'hunger',c:()=>G.hungry,h:()=>`<div class="big">🍞</div><h2>Das Dorf hat Hunger</h2><p>Das Essen im Lager ist alle. Hungrige Leute arbeiten langsamer und sind unglücklich.</p><p>Baue mehr <b>Fischer</b>, <b>Jäger</b> oder eine <b>Sammlerin</b>${unlocked('baecker')?' – oder backt Brot mit Bauernhof, Mühle und Bäckerei':''}. Unter <b>Dorf → Vorräte</b> siehst du, wie lange das Essen reicht.</p>`},
+ {id:'winter',c:()=>season()===3,h:()=>`<div class="big">❄️</div><h2>Der Winter ist da</h2><p>Jetzt ruhen die Felder und die Sammlerin findet nichts. Dafür verbrennen alle <b>Holz</b>, um warm zu bleiben – sorg dafür, dass genug im Lager ist.</p><p>Nach dem Winter kommt der Frühling – dann geht alles wieder los.</p>`},
+ {id:'cold',c:()=>G.cold,h:()=>`<div class="big">🥶</div><h2>Es ist kalt</h2><p>Im Lager ist kein <b>Holz</b> mehr zum Heizen. Das drückt die Stimmung.</p><p>Baue noch einen <b>Holzfäller</b>. Tipp: Unter <b>Dorf → Vorräte</b> kannst du Holz auf „Transport: hoch“ stellen.</p>`},
+ {id:'beds',c:()=>G.time>DAY*.4&&capTotal()<=G.s.length,h:()=>`<div class="big">🛏️</div><h2>Alle Betten sind belegt</h2><p>Ohne freie Betten werden keine Kinder geboren und niemand zieht zu.</p><p>Baue ein neues <b>Wohnhaus</b> – oder baue ein Wohnhaus aus (antippen → Ausbauen), dann passen mehr Leute hinein.</p>`},
+ {id:'tool',c:()=>G.time>DAY*1.5&&G.stock.Werkzeug<1&&G.b.some(b=>!b.dead&&b.worker&&!hasTool(b.worker,b.type)),h:()=>`<div class="big">🔨</div><h2>Das Werkzeug ist aus</h2><p>Wer kein Werkzeug hat, arbeitet nur halb so schnell – aber es geht weiter.</p><p>${unlocked('werkzeug')?'Baue Erzmine → Schmiede → <b>Werkzeugmacher</b>, dann macht ihr Werkzeug selbst.':'Ab Stufe 4 (Marktflecken) könnt ihr Werkzeug selbst herstellen. Bis dahin: Ziele erfüllen – manche schenken euch Werkzeug.'}</p>`},
+ {id:'now',c:()=>{const b=G.b.find(b=>!b.dead&&b.built&&B[b.type].w&&b.worker==null&&b.type!=='lager');G.nwT=b?(G.nwT||0)+1:0;return G.nwT>=8&&b},h:b=>`<div class="big">🧑‍🌾</div><h2>${nm(b.type)} ohne Arbeiter</h2><p>Gerade ist kein Erwachsener frei – jeder Betrieb braucht eine Person.</p><p>Mehr Leute bekommt ihr durch <b>Kinder</b>: Wohnhäuser, genug Essen und gute Stimmung. Mit 15 suchen sich Kinder ihren ersten Beruf. Bau bis dahin lieber nicht zu viele Betriebe auf einmal.</p>`},
+ {id:'birth',c:()=>G.st.births>=1,h:()=>`<div class="big">👶</div><h2>Ein Baby!</h2><p>Im Dorf wurde ein Kind geboren. Kinder wachsen mit den Jahreszeiten – mit 15 nehmen sie ihren ersten Beruf an.</p><p>${unlocked('schule')?'In der <b>Schule</b>':'Später in der <b>Schule</b>'} lernen sie, dann arbeiten sie besser.</p>`},
+ {id:'died',c:()=>G.died,h:n=>`<div class="big">🕯️</div><h2>Abschied von ${n}</h2><p>Menschen im Dorf werden alt und sterben irgendwann – das gehört dazu. Die Jüngeren übernehmen ihre Arbeit.</p><p>Mit einem <b>Friedhof</b> haben sie einen Ort, an dem man sich erinnert.</p>`}];
+function hintTick(){if(dlgOn||!tutOn()||!G.tf.w||G.place)return;for(const H of HINTS){if(G.hn.includes(H.id))continue;const v=H.c();if(v){G.hn.push(H.id);dlg(H.h(v),'Verstanden');return}}}
+function uiTick(){try{if(!G)return;if(!G.tf)G.tf={};if(!G.hn)G.hn=[];if(G.tut==null)G.tut=-1;
+ if(G.tut>=0&&!G.tf.w&&!dlgOn&&tutOn())welcome();else if(!G.tf.w&&!tutOn())G.tf.w=1;
+ if(G.lvQ){const t=G.lvQ;G.lvQ=0;levelUp(t)}
+ if(G.selS)G.tf.s=1;if($('ov').style.display==='flex'&&ovTab==='z')G.tf.z=1;if(G.speed>1||G.paused)G.tf.p=1;
+ tutTick();hintTick()}catch(e){console.error(e)}}
+updTgl();setInterval(uiTick,800);
+const INTRO={k:'Dein Dorf von oben. Tippe irgendwo hin – die Kamera fliegt sofort dorthin.',v:'Alles, was dein Dorf besitzt. Rot heißt: davon ist nichts mehr da. Mit „Transport“ sagst du den Trägern, was zuerst dran ist.',g:'Welche Betriebe laufen – und wo es hakt. Tippe ein Gebäude an, um direkt hinzuspringen.',b:'Jeder hier hat einen Namen und eine Geschichte. Tippe jemanden an und folge ihm durch seinen Tag.',z:'Was dein Dorf als Nächstes schaffen kann. Jede neue Dorfstufe schaltet neue Gebäude frei – und fertige Ziele bringen Belohnungen.',c:'Das Tagebuch deines Dorfes: Geburten, Hochzeiten, Feste und große Momente.'};
 let bc=0;setInterval(()=>{hud();refreshBar();if($('ov').style.display==='flex')ovRender();if(G.sel||G.selS)showInfo();const nb=G.b.filter(b=>b.built&&!b.dead).length;if(nb!==bc){bc=nb;V.syncAnimals()}},400);
 setInterval(save,10000);
 if(canSync){if(SY.get().id)syncPull().catch(e=>{syncErr=e.message});setInterval(()=>{if(!SY.get().id)return;if(!pulled)syncPull().catch(e=>{syncErr=e.message});else syncPush()},60000)}
 try{if(sessionStorage.getItem('kd_pulled')){sessionStorage.removeItem('kd_pulled');setTimeout(()=>toast('Neuester Spielstand aus der Cloud geladen'),1200)}}catch(e){}
 let last=performance.now();
-function loop(now){requestAnimationFrame(loop);const rdt=Math.min(.1,(now-last)/1000);last=now;try{if(!G.paused){let g=rdt*G.speed;while(g>0){const d=Math.min(.05,g);update(d);g-=d}}}catch(e){console.error(e);if(!loop.err){loop.err=1;toast('Kleiner Fehler im Spiel – läuft weiter')}}try{V.frame(now/1000,rdt)}catch(e){console.error(e)}}
+function loop(now){requestAnimationFrame(loop);const rdt=Math.min(.1,(now-last)/1000);last=now;try{if(!G.paused&&!dlgOn){let g=rdt*G.speed;while(g>0){const d=Math.min(.05,g);update(d);g-=d}}}catch(e){console.error(e);if(!loop.err){loop.err=1;toast('Kleiner Fehler im Spiel – läuft weiter')}}try{V.frame(now/1000,rdt)}catch(e){console.error(e)}}
 requestAnimationFrame(loop);
 window.__dorf={get G(){return G},update,B,mkB,canPlace,V,field,fOwn,tree,rock,startMove,showPlace,clearOre:()=>{for(let i=0;i<N;i++)ore[i]=0},oreSum:()=>ore.reduce((a,v)=>a+v,0)};
 }
