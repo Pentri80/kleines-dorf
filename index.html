@@ -16,7 +16,7 @@
    PICTURE: die 3D-Welt füllt den Schirm, die Bedienung tritt zurück
    COLOUR and TYPE: dunkles Rauchglas, Messinglinien, warmes Elfenbein; Cinzel für Titel, Source Sans 3 für Zahlen und Text
    LAYOUT: schmale Statusleiste oben, ein Bauen-Knopf unten rechts, alles andere in Panels auf Abruf */
-:root{--glass:rgba(22,16,10,.84);--glass2:rgba(40,29,18,.92);--line:rgba(214,170,92,.45);--gold:#e2b664;--txt:#f1e6cf;--mut:#bfae8c;--bad:#ff9a78;--good:#a6d98f;color-scheme:dark}
+:root{-webkit-text-size-adjust:100%;text-size-adjust:100%;--glass:rgba(22,16,10,.84);--glass2:rgba(40,29,18,.92);--line:rgba(214,170,92,.45);--gold:#e2b664;--txt:#f1e6cf;--mut:#bfae8c;--bad:#ff9a78;--good:#a6d98f;color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;min-height:100lvh;overflow:hidden;background:#000;font:15px/1.4 "Source Sans 3",system-ui,sans-serif;color:var(--txt);user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
 #c{position:fixed;left:0;top:0;width:100vw;height:100lvh;display:block}
@@ -97,6 +97,7 @@ h3{font-size:18px;color:var(--gold)}
 #dlg .ul{display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px 10px;align-items:center}#dlg .ul img{width:44px;height:38px}#dlg .ul small{display:block;color:var(--mut);font-size:13px;line-height:1.25}
 #dlg .big{font-size:44px;text-align:center;line-height:1;margin:0 0 6px}
 .hl{animation:hlp 1.3s ease-in-out infinite;border-color:var(--gold)!important}@keyframes hlp{0%,100%{box-shadow:0 0 0 0 rgba(226,182,100,.0)}50%{box-shadow:0 0 0 5px rgba(226,182,100,.55)}}
+@media (orientation:landscape) and (max-height:600px){#tut{top:auto;bottom:calc(env(safe-area-inset-bottom) + 10px);max-width:min(360px,38vw);padding:6px 10px}#tut p{font-size:13.5px;margin:4px 0 2px}#tut .th{font-size:14px}#tut .row{margin-top:6px}#dlg .box{max-width:520px}}
 .intro{margin:2px 0 10px;padding:8px 10px;border-radius:10px;background:rgba(226,182,100,.1);border:1px solid rgba(226,182,100,.3);font-size:14px;line-height:1.35}
 </style>
 <div id="tut"></div>
@@ -178,7 +179,7 @@ h3{font-size:18px;color:var(--gold)}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 62</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 63</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -1137,7 +1138,7 @@ function placeCam(){cam.tx=Math.max(-2,Math.min(W+2,cam.tx));cam.tz=Math.max(-2,
  const cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch);camera.position.set(cam.tx+Math.sin(cam.yaw)*cp*cam.d,cam.ty+sp*cam.d,cam.tz+Math.cos(cam.yaw)*cp*cam.d);camera.lookAt(cam.tx,cam.ty,cam.tz);
  sun.target.position.set(cam.tx,0,cam.tz);const ext=Math.min(26,cam.d*1.05+4);Object.assign(sun.shadow.camera,{left:-ext,right:ext,top:ext,bottom:-ext});sun.shadow.camera.updateProjectionMatrix();
  scene.fog.near=cam.d*1.6;scene.fog.far=cam.d*3.6+20}
-let VW_=innerWidth,VH_=innerHeight;function resize(){VW_=innerWidth;VH_=innerHeight;if(navigator.standalone||matchMedia('(display-mode: standalone)').matches){const a=Math.max(screen.width,screen.height),b=Math.min(screen.width,screen.height);VH_=Math.max(innerHeight,innerWidth>innerHeight?b:a)}R.setSize(VW_,VH_);camera.aspect=VW_/VH_;camera.updateProjectionMatrix()}
+let VW_=innerWidth,VH_=innerHeight;function resize(){VW_=innerWidth;VH_=innerHeight;if(navigator.standalone||matchMedia('(display-mode: standalone)').matches){const a=Math.max(screen.width,screen.height),b=Math.min(screen.width,screen.height);VH_=Math.max(innerHeight,innerWidth>innerHeight?b:a)}R.setSize(VW_,VH_);camera.aspect=VW_/VH_;camera.fov=matchMedia('(pointer:coarse)').matches&&VW_>VH_?2*Math.atan(Math.tan(21*Math.PI/180)*VH_/VW_)*180/Math.PI:42;camera.updateProjectionMatrix()}
 const rc=new TH.Raycaster(),ndc=new TH.Vector2();
 function pick(px,py){ndc.set(px/VW_*2-1,-(py/VH_)*2+1);rc.setFromCamera(ndc,camera);
  const hs=[];for(const[s,p]of pm)if(!s.inside)hs.push(p.hit);
@@ -1210,7 +1211,7 @@ function tap(px,py){const h=V.pick(px,py);
  G.sel=null;G.selS=null;demoArm=false;choose=null;
  if(h.s)G.selS=h.s;else if(h.b)G.sel=h.b;else if(h.p){const i=tileAt(h.p.x*T,h.p.z*T);if(occ[i])G.sel=G.b[occ[i]-1]}
  showInfo()}
-let toastT=0;function toast(m){const e=$('toast'),tu=$('tut');e.style.top=tu&&tu.style.display==='block'?Math.round(tu.getBoundingClientRect().bottom+8)+'px':'';e.textContent=m;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,2600)}
+let toastT=0;function toast(m){const e=$('toast'),tu=$('tut');const tr=tu&&tu.style.display==='block'?tu.getBoundingClientRect():null;e.style.top=tr&&tr.top<innerHeight/2?Math.round(tr.bottom+8)+'px':'';e.textContent=m;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,2600)}
 function placePanels(){const d=$('dock').offsetHeight+22;$('info').style.bottom=$('place').style.bottom=`calc(env(safe-area-inset-bottom) + ${d}px)`}
 function ell(c,x,y,rx,ry,col){c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill()}
 function poly(c,col,p){c.fillStyle=col;c.beginPath();c.moveTo(p[0],p[1]);for(let k=2;k<p.length;k+=2)c.lineTo(p[k],p[k+1]);c.closePath();c.fill()}
