@@ -31,7 +31,7 @@ body::before{display:none;content:'';position:fixed;left:0;right:0;top:0;height:
 .btn:disabled{opacity:.4}
 .btn svg{width:18px;height:18px}
 .btn:focus-visible,.card:focus-visible,.rowb:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-h2,h3,h4{font-family:Cinzel,serif;font-weight:700;margin:0;line-height:1.1;letter-spacing:.02em}
+.mzb{min-width:44px;height:36px;padding:0 12px;border-radius:9px;border:1px solid rgba(226,182,100,.5);background:rgba(40,30,20,.85);color:#f3e6c8;font:600 16px "Source Sans 3",sans-serif;cursor:pointer} h2,h3,h4{font-family:Cinzel,serif;font-weight:700;margin:0;line-height:1.1;letter-spacing:.02em}
 h3{font-size:18px;color:var(--gold)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -179,7 +179,7 @@ h3{font-size:18px;color:var(--gold)}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 67</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 68</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -558,7 +558,7 @@ function mkS(x,y,o={}){const f=o.f??Math.random()<.5;const s=Object.assign({ix:G
  if(s.home==null){const h=findHome(1);s.home=h?h.ix:0}s.job=jobFor(s);s.stg=stage(s);s.ai=aiFor(s);G.s.push(s);V&&V.addS(s);return s}
 function convT(d){let t=d.time;const v=d.v||2;if(v<3)t=t/360*600;if(v<4){const dd=Math.floor(t/600),fr=(t%600)/600;t=dd*YEAR+fr*DAY}return t}
 const SEAS=['Frühling','Sommer','Herbst','Winter'],season=()=>Math.floor(G.time/DAY)%4,yearN=()=>Math.floor(G.time/YEAR)+1;
-function freshG(seed,time,stock){G={seed,time,b:[],s:[],nid:1,tut:0,tf:{},hn:[],stock,lres:{},speed:1,paused:false,hungry:false,foodAcc:0,growT:0,sel:null,place:null,ghost:null,acc:0,happy:55,lastT:time,prio:{},nextImm:3000,tier:1,tradeD:3,st:{births:0,wed:0,cwed:0},goals:[],pride:0,immQ:[],chron:[],warnD:0};for(const g of GOODS){G.lres[g]=0;G.stock[g]=G.stock[g]||0}}
+function freshG(seed,time,stock){G={seed,time,b:[],s:[],nid:1,tut:0,tf:{},hn:[],stock,lres:{},speed:1,paused:false,hungry:false,foodAcc:0,growT:0,sel:null,place:null,ghost:null,acc:0,happy:55,lastT:time,prio:{},nextImm:3000,tier:1,tradeD:3,st:{births:0,wed:0,cwed:0,bt:time+DAY},goals:[],pride:0,immQ:[],chron:[],warnD:0};for(const g of GOODS){G.lres[g]=0;G.stock[g]=G.stock[g]||0}}
 function newGame(hard){
  const seed=(Math.random()*1e9)|0;V.clear();freshG(seed,DAY*7.2/24,{Holz:6,Bretter:22,Stein:12,Fisch:10,Brot:6,Werkzeug:0});
  genWorld(seed);G.mt=pickMt([{x:47,y:48}]);applyMtn(true);G.poi=mkPoi(seed);seen.fill(0);revealAt(48,50,22,true);V.world(seed);mkB('lager',47,48,true,0);const[x,y]=doorPx(lager()),P=()=>[x+(Math.random()-.5)*50,y+10+Math.random()*30];
@@ -688,7 +688,7 @@ function life(st){const dy=(G.time-G.lastT)/YEAR;G.lastT=G.time;
  const kir=G.b.some(b=>!b.dead&&b.built&&b.type==='kirche'&&b.worker);if(fs.length&&ms.length&&Math.random()<st*.0045*(kir?2:1)*(festOn()?3:1)){const a=rnd(fs),b=rnd(ms);if(!a.mom||!b.mom||(a.mom!==b.mom&&a.dad!==b.dad)){a.partner=b;b.partner=a;const h=G.b.find(x=>!x.dead&&x.built&&x.type==='wohnhaus'&&capOf(x)-residents(x)>=2);if(h)a.home=b.home=h.ix;else{const ha=homeB(a);if(ha&&capOf(ha)-residents(ha)>=1)b.home=a.home}G.st.wed++;if(kir)G.st.cwed++;toast(kir?`Hochzeit in der Kirche: ${a.name} und ${b.name}`:`Hochzeit! ${a.name} und ${b.name} sind jetzt ein Paar`);chron(kir?`Hochzeit in der Kirche: ${a.name} und ${b.name}`:`Hochzeit: ${a.name} und ${b.name}`)}}
  // Nachwuchs
  const LQ=lifeQ().q;
- for(const m of G.s){if(!m.f||!m.partner||m.age<18||m.age>42||G.hungry||m.home!==m.partner.home)continue;const h=homeB(m);if(!h||capOf(h)-residents(h)<1)continue;
+ for(const m of G.s){if(G.time<(G.st.bt||0))break;if(!m.f||!m.partner||m.age<18||m.age>42||G.hungry||m.home!==m.partner.home)continue;const h=homeB(m);if(!h||capOf(h)-residents(h)<1)continue;
   const kids=G.s.filter(k=>k.mom===m).length;if(kids>=4)continue;
   if(Math.random()<st*.00075*(G.happy/60)*LQ){const d=m.partner,[x,y]=doorPx(h);const c=mkS(x,y,{age:0,mom:m,dad:d,home:h.ix,skin:rnd([m.skin,d.skin]),hair:rnd([m.hair,d.hair]),bv:true});G.st.births++;toast(`Nachwuchs: ${c.name} – Kind von ${m.name} und ${d.name}`);chron(`Geburt: ${c.name}, Kind von ${m.name} und ${d.name}`)}}
  // Zuzug
@@ -1392,23 +1392,37 @@ function xpRow(s){if(s.age<15)return s.edu>0?`<small style="grid-column:1/-1">Sc
  return r}
 const MCAT={};for(const[n,ks]of CATS)for(const k of ks)MCAT[k]=n;
 const MCOL={'Jagen & Sammeln':'#c98a3a','Wohnen & Versorgung':'#d9534f','Holz & Stein':'#8a6a44','Ackerbau & Viehzucht':'#e2b23a','Gemeinschaft':'#9a6ad0','Metall & Werkzeug':'#6f8aa8','Handel & Handwerk':'#3aa39a'};
-function drawMap(){const cv=$('mapC');if(!cv)return;const sz=cv.width,k=sz/W,c=cv.getContext('2d');c.clearRect(0,0,sz,sz);const wi=season()===3;
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;let col;if(!seen[i]){c.fillStyle='#1d222a';c.fillRect(x*k,y*k,k+.5,k+.5);continue}if(water[i])col=wi?'#bcd6e4':'#3a7fb0';else if(isMt(i))col=mtn[i]>.55?'#d8d8d4':mtn[i]>.3?'#8d8a84':'#77736c';else if(field[i]>=0)col=field[i]===2?'#d9b23a':field[i]===1?'#7aa84a':'#7a5a3a';else if(wear[i]>15)col='#b89a68';else col=wi?'#e3e8ed':season()===2?'#a8a250':'#6aa84a';c.fillStyle=col;c.fillRect(x*k,y*k,k+.5,k+.5);
+function drawMap(){const cv=$('mapC');if(!cv)return;if(!MV.z){MV.z=2.5;mvCenter()}mvClamp();const sz=cv.width,vw=W/MV.z,k=sz/vw,c=cv.getContext('2d');c.save();c.clearRect(0,0,sz,sz);c.translate(-MV.x*k,-MV.y*k);const wi=season()===3,x0=Math.floor(MV.x),y0=Math.floor(MV.y),x1=Math.min(W,Math.ceil(MV.x+vw)+1),y1=Math.min(H,Math.ceil(MV.y+vw)+1);
+ for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=y*W+x;let col;if(!seen[i]){c.fillStyle='#1d222a';c.fillRect(x*k,y*k,k+.5,k+.5);continue}if(water[i])col=wi?'#bcd6e4':'#3a7fb0';else if(isMt(i))col=mtn[i]>.55?'#d8d8d4':mtn[i]>.3?'#8d8a84':'#77736c';else if(field[i]>=0)col=field[i]===2?'#d9b23a':field[i]===1?'#7aa84a':'#7a5a3a';else if(wear[i]>15)col='#b89a68';else col=wi?'#e3e8ed':season()===2?'#a8a250':'#6aa84a';c.fillStyle=col;c.fillRect(x*k,y*k,k+.5,k+.5);
   if(tree[i]>=.3){c.fillStyle=wi?'#7f9a88':season()===2?'#c98a2a':'#2f6b34';c.beginPath();c.arc((x+.5)*k,(y+.5)*k,k*.42*Math.min(1,tree[i]),0,Math.PI*2);c.fill()}else if(rock[i]){c.fillStyle='#c4c8cc';c.fillRect((x+.2)*k,(y+.2)*k,k*.6,k*.6)}else if(ore[i]){c.fillStyle='#b5673a';c.fillRect((x+.2)*k,(y+.2)*k,k*.6,k*.6)}}
  for(const b of G.b){if(b.dead||!isSt(b))continue;c.strokeStyle='rgba(226,182,100,.85)';c.lineWidth=1.5;c.setLineDash([4,3]);c.beginPath();c.arc((b.x+1)*k,(b.y+1)*k,12*k,0,Math.PI*2);c.stroke();c.setLineDash([])}
  for(const b of G.b){if(b.dead)continue;const st=isSt(b),col=st?'#e2b664':b.type==='lager'?'#e2b664':(MCOL[MCAT[b.type]]||'#ccc');c.globalAlpha=b.built?1:.5;c.fillStyle=col;c.fillRect(b.x*k,b.y*k,2*k,2*k);c.globalAlpha=1;c.lineWidth=st?2.5:1.2;c.strokeStyle=st?'#fff4d6':'rgba(0,0,0,.65)';c.strokeRect(b.x*k,b.y*k,2*k,2*k);
   if(bwt(b)&&stDist(b.x,b.y)>12){c.strokeStyle='#ff4d4d';c.lineWidth=2;c.beginPath();c.arc((b.x+1)*k,(b.y+1)*k,1.6*k,0,Math.PI*2);c.stroke()}}
- if(mapLayer==='p')for(const x of G.s){if(x.inside)continue;c.fillStyle=x.carry?'#fff':'#ffd27a';c.fillRect(x.x/T*k-1.5,x.y/T*k-1.5,3,3)}
- const cx=V.cam.tx*k,cz=V.cam.tz*k,r=V.cam.d*.45*k;c.strokeStyle='#fff';c.lineWidth=2;c.strokeRect(cx-r*.6,cz-r,r*1.2,r*1.4)}
+ if(mapLayer==='p')for(const x of G.s){if(x.inside)continue;c.fillStyle=x.carry?'#fff':'#ffd27a';const ps=Math.max(3,k*.3);c.fillRect(x.x/T*k-ps/2,x.y/T*k-ps/2,ps,ps)}
+ const cx=V.cam.tx*k,cz=V.cam.tz*k,r=V.cam.d*.45*k;c.strokeStyle='#fff';c.lineWidth=2;c.strokeRect(cx-r*.6,cz-r,r*1.2,r*1.4);c.restore()}
 let mapLayer='p';
+const MV={z:0,x:0,y:0};
+function mvClamp(){MV.z=Math.max(1,Math.min(6,MV.z||1));const vw=W/MV.z;MV.x=Math.max(0,Math.min(W-vw,MV.x));MV.y=Math.max(0,Math.min(H-vw,MV.y))}
+function mvCenter(){const vw=W/MV.z;MV.x=V.cam.tx-vw/2;MV.y=V.cam.tz-vw/2;mvClamp()}
+function mvZoom(f,fx,fy){const vw=W/MV.z,px=MV.x+fx*vw,py=MV.y+fy*vw;MV.z=Math.max(1,Math.min(6,MV.z*f));const nw=W/MV.z;MV.x=px-fx*nw;MV.y=py-fy*nw;mvClamp()}
+function mapInput(cv){const P=new Map();let moved=0,pd=0;
+ cv.onpointerdown=e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===1)moved=0;if(P.size===2){const[a,b]=[...P.values()];pd=Math.hypot(a.x-b.x,a.y-b.y);moved=99}};
+ cv.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;const r=cv.getBoundingClientRect(),vw=W/MV.z;
+  if(P.size===1){const dx=e.clientX-o.x,dy=e.clientY-o.y;moved+=Math.abs(dx)+Math.abs(dy);MV.x-=dx/r.width*vw;MV.y-=dy/r.height*vw;mvClamp()}
+  o.x=e.clientX;o.y=e.clientY;
+  if(P.size===2){const[a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pd)mvZoom(d/pd,((a.x+b.x)/2-r.left)/r.width,((a.y+b.y)/2-r.top)/r.height);pd=d}
+  drawMap()};
+ const up=e=>{const had=P.delete(e.pointerId);if(P.size<2)pd=0;if(had&&!P.size&&moved<8&&e.type==='pointerup'){const r=cv.getBoundingClientRect(),vw=W/MV.z;V.cam.tx=MV.x+(e.clientX-r.left)/r.width*vw;V.cam.tz=MV.y+(e.clientY-r.top)/r.height*vw+.6;G.follow=null;$('ov').style.display='none'}};
+ cv.onpointerup=up;cv.onpointercancel=up;
+ cv.onwheel=e=>{e.preventDefault();const r=cv.getBoundingClientRect();mvZoom(e.deltaY<0?1.2:1/1.2,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);drawMap()}}
 const SECS={},secDef=k=>!/Erreicht|Details|Lange Wege|Kettenarbeit|Alle Gebäude/.test(k);
 const secOpen=k=>k in SECS?SECS[k]:secDef(k);
 const sec=(k,t,body)=>`<div class="sec${secOpen(k)?' open':''}"><button class="sech" data-sec="${k}"><span>${t}</span><span class="chev">▾</span></button><div class="secb">${body}</div></div>`;
 function secWrap(h,tab){const P=h.split('<h4>');let o=P[0];for(let i=1;i<P.length;i++){const j=P[i].indexOf('</h4>');const t=P[i].slice(0,j),b=P[i].slice(j+5),k=tab+':'+t.replace(/<[^>]*>/g,'').replace(/[\d/ ]+$/,'').trim();o+=sec(k,t,b)}return o}
 document.addEventListener('click',e=>{const sc=e.target.closest('[data-sec]');if(!sc)return;e.stopPropagation();const k=sc.dataset.sec;SECS[k]=!secOpen(k);ovRender&&$('ov').style.display==='flex'&&ovRender();showInfo()},true);
 function ovRender(){const c=$('ovc');let h='';
- if(ovTab==='k'){if(!$('mapC')){const w=Math.min(520,(c.clientWidth||340)-30),dpr=Math.min(2,devicePixelRatio||1);c.__h='';c.innerHTML=`<canvas id="mapC" width="${Math.round(w*dpr)}" height="${Math.round(w*dpr)}" style="width:100%;max-width:520px;aspect-ratio:1;border-radius:10px;display:block;margin:4px auto;touch-action:none;cursor:crosshair"></canvas><p class="sum" style="margin:6px 2px">Dein Dorf von oben. Tippen springt zur Stelle. Goldene Kreise: Bereich der Lager (12 Felder). Rot umrandet: Betrieb mit weitem Weg. Punkte: Siedler unterwegs (weiß = trägt etwas).</p><div style="display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px">${Object.entries(MCOL).map(([n,col])=>`<span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${col};margin-right:4px"></span>${n}</span>`).join('')}<span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#e2b664;outline:2px solid #fff4d6;margin-right:4px"></span>Lager</span></div>`;
-   $('mapC').onclick=e=>{const r=e.target.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;V.cam.tx=x;V.cam.tz=y+.6;G.follow=null;$('ov').style.display='none'}}
+ if(ovTab==='k'){if(!$('mapC')){const w=Math.min(520,(c.clientWidth||340)-30),dpr=Math.min(2,devicePixelRatio||1);c.__h='';c.innerHTML=`<div style="display:flex;gap:6px;justify-content:center;margin:2px 0 4px"><button class="mzb" id="mzm" aria-label="Verkleinern">−</button><button class="mzb" id="mzp" aria-label="Vergrößern">+</button><button class="mzb" id="mzc">Zur Ansicht</button><button class="mzb" id="mza">Ganze Karte</button></div><canvas id="mapC" width="${Math.round(w*dpr)}" height="${Math.round(w*dpr)}" style="width:100%;max-width:520px;aspect-ratio:1;border-radius:10px;display:block;margin:4px auto;touch-action:none;cursor:crosshair"></canvas><p class="sum" style="margin:6px 2px">Dein Dorf von oben. Mit zwei Fingern oder +/− zoomen, wischen verschiebt, Tippen springt zur Stelle. Goldene Kreise: Bereich der Lager (12 Felder). Rot umrandet: Betrieb mit weitem Weg. Punkte: Siedler unterwegs (weiß = trägt etwas).</p><div style="display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px">${Object.entries(MCOL).map(([n,col])=>`<span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${col};margin-right:4px"></span>${n}</span>`).join('')}<span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#e2b664;outline:2px solid #fff4d6;margin-right:4px"></span>Lager</span></div>`;
+   mapInput($('mapC'));$('mzp').onclick=()=>{mvZoom(1.5,.5,.5);drawMap()};$('mzm').onclick=()=>{mvZoom(1/1.5,.5,.5);drawMap()};$('mzc').onclick=()=>{if(MV.z<2)MV.z=2.5;mvCenter();drawMap()};$('mza').onclick=()=>{MV.z=1;mvClamp();drawMap()}}
   drawMap();return}
 
  if(ovTab==='v'){const inB={},road={};for(const g of GOODS){inB[g]=0;road[g]=0}
