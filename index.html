@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#16110b">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="icon-192.png">
+
 <title>Kleines Dorf</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -159,7 +159,7 @@ h3{font-size:18px;color:var(--gold)}
   <div id="nd" style="display:none;margin:10px 0;padding:12px;border:1px solid #d9534f;border-radius:12px;background:rgba(217,83,79,.12)"><p id="ndt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="ndx">Abbrechen</button><button class="btn" id="ndn" style="border-color:#d9534f;color:#f2a49f">Neu anfangen</button></div></div>
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 53</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 54</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -264,6 +264,14 @@ const HOMEW={bauer:6,baecker:4,metzger:4,weber:4,schmied:4,werkzeug:4,muehle:3,b
 const capOf=b=>HOMEW[b.type]?HOMEW[b.type]+((b.lvl||1)-1):b.type==='lager'?((b.lvl??1)<1?10:4):(B[b.type].cap||0)+(b.type==='wohnhaus'?((b.lvl||1)-1)*2:0);
 const isNot=b=>b&&b.type==='lager'&&(b.lvl??1)>=1;
 function capTotal(){return G.b.reduce((a,b)=>a+(!b.dead&&b.built&&!isNot(b)?(HOMEW[b.type]?residents(b):capOf(b)):0),0)}
+function moveB(b,x,y){occupy(b,0);b.x=x;b.y=y;occupy(b,1);V.rebuild(b);for(const q of G.s)if(q.inside===b){q.x=(x+1)*T;q.y=(y+2.15)*T}}
+function startMove(b){if(b.type==='lager'||b.dead)return;G.sel=null;showInfo();G.mv=b;G.place=b.type;G.ghost=null;toast(`${B[b.type].n} versetzen: neuen Platz antippen`);showPlace()}
+function doMove(){const b=G.mv,x=G.ghost.x,y=G.ghost.y;G.mv=null;if(!b||b.dead)return;
+ if(!b.built){moveB(b,x,y);toast(`${B[b.type].n}: Baustelle versetzt`);return}
+ if(G.b.some(q=>!q.dead&&q.reloc===b)){toast('Für dieses Gebäude läuft schon ein Umzug');return}
+ const s=mkB(b.type,x,y,false,b.lvl||1);s.cost=Object.fromEntries(Object.entries(B[b.type].cost).map(([g,v])=>[g,Math.ceil(v/2)]));s.reloc=b;toast(`${B[b.type].n}: Umzugs-Baustelle angelegt – der alte Platz arbeitet weiter`)}
+function finishMove(site){const o=site.reloc;site.reloc=null;if(!o||o.dead)return false;const x=site.x,y=site.y;site.dead=true;occupy(site,0);V.delB(site);for(const g in site.inp)o.inp[g]=(o.inp[g]||0)+site.inp[g];moveB(o,x,y);
+ for(const q of G.s)if(q.task&&(q.task.to===site||q.task.from===site))q.task=null;toast(`${B[o.type].n} ist umgezogen`);chron(`${B[o.type].n} an einen neuen Platz umgezogen`);return true}
 function demolish(b){
  if(b.type==='lager')return;b.dead=true;occupy(b,0);
  const back=b.built?Object.fromEntries(Object.entries(B[b.type].cost).map(([g,v])=>[g,Math.floor(v/2)])):b.have;
@@ -440,7 +448,8 @@ function* workerAI(s,b){while(!b.dead&&b.worker===s){yield* guard(s);if(nightNow
 function findSrc(g,dest,self){let best=null,bd=1e9;const[dx,dy]=doorPx(dest);
  for(const b of G.b){if(b.dead||!b.built||(b===dest&&!self))continue;const av=isSt(b)?G.stock[g]-G.lres[g]:(b.out[g]||0)-(b.outR[g]||0);if(av<=0)continue;
   const[x,y]=doorPx(b),d=Math.hypot(x-dx,y-dy);if(d<bd){bd=d;best=b}}return best}
-const siteOf=b=>!b.built?{o:b,cost:B[b.type].cost}:b.upg?{o:b.upg,cost:b.upg.cost}:null;
+const bCost=b=>b.cost||B[b.type].cost;
+const siteOf=b=>!b.built?{o:b,cost:bCost(b)}:b.upg?{o:b.upg,cost:b.upg.cost}:null;
 function pickTask(s){let best=null,bs=1e18;const L=lager();
  const PRI=g=>g?(G.prio[g]===2?-3:G.prio[g]===0?3:0):0;const con=(p,t,b)=>{p+=PRI(t.g);const[x,y]=doorPx(b),sc=p*1e6+Math.hypot(x-s.x,y-s.y);if(sc<bs){bs=sc;best=t}};
  for(const b of G.b){if(b.dead)continue;const d=B[b.type];
@@ -467,7 +476,8 @@ function* doBuild(s,site){const so=siteOf(site);if(!so)return;const st=so.o,tot=
  for(;;){if(site.dead||siteOf(site)?.o!==st)break;const mx=sum(st.have)/tot;if(st.prog>=mx-1e-4)break;const dt=yield;st.prog=Math.min(mx,st.prog+dt/(tot*3.2)/hs(s))}
  s.anim=null;s.role=null;s.tx=null;st.builder=null;
  if(site.dead||st.prog<1-1e-4)return;
- if(!up&&!site.built){site.built=true;site.prog=1;V.builtB(site);toast(B[site.type].n+' ist fertig');chron(B[site.type].n+' fertig gebaut')}
+ if(!up&&!site.built&&site.reloc&&finishMove(site)){}
+ else if(!up&&!site.built){site.built=true;site.prog=1;V.builtB(site);toast(B[site.type].n+' ist fertig');chron(B[site.type].n+' fertig gebaut')}
  else if(up&&site.upg===st){site.lvl=st.L;site.upg=null;V.rebuild(site);V.chips(site.x+1,1,site.y+1,'#e2b664',24);toast(site.type==='lager'&&st.L===1?'Das Lagerhaus steht – Schluss mit Zelten!':`${B[site.type].n} auf Stufe ${st.L} ausgebaut`)}}
 const bName=b=>b.type==='lager'&&(b.lvl||0)<1?'Lagerplatz':B[b.type].n;
 function* carrierAI(s){
@@ -520,12 +530,13 @@ function newGame(hard){
 let noSave=false;function save(){if(noSave)return;try{const bl=G.b.filter(b=>!b.dead),hi=s=>bl.indexOf(G.b[s.home]),si=s=>s?G.s.indexOf(s):-1;
  const js=JSON.stringify({v:4,ts:Date.now(),prio:G.prio,seed:G.seed,time:G.time,stock:G.stock,hungry:G.hungry,happy:G.happy,mt:G.mt,ti:G.tier,td:G.tradeD,gs:G.st,go:G.goals,pr:G.pride,iq:G.immQ,ch:G.chron,
  tree:Array.from(tree,v=>Math.round(v*100)/100),rock:Array.from(rock),ore:Array.from(ore),field:Array.from(field),fieldG:Array.from(fieldG,v=>Math.round(v*100)/100),wear:Array.from(wear,v=>Math.round(v)),
- b:bl.map(b=>({t:b.type,x:b.x,y:b.y,built:b.built,prog:b.prog,have:b.have,inp:b.inp,out:b.out,me:b.meals||0,gr:b.graves||0,gn:b.gn||[],lv:b.lvl??1,up:b.upg?{L:b.upg.L,cost:b.upg.cost,have:b.upg.have,prog:b.upg.prog}:null})),
+ b:bl.map(b=>({t:b.type,x:b.x,y:b.y,built:b.built,prog:b.prog,have:b.have,inp:b.inp,out:b.out,me:b.meals||0,gr:b.graves||0,gn:b.gn||[],lv:b.lvl??1,co:b.cost||null,rl:b.reloc&&!b.reloc.dead?bl.indexOf(b.reloc):-1,up:b.upg?{L:b.upg.L,cost:b.upg.cost,have:b.upg.have,prog:b.upg.prog}:null})),
  people:G.s.map(s=>({n:s.name,f:s.f,a:+s.age.toFixed(3),d:+s.death.toFixed(1),sk:s.skin,h:s.hair,tr:s.trou,tu:s.tun,e:+(s.edu||0).toFixed(3),fu:+(s.fun||0).toFixed(2),fx:s.fixed?1:0,tl:s.tools||[],jb:s.job==='traeger'?(s.fixed?'t':-1):G.b.filter(b=>!b.dead).indexOf(G.b.find(b=>b.worker===s)),x:Object.fromEntries(Object.entries(s.xp||{}).map(([k,v])=>[k,+v.toFixed(3)])),ho:hi(s),p:si(s.partner),m:si(s.mom),da:si(s.dad),bv:s.bv?1:0,fj:s.fj?1:0}))});const old=localStorage.getItem('kleinesdorf1');if(old&&G.s.length)localStorage.setItem('kleinesdorf1_bak',old);if(G.s.length)localStorage.setItem('kleinesdorf1',js)}catch(e){}}
 function load(key='kleinesdorf1'){let d;try{d=JSON.parse(localStorage.getItem(key))}catch(e){}if(!d||!d.b)return false;
  V.clear();freshG(d.seed,convT(d),d.stock);if(d.stock.Werkzeug==null)G.stock.Werkzeug=8;G.prio=d.prio||{};G.hungry=d.hungry;G.happy=d.happy??55;if(d.gs)G.st=d.gs;G.tier=d.ti||0;G.tradeD=d.td||0;G.goals=d.go||[];G.pride=d.pr||0;G.immQ=d.iq||[];G.chron=d.ch||[];
  genWorld(d.seed);tree.set(d.tree);rock.set(d.rock);if(d.ore)ore.set(d.ore);field.set(d.field);fieldG.set(d.fieldG);wear.set(d.wear);G.mt=d.mt||pickMt(d.b);applyMtn(!d.mt);V.world(d.seed);
- for(const o of d.b){const b=mkB(o.t,o.x,o.y,o.built);Object.assign(b,{prog:o.prog,have:o.have||{},inp:o.inp||{},out:o.out||{},meals:o.me||0,graves:o.gr||0,gn:o.gn||[],lvl:o.lv??1,upg:o.up?Object.assign(o.up,{inb:{},builder:null}):null});if((o.lv??1)!==1)V.rebuild(b);if(o.gr)V.graves(b)}
+ for(const o of d.b){const b=mkB(o.t,o.x,o.y,o.built);if(o.co)b.cost=o.co;b._rl=o.rl;Object.assign(b,{prog:o.prog,have:o.have||{},inp:o.inp||{},out:o.out||{},meals:o.me||0,graves:o.gr||0,gn:o.gn||[],lvl:o.lv??1,upg:o.up?Object.assign(o.up,{inb:{},builder:null}):null});if((o.lv??1)!==1)V.rebuild(b);if(o.gr)V.graves(b)}
+ {const nb=G.b.slice();for(const b of nb){if(b._rl>=0&&nb[b._rl])b.reloc=nb[b._rl];delete b._rl}}
  const[x,y]=doorPx(lager()),P=()=>[x+(Math.random()-.5)*50,y+10+Math.random()*30];
  if(d.people){const ps=d.people.map(o=>mkS(...P(),{name:o.n,f:o.f,age:o.a,death:o.d,skin:o.sk,hair:o.h,trou:o.tr,tun:o.tu,edu:o.e,fun:o.fu,xp:Object.fromEntries(Object.entries(o.x||{}).map(([k,v])=>[k,Math.min(v,Math.max(.05,(o.a-15)*.06))])),tools:o.tl||Object.keys(o.x||{}),home:o.ho>=0?o.ho:null,bv:!!o.bv,fj:o.fj??(o.a>=16?1:0)}));
   d.people.forEach((o,k)=>{const s=ps[k];if(o.jb==='t')requestJob(s,'traeger');else if(o.jb>=0&&G.b[o.jb]&&G.b[o.jb].built&&s.age>=15)requestJob(s,G.b[o.jb]);s.fixed=!!o.fx;s.partner=ps[o.p]||null;s.mom=ps[o.m]||null;s.dad=ps[o.da]||null})}
@@ -1106,7 +1117,7 @@ function frame(t,dt){applySeason(t,dt);{const k=G&&G.place==='scheune'?'s'+G.b.l
  const sd=G.paused?0:dt*G.speed;
  for(const[s,p]of pm){p.root.visible=!s.inside;if(s.inside)continue;const key=pkey(s);if(p.job!==key){people.remove(p.root);if(p.fl)scene.remove(p.fl,p.bob);const np=mkPerson(s);np.ang=p.ang;pm.set(s,np);continue}animPerson(p,s,t,dt)}
  smokeT+=sd;const doSmoke=smokeT>.3;if(doSmoke)smokeT=0;
- for(const[b,m]of bm){if(!b.built){m.g.scale.y=Math.max(.02,b.prog);const left=Math.max(0,sum(b.have)-Math.round(b.prog*sum(B[b.type].cost)));if(m.pile.children.length!==left){m.pile.clear();for(let k=0;k<left;k++){const g=k%2?'Stein':'Bretter',pm2=mesh(pileGeo[b.have.Stein&&k%2?'Stein':'Bretter']);pm2.position.set((k%3)*-.25,Math.floor(k/3)*.11,0);m.pile.add(pm2)}}continue}
+ for(const[b,m]of bm){if(!b.built){m.g.scale.y=Math.max(.02,b.prog);const left=Math.max(0,sum(b.have)-Math.round(b.prog*sum(bCost(b))));if(m.pile.children.length!==left){m.pile.clear();for(let k=0;k<left;k++){const g=k%2?'Stein':'Bretter',pm2=mesh(pileGeo[b.have.Stein&&k%2?'Stein':'Bretter']);pm2.position.set((k%3)*-.25,Math.floor(k/3)*.11,0);m.pile.add(pm2)}}continue}
   if(b.upg&&!m.usc){m.usc=mesh(scaffoldGeo);m.usc.position.copy(m.g.position);m.usc.scale.set(1.08,1.15,1.08);bG.add(m.usc)}else if(!b.upg&&m.usc){bG.remove(m.usc);m.usc=null}
   if(m.anim.blades&&b.working)m.anim.blades.rotation.z-=sd*1.6;if(m.anim.saw&&b.working){m.anim.saw.rotation.z-=sd*14;if(Math.random()<sd*6)chips(b.x+1.25,m.y+.6,b.y+1.1,'#e8cf9a',2)}
   if(m.anim.bucket)m.anim.bucket.position.y=b.working?.42+Math.abs(Math.sin(t*.8))*.3:.45;
@@ -1130,17 +1141,17 @@ return{setSigns:on=>{for(const m of bm.values())if(m.sign)m.sign.visible=on},reb
 /* =================== BEDIENUNG =================== */
 const ptr=new Map();let drag=false,pinch=null;const cv=V.R.domElement,C=V.cam;
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,rot:e.pointerType==='mouse'&&(e.button===2||e.button===1||e.shiftKey)});
+let lpT=null;cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);clearTimeout(lpT);if(!G.place){const px=e.clientX,py=e.clientY;lpT=setTimeout(()=>{if(ptr.size!==1||drag)return;const h=V.pick(px,py);const b=h&&h.b;if(b&&!b.dead&&b.type!=='lager'){lpLock=true;if(navigator.vibrate)navigator.vibrate(30);V.chips(b.x+1,1,b.y+1,'#e2b664',10);startMove(b)}},550)}ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,rot:e.pointerType==='mouse'&&(e.button===2||e.button===1||e.shiftKey)});
  if(ptr.size===2){const[a,b]=[...ptr.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),dist:C.d,ang:Math.atan2(b.y-a.y,b.x-a.x),yaw:C.yawT,my:(a.y+b.y)/2,mx:(a.x+b.x)/2,pit:C.pitch,mode:null};drag=true}else if(ptr.size===1)drag=false});
 cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
  if(ptr.size===2&&pinch){const[a,b]=[...ptr.values()],dd=Math.hypot(a.x-b.x,a.y-b.y),lr=Math.abs(Math.log(dd/Math.max(10,pinch.d))),my=(a.y+b.y)/2-pinch.my,mx=(a.x+b.x)/2-pinch.mx;
   if(!pinch.mode){if(lr>.09)pinch.mode='z';else if(Math.abs(my)>16&&Math.abs(my)>Math.abs(mx)*1.3&&lr<.06)pinch.mode='t'}
   if(pinch.mode==='t'){C.pitch=Math.max(.42,Math.min(1.45,pinch.pit+my*.006));return}if(!pinch.mode)return;C.d=pinch.dist*pinch.d/Math.max(10,Math.hypot(a.x-b.x,a.y-b.y));let da=Math.atan2(b.y-a.y,b.x-a.x)-pinch.ang;while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;if(Math.abs(da)<.12)da=0;else da-=Math.sign(da)*.12;C.yawT=C.yaw=pinch.yaw+da;panBy(dx/2,dy/2);return}
- if(Math.hypot(e.clientX-p.sx,e.clientY-p.sy)>8)drag=true;if(drag&&ptr.size===1){if(p.rot){C.yawT=C.yaw=C.yaw-dx*.008;C.pitch=Math.max(.45,Math.min(1.3,C.pitch+dy*.004))}else{G.follow=null;panBy(dx,dy)}}});
+ if(Math.hypot(e.clientX-p.sx,e.clientY-p.sy)>8){drag=true;clearTimeout(lpT)}if(drag&&ptr.size===1){if(p.rot){C.yawT=C.yaw=C.yaw-dx*.008;C.pitch=Math.max(.45,Math.min(1.3,C.pitch+dy*.004))}else{G.follow=null;panBy(dx,dy)}}});
 const keys=new Set();addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;keys.add(e.key.toLowerCase());if(e.key==='Escape'){cancelPlace();$('bs').style.display='none';$('ov').style.display='none';G.sel=G.selS=null;showInfo()}if(e.key===' '){e.preventDefault();$('spd').click()}if(e.key.toLowerCase()==='b')$('bbtn').click()});addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>keys.clear());
 setInterval(()=>{if(!keys.size)return;const sp=14;let dx=0,dy=0;if(keys.has('a')||keys.has('arrowleft'))dx+=sp;if(keys.has('d')||keys.has('arrowright'))dx-=sp;if(keys.has('w')||keys.has('arrowup'))dy+=sp;if(keys.has('s')||keys.has('arrowdown'))dy-=sp;if(dx||dy){G.follow=null;panBy(dx,dy)}if(keys.has('q'))C.yawT=C.yaw=C.yaw+.04;if(keys.has('e'))C.yawT=C.yaw=C.yaw-.04;if(keys.has('+')||keys.has('='))C.d*=.97;if(keys.has('-'))C.d*=1.03},16);
 function panBy(dx,dy){const k=C.d/innerHeight*1.25,cy=Math.cos(C.yaw),sy=Math.sin(C.yaw);C.tx-=(dx*cy+dy*sy)*k;C.tz-=(-dx*sy+dy*cy)*k}
-const up=e=>{const p=ptr.get(e.pointerId);ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(p&&!drag&&ptr.size===0&&e.type==='pointerup')tap(e.clientX,e.clientY)};
+let lpLock=false;const up=e=>{clearTimeout(lpT);if(lpLock&&ptr.size<=1){ptr.delete(e.pointerId);lpLock=false;return}const p=ptr.get(e.pointerId);ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(p&&!drag&&ptr.size===0&&e.type==='pointerup')tap(e.clientX,e.clientY)};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();C.d*=Math.exp(e.deltaY*.0012)},{passive:false});
 
@@ -1184,8 +1195,11 @@ function buildBar(){$('bbtn').onclick=()=>{if($('bs').style.display==='flex'){cl
 function closeSheet(){$('bs').style.display='none'}
 let bsH='';function refreshBar(){if($('bs').style.display!=='flex')return;const st=$('bsc').scrollTop;
  const html=CATS.map(([n,ks])=>`<h4>${n}</h4><div class="cards">${ks.map(k=>{const cnt=G.b.filter(b=>!b.dead&&b.type===k).length,lk=!unlocked(k);if(lk)return`<button class="card lock" disabled><img src="${icons[k]}" alt=""><b>${B[k].n}</b><small class="lk">ab Stufe ${tierOf(k)} – ${TIERS[tierOf(k)].n}</small><small>${B[k].d}</small></button>`;return`<button class="card${G.place===k?' sel':''}" data-k="${k}"><img src="${icons[k]}" alt=""><b>${B[k].n}${cnt?` <small>· ${cnt}</small>`:''}</b>${costHtml(B[k].cost)}<small>${B[k].d}</small></button>`}).join('')}</div>`).join('');if(html!==bsH){bsH=html;$('bsc').innerHTML=html;$('bsc').scrollTop=st}}
-function cancelPlace(){G.place=null;G.ghost=null;$('place').style.display='none';$('dock').style.display='';placePanels()}
+function cancelPlace(){G.place=null;G.ghost=null;G.mv=null;$('place').style.display='none';$('dock').style.display='';placePanels()}
 function showPlace(){const p=$('place'),d=B[G.place],ok=G.ghost&&canPlace(G.ghost.x,G.ghost.y);$('dock').style.display='none';
+ if(G.mv){const b=G.mv,hc=Object.fromEntries(Object.entries(d.cost).map(([g,v])=>[g,Math.ceil(v/2)]));
+  p.innerHTML=`<div class="ph"><img src="${icons[G.place]}" alt=""><div><h3>${d.n} versetzen</h3>${b.built?costHtml(hc):'<span class="sub">kostenlos – geliefertes Material zieht mit</span>'}</div></div><p class="sub">${!G.ghost?'Tippe auf den neuen Platz.':ok?(b.built?'Platz passt. Am neuen Ort entsteht eine Baustelle mit halben Baukosten. Der alte Platz arbeitet weiter, bis alles steht – dann ziehen Arbeiter, Familie, Vorräte und Ausbaustufe um.':'Platz passt. Die Baustelle wird sofort versetzt.'):'<span class="note">Hier geht es nicht – Platz und Eingang müssen frei sein.</span>'}</p><div class="row"><button class="btn pri" id="pOk" ${ok?'':'disabled'}>Hier hin</button><button class="btn" id="pNo">Abbrechen</button></div>`;
+  p.style.display='block';placePanels();$('pOk').onclick=()=>{if(!G.ghost||!canPlace(G.ghost.x,G.ghost.y))return;doMove();cancelPlace()};$('pNo').onclick=cancelPlace;return}
  const short=Object.entries(d.cost).filter(([g,v])=>G.stock[g]<v).map(([g])=>g);
  p.innerHTML=`<div class="ph"><img src="${icons[G.place]}" alt=""><div><h3>${d.n}</h3>${costHtml(d.cost)}</div></div><p class="sub">${!G.ghost?'Tippe auf die Karte, wo gebaut werden soll.':ok?'Platz passt. Bestätigen oder woanders tippen.':'<span class="note">Hier geht es nicht – Platz und Eingang müssen frei sein.</span>'}${short.length?`<br>Fehlt noch: ${short.join(', ')} – wird geliefert, sobald vorhanden.`:''}${G.place==='scheune'?(()=>{const v=G.ghost?Math.round(stSave(G.ghost.x,G.ghost.y)):0;return`<br>${G.ghost?`<b class="${v>=20?'ok':v>=8?'':'bad'}">Spart hier etwa ${v} Felder Laufweg je Warenrunde</b> – `:''}Goldene Kreise zeigen den Bereich der Lager, rote Ringe Betriebe mit weitem Weg.`})():''}</p>${G.place==='scheune'?'<div class="row"><button class="btn" id="pBest">Besten Platz vorschlagen</button></div>':''}<div class="row"><button class="btn pri" id="pOk" ${ok?'':'disabled'}>Hier bauen</button><button class="btn" id="pNo">Abbrechen</button></div>`;
  p.style.display='block';placePanels();
@@ -1218,7 +1232,7 @@ function showInfo(){const p=$('info'),b=G.sel,s=G.selS;let h='';
    `<div class="row"><button class="btn ${G.follow===S?'on':''}" data-a="fol">${G.follow===S?'Folgt':'Folgen'}</button>${S.age>=15?`<button class="btn" data-a="job">Arbeit ändern</button>`:''}${S.fixed?`<button class="btn" data-a="unfix">Freigeben</button>`:''}<button class="btn" data-a="cls">Schließen</button></div>`}
  else if(b&&!b.dead){const d=B[b.type],nb=navB(b);let dt=`<p class="sub">${b.type==='lager'&&b.lvl<1?'Zelte, Kisten und ein Karren – hier fängt alles an. Baue daraus ein richtiges Lagerhaus.':d.d}</p>`;h=`<div class="hd"><h3>${bName(b)}</h3>${nb.length>1?navH(nb.length,nb.indexOf(b)):''}</div>`;
   const kv=o=>Object.entries(o).filter(([,v])=>v>0).map(([g,v])=>`<span>${g} <b>${v}</b></span>`).join('')||'<span>leer</span>';
-  if(!b.built){h+=`<p>Baustelle: <b>${Math.round(b.prog*100)} %</b> · ${b.builder?b.builder.name+' baut':'wartet auf Material/Bauarbeiter'}</p><div class="kv">${Object.entries(d.cost).map(([g,v])=>`<span>${g} <b>${b.have[g]||0}/${v}</b></span>`).join('')}</div>`}
+  if(!b.built){const rl=b.reloc&&!b.reloc.dead;h+=`<p>${rl?'Umzug':'Baustelle'}: <b>${Math.round(b.prog*100)} %</b> · ${b.builder?b.builder.name+' baut':'wartet auf Material/Bauarbeiter'}</p>${rl?`<p class="sub">Neuer Platz für ${B[b.type].n} – der alte arbeitet weiter, bis hier alles steht.</p>`:''}<div class="kv">${Object.entries(bCost(b)).map(([g,v])=>`<span>${g} <b>${b.have[g]||0}/${v}</b></span>`).join('')}</div>`}
   else if(b.type==='friedhof'){h+=`<p class="sub">Gräber: ${b.graves||0}</p>${(b.gn||[]).length?`<div class="kv">${b.gn.slice(-12).reverse().map(n=>`<span>${n}</span>`).join('')}</div>`:'<p class="sub">Noch niemand ruht hier.</p>'}`}
   else if(b.type==='scheune'){h+=`<p class="sub">Teilt sich den Vorrat mit dem Lagerhaus – Träger nehmen das nächstgelegene Lager.</p>`}
   else if(b.type==='lager'){const c=G.s.filter(s=>s.job==='traeger');h+=`<div class="kv"><span>Einwohner <b>${G.s.length}/${capTotal()}</b></span><span>Träger <b>${c.length}</b></span><span>am Bauen <b>${c.filter(s=>s.role==='bau').length}</b></span></div>`;if(G.hungry)h+=`<p class="note">Kein Essen mehr im Lager.</p>`}
@@ -1228,7 +1242,7 @@ function showInfo(){const p=$('info'),b=G.sel,s=G.selS;let h='';
    if(d.inp)h+=`<p class="sub" style="margin:2px 0">Zutaten hier: ${d.inp.map(g=>`<b style="color:${(b.inp[g]||0)>0?'inherit':'#e08a6a'}"><img class="gi" src="${gicons[g]}" alt="">${b.inp[g]||0} ${gN(g)}</b>`).join(' · ')}</p>`;if(d.out)h+=`<p class="sub" style="margin:2px 0">Fertig zum Abholen: <b>${d.out.map(g=>`<img class="gi" src="${gicons[g]}" alt="">${b.out[g]||0} ${gN(g)}`).join(' · ')}</b></p>`;if(b.type==='gasthaus')h+=`<div class="kv">Warme Mahlzeiten: <b>${b.meals||0}</b></div>`;if(b.note&&!(b.note.startsWith('Wartet auf')&&d.inp&&d.inp.every(g=>(b.inp[g]||0)>0)))h+=`<p class="${b.note.startsWith('Vorrat reicht')||b.note.startsWith('Winter')?'ok':'note'}">${b.note}</p>`;if(bwt(b)){const dd=Math.round(stDist(b.x,b.y));dt+=`<p class="${dd>12?'note':'sub'}">Weg zum nächsten Lager: ${dd} Felder${dd>12?' – eine Scheune in der Nähe spart Wege':''}</p>`}}
   if(b.upg){const u=b.upg;h+=`<p style="margin-top:6px">Ausbau auf Stufe ${u.L}: <b>${Math.round(u.prog*100)} %</b> · ${u.builder?u.builder.name+' baut':'wartet auf Material/Bauarbeiter'}</p><div class="kv">${Object.entries(u.cost).map(([g,v])=>`<span>${g} <b>${u.have[g]||0}/${v}</b></span>`).join('')}</div>`}
   else if(canUp(b)){const L=(b.lvl??1)+1,c=UPC[L];dt+=`<p class="sub">${b.type==='lager'?'':`Stufe ${b.lvl||1}/3 · `}Ausbau: ${upTxt(b)}</p>${costHtml(c)}<p class="sub">Träger liefern das Material, ein Bauarbeiter baut – der Betrieb läuft weiter.</p>`}else if(b.built&&(B[b.type].w||b.type==='wohnhaus'))dt+=`<p class="sub">Stufe 3/3 – voll ausgebaut</p>`;
-  h+=`<div class="row">${canUp(b)?`<button class="btn pri" data-a="up">${b.type==='lager'?'Lagerhaus bauen':'Ausbauen'}</button>`:''}${b.type!=='lager'?`<button class="btn" data-a="dem">${demoArm?'Wirklich abreißen?':'Abreißen'}</button>`:''}</div>`+sec('info:Details','Details',dt)}
+  h+=`<div class="row">${canUp(b)?`<button class="btn pri" data-a="up">${b.type==='lager'?'Lagerhaus bauen':'Ausbauen'}</button>`:''}${b.type!=='lager'&&!b.reloc?`<button class="btn" data-a="mov">Versetzen</button>`:''}${b.type!=='lager'?`<button class="btn" data-a="dem">${demoArm?'Wirklich abreißen?':'Abreißen'}</button>`:''}</div>`+sec('info:Details','Details',dt)}
  else{p.style.display='none';infoH='';placePanels();return}
  if(h!==infoH){infoH=h;p.innerHTML=h}p.style.display='block';placePanels()}
 $('info').onclick=e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,S=G.selS,Bb=G.sel;
@@ -1237,6 +1251,7 @@ $('info').onclick=e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=
  else if(a==='pw'){const x=G.s.find(q=>q.ix==t.dataset.v);if(x&&Bb.worker!==x&&requestJob(x,Bb)!==false){toast(`${x.name} arbeitet jetzt ${beim(Bb)}`);choose=null}}
  else if(a==='pull'&&Bb.worker){const x=Bb.worker;requestJob(x,'traeger');toast(`${x.name} wird ${x.f?'Trägerin':'Träger'} – ${B[Bb.type].n} wird mitbetreut, wenn möglich`)}
  else if(a==='prv'||a==='nxt'){const d=a==='nxt'?1:-1;choose=null;demoArm=false;if(S){const L=G.s,i=L.indexOf(S),n=L[(i+d+L.length)%L.length];G.selS=n;if(G.follow)G.follow=n;V.cam.tx=n.x/T;V.cam.tz=n.y/T}else if(Bb){const L=navB(Bb),i=L.indexOf(Bb),n=L[(i+d+L.length)%L.length];G.sel=n;V.cam.tx=n.x+1;V.cam.tz=n.y+1.6}}
+ else if(a==='mov'&&Bb){startMove(Bb);return}
  else if(a==='share'){const w=sharePartner(Bb);if(w){shareInto(Bb,w);toast(`${w.name} übernimmt zusätzlich ${B[Bb.type].n}`)}}
  else if(a==='dem'){if(demoArm){demolish(Bb);demoArm=false}else demoArm=true}
  else if(a==='up'&&canUp(Bb)){const L=(Bb.lvl??1)+1;Bb.upg={L,cost:UPC[L],have:{},inb:{},prog:0,builder:null};toast(`Ausbau beauftragt: ${bName(Bb)}`)}
@@ -1247,7 +1262,7 @@ function hud(){const h=hour(),hh=String(Math.floor(h)).padStart(2,'0'),mm=String
  $('res').innerHTML=GOODS.filter(g=>G.stock[g]>0||['Holz','Bretter','Stein','Fisch'].includes(g)||G.b.some(b=>!b.dead&&((B[b.type].out||[]).includes(g)||(B[b.type].inp||[]).includes(g)))).map(g=>`<div class="chip${G.stock[g]<1?' low':''}" title="${gN(g)}" style="${G.prio[g]===2?'box-shadow:inset 0 -2px 0 var(--gold)':''}"><img src="${gicons[g]}" alt="${g}">${G.stock[g]}</div>`).join('')}
 $('spd').onclick=()=>{const seq=[1,2,4,8,0],i=seq.indexOf(G.paused?0:G.speed),n=seq[(i+1)%5];G.paused=n===0;if(n)G.speed=n;$('spd').textContent=n?n+'×':'Pause';$('spd').classList.toggle('on',n!==1)};
 let ovTab='v';
-function openTasks(){let n=0;const tr=u=>Math.ceil(Math.max(0,u)/CAP);for(const b of G.b){if(b.dead)continue;const d=B[b.type];if(!b.built){for(const g in d.cost)n+=tr(d.cost[g]-(b.have[g]||0)-(b.inb[g]||0));continue}
+function openTasks(){let n=0;const tr=u=>Math.ceil(Math.max(0,u)/CAP);for(const b of G.b){if(b.dead)continue;const d=B[b.type];if(!b.built){const dc=bCost(b);for(const g in dc)n+=tr(dc[g]-(b.have[g]||0)-(b.inb[g]||0));continue}
  if(d.inp)for(const g of d.inp)n+=tr(2-(b.inp[g]||0)-(b.inb[g]||0));if(!isSt(b))for(const g in b.out)n+=tr((b.out[g]||0)-(b.outR[g]||0))}return n}
 const xbar=(x,c)=>`<span style="display:inline-block;width:84px;height:7px;border-radius:4px;background:rgba(255,255,255,.12);vertical-align:middle;margin:0 6px"><span style="display:block;height:100%;width:${Math.round(x*100)}%;border-radius:4px;background:${c}"></span></span>`;
 function xpRow(s){if(s.age<15)return s.edu>0?`<small style="grid-column:1/-1">Schule ${xbar(s.edu,'#8fb8e0')}${Math.round(s.edu*100)} %</small>`:'';
@@ -1370,7 +1385,7 @@ try{if(sessionStorage.getItem('kd_pulled')){sessionStorage.removeItem('kd_pulled
 let last=performance.now();
 function loop(now){requestAnimationFrame(loop);const rdt=Math.min(.1,(now-last)/1000);last=now;try{if(!G.paused){let g=rdt*G.speed;while(g>0){const d=Math.min(.05,g);update(d);g-=d}}}catch(e){console.error(e);if(!loop.err){loop.err=1;toast('Kleiner Fehler im Spiel – läuft weiter')}}try{V.frame(now/1000,rdt)}catch(e){console.error(e)}}
 requestAnimationFrame(loop);
-window.__dorf={get G(){return G},update,B,mkB,canPlace,V,field,fOwn,tree,rock,clearOre:()=>{for(let i=0;i<N;i++)ore[i]=0},oreSum:()=>ore.reduce((a,v)=>a+v,0)};
+window.__dorf={get G(){return G},update,B,mkB,canPlace,V,field,fOwn,tree,rock,startMove,showPlace,clearOre:()=>{for(let i=0;i<N;i++)ore[i]=0},oreSum:()=>ore.reduce((a,v)=>a+v,0)};
 }
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});</script>
