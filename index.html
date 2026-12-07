@@ -177,7 +177,7 @@ h3{font-size:18px;color:var(--gold)}
   <div id="nd" style="display:none;margin:10px 0;padding:12px;border:1px solid #d9534f;border-radius:12px;background:rgba(217,83,79,.12)"><p id="ndt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="ndx">Abbrechen</button><button class="btn" id="ndn" style="border-color:#d9534f;color:#f2a49f">Neu anfangen</button></div></div>
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 59</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 60</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -643,7 +643,9 @@ function life(st){const dy=(G.time-G.lastT)/YEAR;G.lastT=G.time;
    else if(sg==='s'){if(s.job!=='traeger'&&s.job!=='schule'&&xpOf(s)>=.6&&s.age<65){s.stg='a'}else if(s.job==='schule'){}else{for(const b of G.b)if(b.worker===s)b.worker=null;s.job='rentner';s.ai=seniorAI(s);toast(`${s.name} geht mit ${Math.floor(s.age)} in Rente`);chron(`${s.name} geht mit ${Math.floor(s.age)} in Rente`)}}}}
  // Wohnungen
  for(const b of G.b){if(b.dead||!b.built||!B[b.type].cap)continue;const r=G.s.filter(x=>x.home===b.ix);let over=r.length-capOf(b);if(over<=0)continue;r.sort((x,y)=>(x.partner?1:0)-(y.partner?1:0)||(y.age>=15)-(x.age>=15));for(const x of r){if(over<=0)break;if(x.age<15&&x.mom&&x.mom.home===b.ix)continue;const h=findHome(1);x.home=h&&h!==b?h.ix:null;over--}}
- for(const s of G.s)if(!homeB(s)){const h=findHome(1);if(h)s.home=h.ix}
+ {const grd=k=>k.mom&&G.s.includes(k.mom)?k.mom:k.dad&&G.s.includes(k.dad)?k.dad:null;
+  for(const s of G.s){if(homeB(s))continue;const a=s.age<15?grd(s):s;const F=a?G.s.filter(k=>k===a||(a.partner&&k===a.partner)||(k.age<15&&(grd(k)===a||(a.partner&&grd(k)===a.partner)))):[s];
+   const h=findHome(F.length);if(h){for(const k of F)k.home=h.ix;continue}const h1=findHome(1);if(h1)s.home=h1.ix}}
  for(const s of G.s){if(!s.f||!s.partner||s.home===s.partner.home)continue;const p=s.partner,hs=homeB(s),hp=homeB(p),fs=hs&&capOf(hs)-residents(hs)>=1,fp=hp&&capOf(hp)-residents(hp)>=1;if(hs&&hs.type==='wohnhaus'&&fs){p.home=s.home;continue}if(hp&&hp.type==='wohnhaus'&&fp){s.home=p.home;for(const k of G.s)if(k.mom===s&&k.age<15&&capOf(hp)-residents(hp)>=1)k.home=p.home;continue}if(hs&&hp){const x=G.s.find(x=>x.home===s.home&&x!==s&&!(x.age<15&&(x.mom===s||x.dad===p))&&!(x.partner&&x.partner.home===s.home)&&!G.s.some(k=>k.age<15&&k.mom===x&&k.home===s.home));if(x){x.home=p.home;p.home=s.home;continue}}const nh=findHome(2);if(nh){s.home=p.home=nh.ix}}
  {const grd=k=>k.mom&&G.s.includes(k.mom)?k.mom:k.dad&&G.s.includes(k.dad)?k.dad:null,fam=w=>G.s.filter(k=>k===w||(w.partner&&k===w.partner)||(k.age<15&&(grd(k)===w||(w.partner&&grd(k)===w.partner))));
   for(const b of G.b){if(b.dead||!b.built||!HOMEW[b.type])continue;const w=b.worker,F=w?fam(w):[];
@@ -651,7 +653,11 @@ function life(st){const dy=(G.time-G.lastT)/YEAR;G.lastT=G.time;
    if(!w||w.home===b.ix)continue;const hb=homeB(w);if(hb&&HOMEW[hb.type]&&hb.worker&&F.includes(hb.worker)&&!hb.dead)continue;
    const wk=w.partner&&(w.f?w:w.partner).age<=42&&G.s.filter(k=>k.mom===(w.f?w:w.partner)).length<4?1:0;
    if(capOf(b)-residents(b)>=F.length+wk){for(const k of F)k.home=b.ix;chron(`${w.name}${F.length>1?' und Familie ziehen':' zieht'} ins eigene Haus: ${B[b.type].n}`)}}}
- for(const x of G.s){if(!isNot(homeB(x))||(x.age<15&&x.mom&&G.s.includes(x.mom)))continue;const fam=G.s.filter(k=>k===x||(k.home===x.home&&((x.partner&&k===x.partner)||(k.age<15&&(k.mom===x||k.dad===x))))),nh=roomFor(fam.length,homeB(x));if(nh)for(const k of fam)k.home=nh.ix}
+ {const grd=k=>k.mom&&G.s.includes(k.mom)?k.mom:k.dad&&G.s.includes(k.dad)?k.dad:null,ok=h=>h&&!isNot(h),done=new Set();
+  for(const a of G.s){if(a.age<15||done.has(a))continue;const F=G.s.filter(k=>k===a||(a.partner&&k===a.partner)||(k.age<15&&(grd(k)===a||(a.partner&&grd(k)===a.partner))));F.forEach(k=>done.add(k));
+   const ah=ok(homeB(a))?homeB(a):a.partner&&ok(homeB(a.partner))?homeB(a.partner):null,bad=F.filter(k=>!ok(homeB(k))||(ah&&k.age<15&&k.home!==ah.ix));if(!bad.length)continue;
+   if(ah){const mv=bad.slice(0,Math.max(0,capOf(ah)-residents(ah)));for(const k of mv)k.home=ah.ix;if(mv.length===bad.length)continue}
+   const nh=roomFor(F.filter(k=>!ah||k.home!==ah.ix).length+(ah?F.filter(k=>k.home===ah.ix).length:0),ah);if(nh)for(const k of F)k.home=nh.ix}}
  for(const m of G.s){if(!m.f||!m.partner||m.age>42||m.home!==m.partner.home||G.s.filter(k=>k.mom===m).length>=4)continue;const h=homeB(m);if(h&&capOf(h)-residents(h)>=1)continue;const fam=famOf(m),nh=roomFor(fam.length+1,h);if(nh){for(const k of fam)k.home=nh.ix;chron(`Familie ${m.name} und ${m.partner.name} zieht in ein größeres Zuhause`)}}
  for(const s of G.s){if(!s.f||!s.partner)continue;const h=homeB(s);if(h&&(h.type==='wohnhaus'||(HOMEW[h.type]&&h.worker&&(h.worker===s||h.worker===s.partner)))&&s.home===s.partner.home)continue;const fam=G.s.filter(k=>k===s||k===s.partner||((k.mom===s)&&k.age<15));const nh=G.b.find(b=>!b.dead&&b.built&&b.type==='wohnhaus'&&capOf(b)-residents(b)>=fam.length);if(nh)for(const k of fam)k.home=nh.ix}
  if(nightNow())return;
