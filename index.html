@@ -204,7 +204,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 70</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 71</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -300,12 +300,27 @@ function genWorld(seed){
 function mkB(type,x,y,built,lvl=1){const b={ix:G.b.length,lvl,upg:null,type,x,y,built,prog:built?1:0,have:{},inb:{},inp:{},out:{},outR:{},worker:null,builder:null,dead:false,note:'',working:false};G.b.push(b);occupy(b,1);V&&V.addB(b);return b}
 function occupy(b,on){for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++)occ[(b.y+dy)*W+b.x+dx]=on?b.ix+1:0;door[(b.y+2)*W+b.x+1]=on?1:0;yardRebuild()}
 const yard=new Int16Array(N),NOYARD={lager:1,brunnen:1,friedhof:1,markt:1,erzmine:1};var PLOTD=true;
-function yardRebuild(){yard.fill(0);if(!G||!G.b)return;for(const b of G.b){if(b.dead||NOYARD[b.type])continue;for(let dy=-1;dy<=2;dy++)for(let dx=-1;dx<=2;dx++){if(dx>=0&&dx<=1&&dy>=0&&dy<=1)continue;const x=b.x+dx,y=b.y+dy;if(x<0||y<0||x>=W||y>=H)continue;const i=y*W+x;if(yard[i]||occ[i]||door[i]||water[i]||isMt(i)||field[i]>=0||rock[i]||ore[i])continue;yard[i]=b.ix+1}}PLOTD=true}
+function yardRebuild(){yard.fill(0);if(!G||!G.b)return;for(const b of G.b){if(b.dead||NOYARD[b.type])continue;for(let dy=-1;dy<=2;dy++)for(let dx=-1;dx<=2;dx++){if(dx>=0&&dx<=1&&dy>=0&&dy<=1)continue;const x=b.x+dx,y=b.y+dy;if(x<0||y<0||x>=W||y>=H)continue;const i=y*W+x;if(yard[i]||occ[i]||door[i]||water[i]||isMt(i)||field[i]>=0||rock[i]||ore[i])continue;yard[i]=b.ix+1}}fenceRebuild();PLOTD=true}
+const fenceE=new Uint8Array(N),FDIR=[[0,-1,1,2],[0,1,2,1],[-1,0,4,8],[1,0,8,4]],FEDGE=new Map();
+function ftOf(b){const r=rngF(b.x*7919+b.y*104729+b.type.length*31+7),home=b.type==='wohnhaus'||b.type==='schule';return home?['latte','latte','latte','zaun','zaun','hecke','hecke','stein'][r()*8|0]:['offen','offen','offen','zaun','zaun','zaun','hecke','stein'][r()*8|0]}
+function fenceRebuild(){fenceE.fill(0);FEDGE.clear();if(!G||!G.b)return;
+ const fenced=b=>b&&!b.dead&&b.built&&!NOYARD[b.type]&&ftOf(b)!=='offen';
+ for(const b of G.b){if(!fenced(b))continue;const dt=(b.y+2)*W+b.x+1,own=j=>j>=0&&(yard[j]===b.ix+1||occ[j]===b.ix+1||j===dt),E=[],cand=[];
+  for(let dy=-1;dy<=2;dy++)for(let dx=-1;dx<=2;dx++){const x=b.x+dx,y=b.y+dy;if(x<0||y<0||x>=W||y>=H)continue;const i=y*W+x;if(yard[i]!==b.ix+1)continue;
+   for(let k=0;k<4;k++){const[ex,ey]=FDIR[k],nx=x+ex,ny=y+ey,j=nx<0||ny<0||nx>=W||ny>=H?-1:ny*W+nx;if(own(j))continue;
+    if(j>=0&&yard[j]){const o=G.b[yard[j]-1];if(fenced(o)&&o.ix<b.ix)continue}
+    E.push([i,k,j]);if(j>=0&&!yard[j]&&pass(j)&&!door[j])cand.push([i,k,j])}}
+  const out=dt+W,dOk=dt+W<N&&pass(out)&&!(yard[out]&&fenced(G.b[yard[out]-1]));
+  if(!dOk&&cand.length){const dx0=b.x+1.5,dy0=b.y+2.5,d=([i])=>Math.hypot(i%W+.5-dx0,(i/W|0)+.5-dy0);cand.sort((a,c)=>d(a)-d(c));const g=cand[0];const gi=E.findIndex(e=>e[0]===g[0]&&e[1]===g[1]);if(gi>=0)E.splice(gi,1)}
+  FEDGE.set(b.ix,E)}
+ for(const E of FEDGE.values())for(const[i,k,j]of E){fenceE[i]|=FDIR[k][2];if(j>=0)fenceE[j]|=FDIR[k][3]}}
 function canPlace(x,y){
  if(x<0||y<0||x+1>=W||y+2>=H)return false;
  for(let dy=-1;dy<=2;dy++)for(let dx=-1;dx<=2;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<W&&yy<H&&(!seen[yy*W+xx]||poiAt(xx,yy)))return false}
  for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){const i=(y+dy)*W+x+dx;if(water[i]||occ[i]||door[i]||tree[i]>0||rock[i]||ore[i]||field[i]>=0||isMt(i)||(yard[i]&&!(G.mv&&yard[i]===G.mv.ix+1)))return false}
  const d=(y+2)*W+x+1;if(water[d]||occ[d]||isMt(d)||(yard[d]&&!(G.mv&&yard[d]===G.mv.ix+1)))return false;
+ {const f=d+W,mv=G.mv?G.mv.ix+1:0;if(f<N&&(occ[f]&&occ[f]!==mv||yard[f]&&yard[f]!==mv&&G.b[yard[f]-1]&&!NOYARD[G.b[yard[f]-1].type]))return false;
+  if(!NOYARD[G.place])for(let dy=-1;dy<=2;dy++)for(let dx=-1;dx<=2;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<1||xx>=W||yy>=H)continue;const i=yy*W+xx;if(door[i-W]&&i-W!==d&&!(G.mv&&i-W===(G.mv.y+2)*W+G.mv.x+1))return false}}
  if(!NOYARD[G.place])for(let dy=-1;dy<=2;dy++)for(let dx=-1;dx<=2;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;const i=yy*W+xx;if((occ[i]&&!(G.mv&&occ[i]===G.mv.ix+1))||(door[i]&&i!==d&&!(G.mv&&i===(G.mv.y+2)*W+G.mv.x+1)))return false}
  if(G.place==='erzmine'){let near=false;for(let dy=-3;dy<=4&&!near;dy++)for(let dx=-3;dx<=4&&!near;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<W&&yy<H&&isMt(yy*W+xx))near=true}if(!near)return false}
  return true;
@@ -341,6 +356,7 @@ function findPath(si,ti){
   const x=i%W,y=i/W|0;
   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=ny*W+nx;
    if(j!==ti&&!pass(j))continue;if(dx&&dy&&(!pass(y*W+nx)||!pass(ny*W+x)))continue;
+   {const bx=dx<0?4:dx>0?8:0,by=dy<0?1:dy>0?2:0,fi=fenceE[i];if(!dy){if(fi&bx)continue}else if(!dx){if(fi&by)continue}else{const h1=y*W+nx,h2=ny*W+x;if((fi&bx)||(fi&by)||(fenceE[h1]&by)||(fenceE[h2]&bx))continue}}
    const ng=pg[i]+(dx&&dy?1.414:1)*(1-Math.min(.55,wear[j]/250))*(yard[j]?1.5:1);
    if(ps[j]===pid&&ng>=pg[j])continue;ps[j]=pid;pg[j]=ng;pc[j]=i;push(ng+Math.hypot(nx-tx,ny-ty)*.7,j)}}
  return null;
@@ -541,7 +557,7 @@ function* doBuild(s,site){const so=siteOf(site);if(!so)return;const st=so.o,tot=
  s.anim=null;s.role=null;s.tx=null;st.builder=null;
  if(site.dead||st.prog<1-1e-4)return;
  if(!up&&!site.built&&site.reloc&&finishMove(site)){}
- else if(!up&&!site.built){site.built=true;site.prog=1;V.builtB(site);toast(B[site.type].n+' ist fertig');chron(B[site.type].n+' fertig gebaut')}
+ else if(!up&&!site.built){site.built=true;site.prog=1;yardRebuild();V.builtB(site);toast(B[site.type].n+' ist fertig');chron(B[site.type].n+' fertig gebaut')}
  else if(up&&site.upg===st){site.lvl=st.L;site.upg=null;V.rebuild(site);V.chips(site.x+1,1,site.y+1,'#e2b664',24);toast(site.type==='lager'&&st.L===1?'Das Lagerhaus steht – Schluss mit Zelten!':`${B[site.type].n} auf Stufe ${st.L} ausgebaut`)}}
 const bName=b=>b.type==='lager'&&(b.lvl||0)<1?'Lagerplatz':B[b.type].n;
 function* carrierAI(s){
@@ -1179,10 +1195,9 @@ const ITEM={
  heu:(r)=>[P(cyl(.17,.17,.34,10),'#d9b24a',0,.17,0,1,1,1,0,0,Math.PI/2),P(cyl(.17,.17,.34,10),'#c9a23a',.1,.17,.3,1,1,1,0,0,Math.PI/2)]};
 const HOUSEI=['obst','obst','nadel','busch','busch','teich','beet','beet','blumen','blumen','bank','huehner','waesche','holz'],WORKI=['holz','fass','kisten','karren','heu','busch','busch','obst'];
 function plotGeo(b){const own=i=>i>=0&&(yard[i]===b.ix+1||occ[i]===b.ix+1||i===(b.y+2)*W+b.x+1),r=rngF(b.x*7919+b.y*104729+b.type.length*31+7),home=b.type==='wohnhaus'||b.type==='schule';
- const ft=home?['latte','latte','latte','zaun','zaun','hecke','hecke','stein'][r()*8|0]:['offen','offen','offen','zaun','zaun','zaun','hecke','stein'][r()*8|0],parts=[],by=hAt(b.x+1,b.y+1),tiles=[];
- for(let dy=-1;dy<=2;dy++)for(let dx=-1;dx<=2;dx++){const x=b.x+dx,y=b.y+dy;if(x<0||y<0||x>=W||y>=H)continue;const i=y*W+x;if(yard[i]!==b.ix+1)continue;tiles.push(i);
-  for(const[ex,ey,rot]of[[0,-1,0],[0,1,0],[-1,0,1],[1,0,1]]){const nx=x+ex,ny=y+ey,j=nx<0||ny<0||nx>=W||ny>=H?-1:ny*W+nx;if(own(j))continue;const cx=x+.5+ex*.5,cz=y+.5+ey*.5;
-   for(const p of FENCE[ft](1,0,r))parts.push(Object.assign({},p,{x:(rot?p.z:p.x)+cx-(b.x+1),z:(rot?p.x:p.z)+cz-(b.y+1),y:p.y+hAt(cx,cz)-by,ry:(p.ry||0)+(rot?Math.PI/2:0)}))}}
+ r();const ft=ftOf(b),parts=[],by=hAt(b.x+1,b.y+1),tiles=[],EG=FEDGE.get(b.ix);if(EG)for(const[i,k]of EG){const x=i%W,y=i/W|0,[ex,ey]=FDIR[k],rot=ex?1:0,cx=x+.5+ex*.5,cz=y+.5+ey*.5;
+   for(const p of FENCE[ft](1,0,r))parts.push(Object.assign({},p,{x:(rot?p.z:p.x)+cx-(b.x+1),z:(rot?p.x:p.z)+cz-(b.y+1),y:p.y+hAt(cx,cz)-by,ry:(p.ry||0)+(rot?Math.PI/2:0)}))}
+ for(let dy=-1;dy<=2;dy++)for(let dx=-1;dx<=2;dx++){const x=b.x+dx,y=b.y+dy;if(x<0||y<0||x>=W||y>=H)continue;const i=y*W+x;if(yard[i]!==b.ix+1)continue;tiles.push(i)}
  const pool=(home?HOUSEI:WORKI).slice(),n=Math.min(tiles.length,(home?3:2)+(r()*3|0));for(let k=tiles.length-1;k>0;k--){const j=r()*(k+1)|0;[tiles[k],tiles[j]]=[tiles[j],tiles[k]]}
  const used=new Set();let c=0;for(const i of tiles){if(c>=n)break;if(tree[i]>0||wear[i]>100)continue;let key;for(let t=0;t<6;t++){key=pool[r()*pool.length|0];if(!used.has(key)||t===5)break}used.add(key);c++;
   const x=i%W+.5,z=(i/W|0)+.5,ry=r()*6.28;for(const p of ITEM[key](r)){const cs=Math.cos(ry),sn=Math.sin(ry),px=p.x*cs-p.z*sn,pz=p.x*sn+p.z*cs;parts.push(Object.assign({},p,{x:px+x-(b.x+1),z:pz+z-(b.y+1),y:p.y+hAt(x,z)-by,ry:(p.ry||0)-ry}))}}
@@ -1630,7 +1645,7 @@ try{if(sessionStorage.getItem('kd_pulled')){sessionStorage.removeItem('kd_pulled
 let last=performance.now();
 function loop(now){requestAnimationFrame(loop);const rdt=Math.min(.1,(now-last)/1000);last=now;try{if(!G.paused&&!dlgOn){let g=rdt*G.speed*TS;while(g>0){const d=Math.min(.05,g);update(d);g-=d}}}catch(e){console.error(e);if(!loop.err){loop.err=1;toast('Kleiner Fehler im Spiel – läuft weiter')}}try{V.frame(now/1000,rdt)}catch(e){console.error(e)}}
 requestAnimationFrame(loop);
-window.__wear=wear;window.__seenCount=()=>seen.reduce((a,v)=>a+v,0);window.__dorf={get G(){return G},resWarn,mkS,die,kin,capOf,update,B,mkB,canPlace,V,field,fOwn,tree,rock,startMove,showPlace,clearOre:()=>{for(let i=0;i<N;i++)ore[i]=0},oreSum:()=>ore.reduce((a,v)=>a+v,0)};
+window.__wear=wear;window.__seenCount=()=>seen.reduce((a,v)=>a+v,0);window.__dorf={get G(){return G},fp:(a,b)=>findPath(a,b),fenceE,FEDGE,yard,occ,resWarn,mkS,die,kin,capOf,update,B,mkB,canPlace,V,field,fOwn,tree,rock,startMove,showPlace,clearOre:()=>{for(let i=0;i<N;i++)ore[i]=0},oreSum:()=>ore.reduce((a,v)=>a+v,0)};
 }
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});</script>
