@@ -55,7 +55,6 @@ h3{font-size:18px;color:var(--gold)}
 <div id="hud">
   <div id="tools">
     <button class="btn" id="men" aria-label="Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <button class="btn" id="ovb" aria-label="Dorfübersicht"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10l8-6 8 6v10"/><path d="M9 20v-6h6v6"/></svg>Dorf</button>
     <button class="btn" id="spd" aria-label="Geschwindigkeit">1×</button>
   </div>
   <div id="stat"></div>
@@ -63,9 +62,19 @@ h3{font-size:18px;color:var(--gold)}
 </div>
 
 <style>
-#dock{position:fixed;z-index:6;right:max(14px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 14px)}
-#bbtn{min-height:52px;padding:6px 20px;font-size:16px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+#dock{position:fixed;z-index:6;left:0;right:0;bottom:0;display:flex;justify-content:center;align-items:center;gap:2px;padding:6px max(8px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 6px) max(8px,env(safe-area-inset-left));background:#16110b;border-top:1px solid var(--line);border-radius:14px 14px 0 0;box-shadow:0 -4px 14px rgba(0,0,0,.35)}
+.nb{flex:1 1 0;max-width:110px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:none;border:1px solid transparent;color:var(--mut);font:700 12px "Source Sans 3",sans-serif;padding:4px 2px;border-radius:10px;cursor:pointer;min-height:48px;white-space:nowrap}
+.nb svg{width:23px;height:23px}
+.nb.on{color:var(--gold);background:rgba(226,182,100,.13);border-color:rgba(226,182,100,.35)}
+#bbtn{flex:0 0 auto;min-height:50px;padding:4px 16px;font-size:15px;border-radius:12px;margin:0 6px;box-shadow:0 4px 12px rgba(0,0,0,.4)}
 #bbtn svg{width:22px;height:22px}
+@media (orientation:landscape) and (max-height:600px){
+ #dock{left:auto;top:var(--hudH,60px);bottom:0;right:0;flex-direction:column;justify-content:space-evenly;padding:6px calc(env(safe-area-inset-right) + 6px) calc(env(safe-area-inset-bottom) + 6px) 6px;border-radius:14px 0 0 0;border-top:0;border-left:1px solid var(--line);box-shadow:-4px 0 14px rgba(0,0,0,.35)}
+ .nb{flex:0 0 auto;width:72px;min-height:46px;max-width:none}
+ #bbtn{flex-direction:column;gap:1px;margin:2px 0;padding:5px 6px;width:72px;font-size:13px;min-height:52px}
+ #info,#place{right:calc(var(--dockW,90px) + 10px);margin:0 auto}
+ body #bs{right:var(--dockW,90px);top:calc(var(--hudH,60px) + 6px);max-height:none;border-radius:16px 0 0 0}
+}
 .panel{position:fixed;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));z-index:6;background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.45);max-width:440px;margin:0 auto;display:none}
 .panel p{margin:4px 0}
 .panel .sub{color:var(--mut);font-size:14px}
@@ -74,19 +83,19 @@ h3{font-size:18px;color:var(--gold)}
 .kv b{font-weight:700;color:var(--txt)}
 .note{color:var(--bad);font-weight:600}
 .act{font-size:17px;font-weight:700;color:var(--gold)}
-#toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 104px);background:var(--glass2);border:1px solid var(--line);color:var(--txt);padding:7px 16px;border-radius:8px;font-weight:600;z-index:7;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--hudH,104px) + 8px);background:var(--glass2);border:1px solid var(--line);color:var(--txt);padding:7px 16px;border-radius:8px;font-weight:600;z-index:7;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 #place .ph{display:grid;grid-template-columns:56px minmax(0,1fr);gap:0 12px;align-items:center}
 #place .ph>img{width:56px;height:48px}
 .cost{display:flex;gap:10px;flex-wrap:wrap;font-weight:700;font-size:14px}
 .cost span{display:inline-flex;align-items:center;gap:3px}.cost img{width:18px!important;height:18px!important}
 .cost .miss{color:var(--bad)}
 </style>
-<div id="dock"><button class="btn pri" id="bbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 4l6 6-3 3-6-6z"/><path d="M11 7L3.5 14.5a2.1 2.1 0 0 0 3 3L14 10"/></svg>Bauen</button></div>
+<div id="dock"><button class="nb" data-nav="k" id="nk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Karte</button><button class="nb" data-nav="w" id="nw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 8l9-4 9 4v8l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v8"/></svg>Wirtschaft</button><button class="btn pri" id="bbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 4l6 6-3 3-6-6z"/><path d="M11 7L3.5 14.5a2.1 2.1 0 0 0 3 3L14 10"/></svg>Bauen</button><button class="nb" data-nav="b" id="nl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.8.4 5 2.8 5 5.8"/></svg>Leute</button><button class="nb" data-nav="f" id="nf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>Fortschritt</button></div>
 <div class="panel" id="place"></div>
 <div class="panel" id="info"></div>
 <div id="toast"></div>
 <style>
-#tut{position:fixed;z-index:5;left:max(10px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 100px);max-width:min(440px,calc(100vw - 20px));background:var(--glass2);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--gold);border-radius:12px;padding:8px 12px;box-shadow:0 8px 24px rgba(0,0,0,.45);display:none}
+#tut{position:fixed;z-index:5;left:max(10px,env(safe-area-inset-left));top:calc(var(--hudH,100px) + 8px);max-width:min(440px,calc(100vw - 20px));background:var(--glass2);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--gold);border-radius:12px;padding:8px 12px;box-shadow:0 8px 24px rgba(0,0,0,.45);display:none}
 #tut .th{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:700}#tut .th b{color:var(--gold);flex:1}#tut .th small{color:var(--mut);font-weight:600;white-space:nowrap}
 #tut p{margin:6px 0 2px;font-size:14.5px;line-height:1.35}#tut .row{margin-top:8px}#tut .row .btn{min-height:32px;font-size:13.5px;padding:3px 10px}
 #tut .pb{height:4px;border-radius:2px;background:rgba(255,255,255,.1);margin-top:6px;overflow:hidden}#tut .pb i{display:block;height:100%;background:var(--gold)}
@@ -104,7 +113,7 @@ h3{font-size:18px;color:var(--gold)}
 <div id="dlg" role="dialog" aria-modal="true"><div class="box" id="dlgb"></div></div>
 
 <style>
-#bs{position:fixed;z-index:8;left:0;right:0;bottom:0;max-height:78vh;display:none;flex-direction:column;background:var(--glass2);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.5)}
+#bs{position:fixed;z-index:8;left:0;right:0;bottom:var(--dockH,0px);max-height:calc(100vh - var(--hudH,100px) - var(--dockH,0px) - 10px);display:none;flex-direction:column;background:var(--glass2);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.5)}
 #bs header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px}
 #bs h2{font-size:22px;color:var(--gold)}
 #bsc{overflow:auto;padding:0 14px calc(env(safe-area-inset-bottom) + 16px);-webkit-overflow-scrolling:touch}
@@ -120,12 +129,21 @@ h3{font-size:18px;color:var(--gold)}
 <div id="bs" role="dialog" aria-label="Baumenü"><header><h2>Bauen</h2><button class="btn" id="bsx" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="bsc"></div></div>
 
 <style>
-#ov{position:fixed;z-index:8;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 106px);bottom:calc(env(safe-area-inset-bottom) + 12px);max-width:560px;margin:0 auto;background:var(--glass2);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);display:none;flex-direction:column;overflow:hidden}
-#ov .tabs{display:flex;gap:6px;padding:10px;border-bottom:1px solid var(--line);align-items:center}
-#ov .tabs .btn[data-t]{flex:1 1 auto;padding:4px 4px;font-size:12.5px;min-width:0}
+#ov{position:fixed;z-index:8;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));top:calc(var(--hudH,106px) + 8px);bottom:calc(var(--dockH,70px) + 8px);max-width:560px;margin:0 auto;background:var(--glass2);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);display:none;flex-direction:column;overflow:hidden}
+#ov .tabs{display:flex;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);align-items:center}
+#ovh{font-family:Cinzel,serif;color:var(--gold);font-size:17px;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#ovseg{display:flex;gap:4px;flex:none}#ovseg .btn{min-height:32px;padding:2px 10px;font-size:13px}
+#ovi{width:34px;min-width:34px;min-height:34px;padding:0;font:italic 700 17px Georgia,serif}#ovx{min-height:34px}
+.mapw{display:flex;flex-direction:column}.maps{display:contents}.mzrow{order:-1;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:2px 0 4px}
+@media (orientation:landscape) and (max-height:600px){
+ #ov{top:calc(var(--hudH,60px) + 6px);bottom:calc(env(safe-area-inset-bottom) + 6px);right:calc(var(--dockW,90px) + 8px);left:auto;width:min(680px,calc(100vw - var(--dockW,90px) - 24px));max-width:none;margin:0}
+ #ov .tabs{padding:5px 10px}#ovc{padding:8px 12px 12px}
+ .gcards{grid-template-columns:repeat(3,minmax(0,1fr))!important}#ov .stats{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .mapw{flex-direction:row;align-items:flex-start;gap:12px}.maps{display:block;flex:1;min-width:0}.mzrow{justify-content:flex-start}.maps .sum{font-size:13.5px}
+}
 .gl{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 10px;margin:6px 0;border:1px solid rgba(214,170,92,.22);border-radius:10px;background:rgba(255,255,255,.04)}.gl.done{border-color:var(--gold);background:rgba(226,182,100,.12)}.gl small{grid-column:1/-1;color:var(--mut)}
 .chr{display:grid;grid-template-columns:1fr;gap:1px;padding:6px 2px;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px}.chr small{color:var(--gold);padding-top:1px}
-#ovc{overflow:auto;padding:10px 14px 16px;-webkit-overflow-scrolling:touch}
+#ovc{flex:1 1 auto;min-height:0;overflow:auto;padding:10px 14px 16px;-webkit-overflow-scrolling:touch}
 .gcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .gc{background:rgba(255,255,255,.045);border:1px solid rgba(214,170,92,.22);border-radius:10px;padding:8px 10px;display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:0 8px}
 .gc img{width:26px;height:26px;grid-row:span 2}
@@ -144,7 +162,7 @@ h3{font-size:18px;color:var(--gold)}
 .st.bad b{color:var(--bad)}
 #ovc h4{font-size:13px;color:var(--mut);letter-spacing:.12em;text-transform:uppercase;font-family:"Source Sans 3",sans-serif;margin:16px 0 4px}
 </style>
-<div id="ov" role="dialog" aria-label="Dorfübersicht"><div class="tabs"><button class="btn" data-t="k">Karte</button><button class="btn on" data-t="v">Vorräte</button><button class="btn" data-t="g">Gebäude</button><button class="btn" data-t="b">Bewohner</button><button class="btn" data-t="z">Ziele</button><button class="btn" data-t="c">Chronik</button><button class="btn" id="ovx" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="ovc"></div></div>
+<div id="ov" role="dialog" aria-label="Dorfübersicht"><div class="tabs"><b id="ovh"></b><span id="ovseg"></span><button class="btn" id="ovi" aria-label="Erklärung ein/aus">i</button><button class="btn" id="ovx" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="ovc"></div></div>
 
 <style>
 #menu{position:fixed;inset:0;z-index:9;background:rgba(10,7,4,.7);display:none;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px)}
@@ -161,11 +179,11 @@ h3{font-size:18px;color:var(--gold)}
   <h2>Kleines Dorf</h2>
   <p class="lead">Aufbaustrategie ohne Online-Zwang. Jeder Siedler hat Namen, Beruf und Werkzeug – und trägt jedes Brett selbst.</p>
   <dl>
-    <dt>Bauen</dt><dd>Knopf unten rechts, Gebäude wählen, Platz antippen, bestätigen. Träger liefern, ein Bauarbeiter baut.</dd>
+    <dt>Bauen</dt><dd>Knopf in der Mitte der Leiste, Gebäude wählen, Platz antippen, bestätigen. Träger liefern, ein Bauarbeiter baut.</dd>
     <dt>Rohstoffe</dt><dd>Holzfäller, Steinmetz und Fischer gehen selbst zur nächsten Quelle. Ein Förster versorgt 2–3 Holzfäller.</dd>
     <dt>Nahrung</dt><dd>Bauernhof → Mühle → Bäckerei (+ Brunnen) = Brot. Fischer liefern Fisch.</dd>
     <dt>Familien</dt><dd>Siedler werden Paare, bekommen Kinder, gehen mit 60 in Rente und sterben irgendwann. Ein Tag ist eine Jahreszeit, vier Tage sind ein Jahr. Meister arbeiten bis 65.</dd><dt>Ankunft</dt><dd>Zwei Familien ziehen los: 4 Erwachsene, 4 Kinder, Zelte und ein Karren voller Vorräte. Das Dorf wächst vor allem durch eigene Kinder, Zuzug ist selten. Erst das Lagerhaus bauen (Lagerplatz antippen), dann Stück für Stück das Dorf.</dd><dt>Werkzeug</dt><dd>Ohne Werkzeug arbeiten Handwerker nur halb so schnell. Erzmine → Schmiede → Werkzeugmacher bringt das Dorf richtig ins Laufen.</dd><dt>Ausbau</dt><dd>Gebäude antippen → Ausbauen. Material wird geliefert und Stück für Stück verbaut. Stufe 2 braucht Bretter und Stein, Stufe 3 zusätzlich Eisen und Werkzeug (ab Dorfstufe 4). Betriebe arbeiten schneller, Wohnhäuser fassen mehr.</dd><dt>Gemeinschaft</dt><dd>Schule macht Kinder schneller, Gasthaus und Kirche heben die Stimmung, Bier und Wurst machen die Mahlzeiten besser.</dd>
-    <dt>Übersicht</dt><dd>„Dorf“ zeigt Vorräte, Gebäude und Bewohner – und wo etwas fehlt.</dd>
+    <dt>Leiste unten</dt><dd>Karte, Wirtschaft (Vorräte und Betriebe), Bauen, Leute und Fortschritt (Ziele und Chronik). Im Querformat steht sie rechts. Das (i) blendet Erklärungen ein.</dd>
     <dt>Kamera</dt><dd>iPhone: wischen verschiebt, zwei Finger zoomen und drehen. Computer: linke Maustaste verschiebt, rechte dreht und neigt, Mausrad zoomt; WASD/Pfeile, Q/E drehen, Leertaste Tempo, B Baumenü, Esc schließt. Siedler antippen, um ihnen zu folgen.</dd>
   </dl>
   <div class="row">
@@ -179,7 +197,7 @@ h3{font-size:18px;color:var(--gold)}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 68</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 69</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -1274,7 +1292,8 @@ function tap(px,py){const h=V.pick(px,py);
  if(h.s)G.selS=h.s;else if(h.b)G.sel=h.b;else if(h.p){const i=tileAt(h.p.x*T,h.p.z*T);if(occ[i])G.sel=G.b[occ[i]-1]}
  showInfo()}
 let toastT=0;function toast(m){const e=$('toast'),tu=$('tut');const tr=tu&&tu.style.display==='block'?tu.getBoundingClientRect():null;e.style.top=tr&&tr.top<innerHeight/2?Math.round(tr.bottom+8)+'px':'';e.textContent=m;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,2600)}
-function placePanels(){const d=$('dock').offsetHeight+22;$('info').style.bottom=$('place').style.bottom=`calc(env(safe-area-inset-bottom) + ${d}px)`}
+const isLand=()=>matchMedia('(orientation:landscape) and (max-height:600px)').matches;
+function placePanels(){const R=document.documentElement.style,dk=$('dock'),vis=dk.style.display!=='none',land=isLand();R.setProperty('--hudH',$('hud').offsetHeight+'px');R.setProperty('--dockH',(vis&&!land?dk.offsetHeight:0)+'px');R.setProperty('--dockW',(vis&&land?dk.offsetWidth:0)+'px');const d=land||!vis?12:dk.offsetHeight+10;$('info').style.bottom=$('place').style.bottom=land||!vis?`calc(env(safe-area-inset-bottom) + ${d}px)`:`${d}px`}
 function ell(c,x,y,rx,ry,col){c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill()}
 function poly(c,col,p){c.fillStyle=col;c.beginPath();c.moveTo(p[0],p[1]);for(let k=2;k<p.length;k+=2)c.lineTo(p[k],p[k+1]);c.closePath();c.fill()}
 function drawGood(c,g,x,y){c.save();c.translate(x,y);
@@ -1303,7 +1322,7 @@ let icons={};const gicons={};
 function mkIcons(){icons=window.__icons=V.icons(Object.keys(B).filter(k=>k!=='lager'));for(const g of GOODS){const c0=document.createElement('canvas');c0.width=44;c0.height=44;const c=c0.getContext('2d');c.scale(2.6,2.6);drawGood(c,g,8.5,8.5);gicons[g]=c0.toDataURL()}}
 const costHtml=c=>`<span class="cost">${Object.entries(c).map(([g,v])=>`<span class="${G.stock[g]<v?'miss':''}"><img src="${gicons[g]}" alt="">${v} <small class="cn">${gN(g)}</small></span>`).join('')}</span>`;
 const CATS=[['Jagen & Sammeln',['jaeger','sammler','fischer','spaeher']],['Wohnen & Versorgung',['wohnhaus','brunnen','scheune']],['Holz & Stein',['holz','foerster','saege','stein']],['Ackerbau & Viehzucht',['bauer','muehle','baecker','schweine','metzger','brauerei','imker']],['Gemeinschaft',['schule','gasthaus','kirche','friedhof','heiler']],['Metall & Werkzeug',['geologe','erzmine','schmied','werkzeug']],['Handel & Handwerk',['markt','schaefer','weber']]];
-function buildBar(){$('bbtn').onclick=()=>{if($('bs').style.display==='flex'){closeSheet();return}$('ov').style.display='none';$('info').style.display='none';G.sel=G.selS=null;$('bs').style.display='flex';bsH='';refreshBar();const hc=$('bsc').querySelector('.card.hl');if(hc)hc.scrollIntoView({block:'center'})};$('bsx').onclick=closeSheet;
+function buildBar(){$('bbtn').onclick=()=>{if($('bs').style.display==='flex'){closeSheet();navSync();return}$('ov').style.display='none';$('info').style.display='none';G.sel=G.selS=null;$('bs').style.display='flex';bsH='';refreshBar();const hc=$('bsc').querySelector('.card.hl');if(hc)hc.scrollIntoView({block:'center'})};$('bsx').onclick=closeSheet;
  $('bsc').onclick=e=>{const c=e.target.closest('[data-k]');if(!c)return;G.place=c.dataset.k;G.ghost=null;G.sel=null;G.selS=null;closeSheet();$('info').style.display='none';showPlace()}}
 function closeSheet(){$('bs').style.display='none'}
 let bsH='';function refreshBar(){if($('bs').style.display!=='flex')return;const st=$('bsc').scrollTop;
@@ -1421,7 +1440,7 @@ const sec=(k,t,body)=>`<div class="sec${secOpen(k)?' open':''}"><button class="s
 function secWrap(h,tab){const P=h.split('<h4>');let o=P[0];for(let i=1;i<P.length;i++){const j=P[i].indexOf('</h4>');const t=P[i].slice(0,j),b=P[i].slice(j+5),k=tab+':'+t.replace(/<[^>]*>/g,'').replace(/[\d/ ]+$/,'').trim();o+=sec(k,t,b)}return o}
 document.addEventListener('click',e=>{const sc=e.target.closest('[data-sec]');if(!sc)return;e.stopPropagation();const k=sc.dataset.sec;SECS[k]=!secOpen(k);ovRender&&$('ov').style.display==='flex'&&ovRender();showInfo()},true);
 function ovRender(){const c=$('ovc');let h='';
- if(ovTab==='k'){if(!$('mapC')){const w=Math.min(520,(c.clientWidth||340)-30),dpr=Math.min(2,devicePixelRatio||1);c.__h='';c.innerHTML=`<div style="display:flex;gap:6px;justify-content:center;margin:2px 0 4px"><button class="mzb" id="mzm" aria-label="Verkleinern">−</button><button class="mzb" id="mzp" aria-label="Vergrößern">+</button><button class="mzb" id="mzc">Zur Ansicht</button><button class="mzb" id="mza">Ganze Karte</button></div><canvas id="mapC" width="${Math.round(w*dpr)}" height="${Math.round(w*dpr)}" style="width:100%;max-width:520px;aspect-ratio:1;border-radius:10px;display:block;margin:4px auto;touch-action:none;cursor:crosshair"></canvas><p class="sum" style="margin:6px 2px">Dein Dorf von oben. Mit zwei Fingern oder +/− zoomen, wischen verschiebt, Tippen springt zur Stelle. Goldene Kreise: Bereich der Lager (12 Felder). Rot umrandet: Betrieb mit weitem Weg. Punkte: Siedler unterwegs (weiß = trägt etwas).</p><div style="display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px">${Object.entries(MCOL).map(([n,col])=>`<span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${col};margin-right:4px"></span>${n}</span>`).join('')}<span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#e2b664;outline:2px solid #fff4d6;margin-right:4px"></span>Lager</span></div>`;
+ if(ovTab==='k'){if(!$('mapC')){const land=isLand(),cw=c.clientWidth||340,ch=c.clientHeight||400,w=Math.max(160,Math.round(land?Math.min(ch-22,cw*.62):Math.min(520,cw-30))),dpr=Math.min(2,devicePixelRatio||1);c.__h='';c.innerHTML=`<div class="mapw"><canvas id="mapC" width="${Math.round(w*dpr)}" height="${Math.round(w*dpr)}" style="width:${w}px;max-width:100%;flex:none;aspect-ratio:1;border-radius:10px;display:block;margin:4px auto;touch-action:none;cursor:crosshair"></canvas><div class="maps"><div class="mzrow"><button class="mzb" id="mzm" aria-label="Verkleinern">−</button><button class="mzb" id="mzp" aria-label="Vergrößern">+</button><button class="mzb" id="mzc">Zur Ansicht</button><button class="mzb" id="mza">Ganze Karte</button></div><p class="sum" style="margin:6px 2px">Dein Dorf von oben. Mit zwei Fingern oder +/− zoomen, wischen verschiebt, Tippen springt zur Stelle. Goldene Kreise: Bereich der Lager (12 Felder). Rot umrandet: Betrieb mit weitem Weg. Punkte: Siedler unterwegs (weiß = trägt etwas).</p><div style="display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px">${Object.entries(MCOL).map(([n,col])=>`<span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${col};margin-right:4px"></span>${n}</span>`).join('')}<span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#e2b664;outline:2px solid #fff4d6;margin-right:4px"></span>Lager</span></div></div></div>`;
    mapInput($('mapC'));$('mzp').onclick=()=>{mvZoom(1.5,.5,.5);drawMap()};$('mzm').onclick=()=>{mvZoom(1/1.5,.5,.5);drawMap()};$('mzc').onclick=()=>{if(MV.z<2)MV.z=2.5;mvCenter();drawMap()};$('mza').onclick=()=>{MV.z=1;mvClamp();drawMap()}}
   drawMap();return}
 
@@ -1470,12 +1489,21 @@ function ovRender(){const c=$('ovc');let h='';
   h+=`<p class="sum" style="opacity:.75">${bau.length} bauen gerade, ${busy.length-bau.length} tragen Waren.</p><h4>Alle Bewohner</h4>`;
   const ord=[...G.s].sort((a,b)=>b.age-a.age);
   h+=ord.map(s=>`<button class="rowb" data-s="${s.ix}" style="grid-template-columns:1fr auto"><b>${s.name} <small>${Math.floor(s.age)}</small></b><span class="c" style="font-weight:700;font-size:14px">${s.role==='bau'?(s.f?'Bauarbeiterin':'Bauarbeiter'):JOBN[s.job][s.f?1:0]}</span><small style="grid-column:1/-1">${s.act}</small>${xpRow(s)}</button>`).join('')}
- h=`<p class="intro">${INTRO[ovTab]}</p>`+h;h=secWrap(h,ovTab);if(c.__h!==h){c.__h=h;const st=c.scrollTop;c.innerHTML=h;c.scrollTop=st}}
+ if(showIntro)h=`<p class="intro">${INTRO[ovTab]}</p>`+h;h=secWrap(h,ovTab);if(c.__h!==h){c.__h=h;const st=c.scrollTop;c.innerHTML=h;c.scrollTop=st}}
 $('ovc').onclick=e=>{const pr=e.target.closest('[data-pr]');if(pr){const g=pr.dataset.pr;G.prio[g]=((G.prio[g]??1)+1)%3;ovRender();return}const r=e.target.closest('[data-go],[data-s]');if(!r)return;$('ov').style.display='none';G.place&&cancelPlace();
  if(r.dataset.go){const all=G.b.filter(b=>!b.dead&&b.type===r.dataset.go),b=all.find(b=>b.built&&((B[b.type].w&&b.worker==null)||b.note))||all[0];G.selS=null;G.follow=null;G.sel=b;V.cam.tx=b.x+1;V.cam.tz=b.y+1.6}
  else{const s=G.s.find(x=>x.ix==r.dataset.s);if(!s)return;G.sel=null;G.selS=s;G.follow=s}showInfo()};
-for(const t of document.querySelectorAll('#ov [data-t]'))t.onclick=()=>{ovTab=t.dataset.t;for(const u of document.querySelectorAll('#ov [data-t]'))u.classList.toggle('on',u===t);$('ovc').scrollTop=0;ovRender()};
-$('ovb').onclick=()=>{closeSheet();const o=$('ov');if(o.style.display==='flex'){o.style.display='none';return}o.style.display='flex';ovRender()};$('ovx').onclick=()=>$('ov').style.display='none';
+const NAV={k:{n:'Karte',t:['k']},w:{n:'Wirtschaft',t:['v','g']},b:{n:'Leute',t:['b']},f:{n:'Fortschritt',t:['z','c']}},TABN={k:'Karte',v:'Vorräte',g:'Betriebe',b:'Bewohner',z:'Ziele',c:'Chronik'},lastT={k:'k',w:'v',b:'b',f:'z'};
+let ovGroup='w',showIntro=false;try{showIntro=localStorage.getItem('kd_intro')==='1'}catch(e){}
+const grpOf=t=>Object.keys(NAV).find(g=>NAV[g].t.includes(t));
+function navSync(){const op=$('ov').style.display==='flex';for(const b of document.querySelectorAll('#dock [data-nav]'))b.classList.toggle('on',op&&b.dataset.nav===ovGroup);$('bbtn').classList.toggle('on',$('bs').style.display==='flex')}
+function ovHead(){const g=NAV[ovGroup];$('ovh').textContent=g.n;$('ovseg').innerHTML=g.t.length>1?g.t.map(t=>`<button class="btn${t===ovTab?' on':''}" data-t="${t}">${TABN[t]}</button>`).join(''):'';$('ovi').style.display=ovTab==='k'?'none':'';$('ovi').classList.toggle('on',showIntro);navSync()}
+function openOv(t,keep){closeSheet();const g=grpOf(t),o=$('ov');if(!keep&&o.style.display==='flex'&&ovGroup===g){closeOv();return}ovGroup=g;ovTab=t;lastT[g]=t;o.style.display='flex';$('ovc').scrollTop=0;ovHead();ovRender()}
+function closeOv(){$('ov').style.display='none';navSync()}
+for(const b of document.querySelectorAll('#dock [data-nav]'))b.onclick=()=>openOv(lastT[b.dataset.nav]);
+$('ovseg').onclick=e=>{const t=e.target.closest('[data-t]');if(!t)return;ovTab=lastT[ovGroup]=t.dataset.t;$('ovc').scrollTop=0;ovHead();ovRender()};
+$('ovi').onclick=()=>{showIntro=!showIntro;try{localStorage.setItem('kd_intro',showIntro?'1':'0')}catch(e){}ovHead();$('ovc').__h='';ovRender()};
+$('ovx').onclick=closeOv;
 $('men').onclick=()=>{renderSync();$('menu').style.display='flex';$('nd').style.display='none';$('pvd').style.display='none';$('neu').style.display='';$('prv').style.display=hasPrev()?'':'none'};
 $('go').onclick=()=>{$('menu').style.display='none';try{localStorage.setItem('kleinesdorf_seen','1')}catch(e){}};
 let ndAt=0;const hasPrev=()=>{try{const v=localStorage.getItem('kleinesdorf1_prev');if(v&&!/^\{"v":5/.test(v)){localStorage.removeItem('kleinesdorf1_prev');return false}return!!v}catch(e){return false}};
@@ -1486,7 +1514,7 @@ let pvAt=0;$('prv').onclick=()=>{let info='';try{const d=JSON.parse(localStorage
 $('pvx').onclick=()=>{$('pvd').style.display='none';$('prv').style.display=''};
 $('pvn').onclick=()=>{if(Date.now()-pvAt<800)return;try{save();const cur=localStorage.getItem('kleinesdorf1'),pv=localStorage.getItem('kleinesdorf1_prev');if(!pv)return;noSave=true;localStorage.setItem('kleinesdorf1',pv);localStorage.setItem('kleinesdorf1_prev',cur);location.reload()}catch(e){toast('Zurückholen hat nicht geklappt')}};
 $('ndn').onclick=()=>{if(G.time>DAY&&Date.now()-ndAt<3000)return;try{save();localStorage.setItem('kleinesdorf1_prev',localStorage.getItem('kleinesdorf1'))}catch(e){}cancelPlace();G.sel=G.selS=G.follow=null;showInfo();newGame();V.syncAnimals();$('menu').style.display='none';$('nd').style.display='none';$('neu').style.display='';toast('Ankunft: Zelte aufgeschlagen – jetzt geht es los')};$('ndx').onclick=()=>{$('nd').style.display='none';$('neu').style.display=''};
-addEventListener('resize',()=>{V.resize();placePanels()});document.addEventListener('visibilitychange',()=>{if(document.hidden){save();syncPush()}});
+addEventListener('resize',()=>{V.resize();placePanels();if($('mapC')){$('ovc').innerHTML='';$('ovc').__h=''}if($('ov').style.display==='flex')ovRender()});document.addEventListener('visibilitychange',()=>{if(document.hidden){save();syncPush()}});
 
 /* ---------- Abgleich über ein privates GitHub-Gist ---------- */
 const SY={get(){try{return JSON.parse(localStorage.getItem('kd_sync'))||{}}catch(e){return{}}},set(o){try{localStorage.setItem('kd_sync',JSON.stringify(o))}catch(e){}}};
@@ -1521,12 +1549,12 @@ const hasB=t=>G.b.some(b=>!b.dead&&b.type===t),hasAll=(...t)=>t.every(hasB),nm=t
 const TUT=[
  {id:'lg',t:'Aus Zelten wird ein Lagerhaus',x:'Tippe auf das Zeltlager in der Mitte und dann auf <b>Ausbauen</b>. Ein festes Lagerhaus macht alle froher – und ohne es zieht niemand zu.',c:()=>(lager().lvl??1)>=1||!!lager().upg},
  {id:'wh',k:['wohnhaus'],t:'Ein eigenes Zuhause',x:'Im Lagerhaus können die Leute nur notdürftig schlafen. Tippe auf <b>Bauen</b> und wähle das <b>Wohnhaus</b> – dort bekommen Familien auch Kinder. Bau es nah ans Lager.',c:()=>hasB('wohnhaus')},
- {id:'hz',k:['holz'],t:'Holz für alles',x:'Tippe unten rechts auf <b>Bauen</b> und wähle den <b>Holzfäller</b>. Dann eine freie Stelle nah am Wald antippen und bestätigen.',c:()=>hasB('holz')},
+ {id:'hz',k:['holz'],t:'Holz für alles',x:'Tippe unten auf <b>Bauen</b> und wähle den <b>Holzfäller</b>. Dann eine freie Stelle nah am Wald antippen und bestätigen.',c:()=>hasB('holz')},
  {id:'sg',k:['saege'],t:'Bretter sägen',x:'Fast jedes Haus braucht Bretter. Das <b>Sägewerk</b> macht aus Holz Bretter – stell es zwischen Holzfäller und Lager.',c:()=>hasB('saege')},
  {id:'st',k:['stein'],t:'Steine brechen',x:'Für Wohnhäuser und Werkstätten braucht ihr Steine. Baue einen <b>Steinmetz</b> in die Nähe der grauen Felsen.',c:()=>hasB('stein')},
  {id:'es',k:['fischer','sammler','jaeger'],t:'Niemand soll hungern',x:'Eure Vorräte reichen nicht lange. Baue einen <b>Fischer</b> ans Wasser – oder eine <b>Sammlerin</b> bzw. einen <b>Jäger</b> an den Waldrand.',c:()=>hasB('fischer')||hasB('sammler')||hasB('jaeger')},
  {id:'ps',t:'Schau deinen Leuten zu',x:'Tippe auf eine Person. Du siehst, wie sie heißt, was sie gerade macht und was sie kann – und die Kamera folgt ihr.',c:()=>!!G.tf.s},
- {id:'ov',hl:'ovb',t:'Dein Dorf im Blick',x:'Tippe oben auf <b>Dorf</b> und dann auf <b>Ziele</b>. Dort siehst du, was dein Dorf für die nächste Stufe braucht.',c:()=>!!G.tf.z},
+ {id:'ov',hl:'nf',t:'Dein Dorf im Blick',x:'Tippe unten auf <b>Fortschritt</b>. Unter <b>Ziele</b> siehst du, was dein Dorf für die nächste Stufe braucht.',c:()=>!!G.tf.z},
  {id:'sp',hl:'spd',t:'Zeit vergeht',x:'Mit dem Knopf <b>1×</b> oben spielst du schneller (2×, 4×, 8×) oder machst Pause. Ein Tag ist eine Jahreszeit.',c:()=>!!G.tf.p},
  {id:'t2',t:'Auf zum Weiler',x:'Jetzt heißt es wachsen: genug Essen, freie Betten – dann kommen Kinder und ab und zu neue Leute.',p:()=>[G.s.length,10,'Einwohner'],c:()=>(G.tier||1)>=2},
  {id:'ex',k:['spaeher'],t:'Was liegt hinter dem Nebel?',x:'Rund um euer Tal liegt unbekanntes Land. Baue eine <b>Späherhütte</b> – der Späher zieht los und entdeckt Wälder, Seen, das Gebirge und manchmal einen Schatz.',c:()=>hasB('spaeher')},
@@ -1552,7 +1580,7 @@ function tutTick(){
  for(let i=0;i<Math.min(G.tut,TUT.length);i++)if(TUT[i].k&&!TUT[i].c()){G.tut=i;break}
  while(curTut()&&curTut().c()){toast(`Geschafft: ${curTut().t}`);G.tut++}
  const st=curTut(),el=$('tut');
- for(const id of['bbtn','ovb','spd'])$(id).classList.toggle('hl',!!(st&&tutOn()&&!dlgOn&&((st.hl===id)||(id==='bbtn'&&st.k&&$('bs').style.display!=='flex'&&!G.place))));
+ for(const id of['bbtn','nf','spd'])$(id).classList.toggle('hl',!!(st&&tutOn()&&!dlgOn&&((st.hl===id)||(id==='bbtn'&&st.k&&$('bs').style.display!=='flex'&&!G.place))));
  if(!st||!tutOn()||!G.tf.w||$('bs').style.display==='flex'||G.place){el.style.display='none';return}
  if(G.tut!==tutLast){tutLast=G.tut;tutOpen=true}
  const pr=st.p&&st.p(),h=`<div class="th" data-tt="1"><span>💡</span><b>${st.t}</b><small>Schritt ${G.tut+1}/${TUT.length} ${tutOpen?'▴':'▾'}</small></div>`+(tutOpen?`<p>${st.x}</p>${pr?`<p style="color:var(--mut);font-size:13.5px">${Math.min(pr[0],pr[1])} von ${pr[1]} ${pr[2]}</p><div class="pb"><i style="width:${Math.min(100,pr[0]/pr[1]*100)}%"></i></div>`:''}<div class="row"><button class="btn" data-tt="2">Einklappen</button><button class="btn" data-tt="3">Tipps aus</button></div>`:'');
@@ -1588,7 +1616,7 @@ function uiTick(){try{if(!G)return;if(!G.tf)G.tf={};if(!G.hn)G.hn=[];if(G.tut==n
  tutTick();hintTick()}catch(e){console.error(e)}}
 updTgl();setInterval(uiTick,800);
 const INTRO={k:'Dein Dorf von oben. Tippe irgendwo hin – die Kamera fliegt sofort dorthin.',v:'Alles, was dein Dorf besitzt. Rot heißt: davon ist nichts mehr da. Mit „Transport“ sagst du den Trägern, was zuerst dran ist.',g:'Welche Betriebe laufen – und wo es hakt. Tippe ein Gebäude an, um direkt hinzuspringen.',b:'Jeder hier hat einen Namen und eine Geschichte. Tippe jemanden an und folge ihm durch seinen Tag.',z:'Was dein Dorf als Nächstes schaffen kann. Jede neue Dorfstufe schaltet neue Gebäude frei – und fertige Ziele bringen Belohnungen.',c:'Das Tagebuch deines Dorfes: Geburten, Hochzeiten, Feste und große Momente.'};
-let bc=0;setInterval(()=>{hud();refreshBar();if($('ov').style.display==='flex')ovRender();if(G.sel||G.selS)showInfo();const nb=G.b.filter(b=>b.built&&!b.dead).length;if(nb!==bc){bc=nb;V.syncAnimals()}},400);
+let bc=0;setInterval(()=>{hud();refreshBar();navSync();if($('ov').style.display==='flex')ovRender();if(G.sel||G.selS)showInfo();const nb=G.b.filter(b=>b.built&&!b.dead).length;if(nb!==bc){bc=nb;V.syncAnimals()}},400);
 setInterval(save,10000);
 if(canSync){if(SY.get().id)syncPull().catch(e=>{syncErr=e.message});setInterval(()=>{if(!SY.get().id)return;if(!pulled)syncPull().catch(e=>{syncErr=e.message});else syncPush()},60000)}
 try{if(sessionStorage.getItem('kd_pulled')){sessionStorage.removeItem('kd_pulled');setTimeout(()=>toast('Neuester Spielstand aus der Cloud geladen'),1200)}}catch(e){}
