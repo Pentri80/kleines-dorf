@@ -204,7 +204,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 72</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 73</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -301,7 +301,7 @@ function mkB(type,x,y,built,lvl=1){const b={ix:G.b.length,lvl,upg:null,type,x,y,
 function occupy(b,on){for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++)occ[(b.y+dy)*W+b.x+dx]=on?b.ix+1:0;door[(b.y+2)*W+b.x+1]=on?1:0;yardRebuild()}
 const yard=new Int16Array(N),NOYARD={lager:1,brunnen:1,friedhof:1,markt:1,erzmine:1};var PLOTD=true;
 function yardRebuild(){yard.fill(0);if(!G||!G.b)return;for(const b of G.b){if(b.dead||NOYARD[b.type])continue;for(let dy=-1;dy<=2;dy++)for(let dx=-1;dx<=2;dx++){if(dx>=0&&dx<=1&&dy>=0&&dy<=1)continue;const x=b.x+dx,y=b.y+dy;if(x<0||y<0||x>=W||y>=H)continue;const i=y*W+x;if(yard[i]||occ[i]||door[i]||water[i]||isMt(i)||field[i]>=0||rock[i]||ore[i])continue;yard[i]=b.ix+1}}fenceRebuild();PLOTD=true}
-const fenceE=new Uint8Array(N),FDIR=[[0,-1,1,2],[0,1,2,1],[-1,0,4,8],[1,0,8,4]],FEDGE=new Map();
+const GATE=new Map(),fenceE=new Uint8Array(N),FDIR=[[0,-1,1,2],[0,1,2,1],[-1,0,4,8],[1,0,8,4]],FEDGE=new Map();
 function ftOf(b){const r=rngF(b.x*7919+b.y*104729+b.type.length*31+7),home=b.type==='wohnhaus'||b.type==='schule';return home?['latte','latte','latte','zaun','zaun','hecke','hecke','stein'][r()*8|0]:['offen','offen','offen','zaun','zaun','zaun','hecke','stein'][r()*8|0]}
 function fenceRebuild(){fenceE.fill(0);FEDGE.clear();if(!G||!G.b)return;
  const fenced=b=>b&&!b.dead&&b.built&&!NOYARD[b.type]&&ftOf(b)!=='offen';
@@ -310,8 +310,11 @@ function fenceRebuild(){fenceE.fill(0);FEDGE.clear();if(!G||!G.b)return;
    for(let k=0;k<4;k++){const[ex,ey]=FDIR[k],nx=x+ex,ny=y+ey,j=nx<0||ny<0||nx>=W||ny>=H?-1:ny*W+nx;if(own(j))continue;
     if(j>=0&&yard[j]){const o=G.b[yard[j]-1];if(fenced(o)&&o.ix<b.ix)continue}
     E.push([i,k,j]);if(j>=0&&!yard[j]&&pass(j)&&!door[j])cand.push([i,k,j])}}
-  const out=dt+W,dOk=dt+W<N&&pass(out)&&!(yard[out]&&fenced(G.b[yard[out]-1]));
-  if(!dOk&&cand.length){const dx0=b.x+1.5,dy0=b.y+2.5,d=([i])=>Math.hypot(i%W+.5-dx0,(i/W|0)+.5-dy0);cand.sort((a,c)=>d(a)-d(c));const g=cand[0];const gi=E.findIndex(e=>e[0]===g[0]&&e[1]===g[1]);if(gi>=0)E.splice(gi,1)}
+  {const j=dt+W;if(j<N&&!own(j)&&!(yard[j]&&fenced(G.b[yard[j]-1]))){E.push([dt,1,j]);if(pass(j)&&!yard[j]&&!door[j])cand.push([dt,1,j])}}
+  if(cand.length){const L=G.b.find(x=>!x.dead&&x.type==='lager'),tx=L?L.x+1.5:W/2,ty=L?L.y+3.5:H/2,dx0=b.x+1.5,dy0=b.y+3.5,
+    sc=([,,j])=>{const x=j%W+.5,y=(j/W|0)+.5;return Math.hypot(x-tx,y-ty)+.6*Math.hypot(x-dx0,y-dy0)-(wear[j]>=100?6:0)},key=e=>e[0]*4+e[1];
+   let best=cand[0];for(const c of cand)if(sc(c)<sc(best))best=c;const old=GATE.get(b.ix),oc=cand.find(c=>key(c)===old);if(oc&&sc(oc)<=sc(best)+1.5)best=oc;
+   GATE.set(b.ix,key(best));const gi=E.findIndex(e=>e[0]===best[0]&&e[1]===best[1]);if(gi>=0)E.splice(gi,1)}
   FEDGE.set(b.ix,E)}
  for(const E of FEDGE.values())for(const[i,k,j]of E){fenceE[i]|=FDIR[k][2];if(j>=0)fenceE[j]|=FDIR[k][3]}}
 function canPlace(x,y){
@@ -557,7 +560,7 @@ function* doBuild(s,site){const so=siteOf(site);if(!so)return;const st=so.o,tot=
  s.anim=null;s.role=null;s.tx=null;st.builder=null;
  if(site.dead||st.prog<1-1e-4)return;
  if(!up&&!site.built&&site.reloc&&finishMove(site)){}
- else if(!up&&!site.built){site.built=true;site.prog=1;yardRebuild();V.builtB(site);toast(B[site.type].n+' ist fertig');chron(B[site.type].n+' fertig gebaut')}
+ else if(!up&&!site.built){site.built=true;site.prog=1;site.bt=G.time;yardRebuild();V.builtB(site);toast(B[site.type].n+' ist fertig');chron(B[site.type].n+' fertig gebaut')}
  else if(up&&site.upg===st){site.lvl=st.L;site.upg=null;V.rebuild(site);V.chips(site.x+1,1,site.y+1,'#e2b664',24);toast(site.type==='lager'&&st.L===1?'Das Lagerhaus steht – Schluss mit Zelten!':`${B[site.type].n} auf Stufe ${st.L} ausgebaut`)}}
 const bName=b=>b.type==='lager'&&(b.lvl||0)<1?'Lagerplatz':B[b.type].n;
 function* carrierAI(s){
@@ -754,17 +757,17 @@ function update(dt){G.tk=(G.tk||0)+1;
  {const wi=season()===3;for(let i=0;i<N;i++){if(tree[i]>0&&tree[i]<1)tree[i]=Math.min(1,tree[i]+dt/(wi?440:110));if(field[i]===1&&!wi&&(fieldG[i]+=dt/60)>=1)field[i]=2}}
  for(const s of G.s){const j=s.job;if(j!=='kind'&&j!=='rentner'){s.xp=s.xp||{};const act=j==='traeger'?(s.task||s.carry||s.role==='bau'):!nightNow()&&s.act!=='schläft'&&!/Gasthaus|schlafen/.test(s.act);if(act){const o=s.xp[j]||0,n=Math.min(1,o+dt*(1+.5*(s.edu||0))/(j==='traeger'?28000:24800));s.xp[j]=n;if(LVL(o)!==LVL(n))toast(`${s.name} ist jetzt ${LVL(n)==='Meister'?(s.f?'Meisterin':'Meister'):LVL(n)==='Geselle'?(s.f?'Gesellin':'Geselle'):'Lehrling'} – ${JOBN[j][s.f?1:0]}`)}for(const k in s.xp)if(k!==j&&s.xp[k]>0&&!(s.multi&&G.b.some(b=>b.worker===s&&b.type===k)))s.xp[k]=Math.max(0,s.xp[k]-dt/60000)}
   if(s.pending&&!s.task)applyJob(s,s.pending);const ox=s.x,oy=s.y;const r=s.ai.next(dt);if(s.x!==ox||s.y!==oy){s.vx=s.x-ox;s.vy=s.y-oy}if(r.done){s.job=jobFor(s);s.inside=false;s.ai=aiFor(s)}}
- G.acc+=dt;if(G.acc<.5)return;const st=G.acc;G.acc=0;updFull();
+ G.acc+=dt;if(G.acc<.5)return;const st=G.acc;G.acc=0;updFull();G.gateT=(G.gateT||0)+st;if(G.gateT>40){G.gateT=0;const g0=[...GATE].join();fenceRebuild();if([...GATE].join()!==g0)PLOTD=true}
  for(let i=0;i<N;i++)if(wear[i]>0)wear[i]=Math.max(0,wear[i]*.9994-.015);
  life(st);
  const car=G.s.filter(s=>s.job==='traeger'&&!s.fixed&&!s.pending),free=car.filter(s=>!s.task&&!s.carry),ret=G.s.filter(s=>s.job==='rentner'&&s.age<75),keep=Math.min(3,G.b.filter(b=>!b.dead&&(!b.built||b.upg)).length);
  const FOOD=['fischer','bauer','muehle','brunnen','baecker','schweine','metzger'],low=G.hungry||foodSum()<G.s.length/2;
  const TL=['erzmine','schmied','werkzeug'],tlow=G.stock.Werkzeug<2,pr=b=>(low&&FOOD.includes(b.type)?2:0)+(tlow&&TL.includes(b.type)?1:0);const need=G.b.filter(b=>!b.dead&&b.built&&B[b.type].w&&b.worker==null).sort((a,c)=>pr(c)-pr(a));
  for(const b of need){let s=null;
-  if((b.type==='schule'||b.type==='kirche')&&ret.length)s=ret.pop();else{if(car.length<=keep||!free.length){const w=sharePartner(b);if(w){shareInto(b,w);toast(`${w.name} übernimmt zusätzlich ${B[b.type].n} – Kettenarbeit`)}else b.note='Gerade niemand frei – übernimmt jemand, sobald das Dorf wächst';continue}const ht=x=>((x.tools||[]).includes(b.type)?2:0)+(G.s.some(r=>r.home===b.ix&&kin(r,x))?10:0);free.sort((a,c)=>ht(a)+xpOf(a,b.type)-ht(c)-xpOf(c,b.type));s=free[free.length-1];
+  if((b.type==='schule'||b.type==='kirche')&&ret.length)s=ret.pop();else{if(!free.length){const w=sharePartner(b);if(w){shareInto(b,w);toast(`${w.name} übernimmt zusätzlich ${B[b.type].n} – Kettenarbeit`)}else b.note='Gerade niemand frei – übernimmt jemand, sobald das Dorf wächst';continue}const ht=x=>((x.tools||[]).includes(b.type)?2:0)+(G.s.some(r=>r.home===b.ix&&kin(r,x))?10:0);free.sort((a,c)=>ht(a)+xpOf(a,b.type)-ht(c)-xpOf(c,b.type));s=free[free.length-1];
    free.pop();car.splice(car.indexOf(s),1)}b.note='';
   s.job=b.type;s.anim=null;s.tx=null;s.act='geht zur neuen Arbeit';b.worker=s;s.ai=workerAI(s,b);{const o=G.s.find(r=>r!==s&&r.home===b.ix&&kin(r,s));if(o){toast(`${s.name} übernimmt ${B[b.type].n} der Familie`);chron(`${s.name} übernimmt ${B[b.type].n} der Familie`)}}}
- {const fr=G.s.filter(x=>x.job==='traeger'&&!x.fixed&&!x.pending&&!x.task&&!x.carry);if(fr.length>keep){const sh=G.b.find(b=>!b.dead&&b.built&&b.worker&&b.worker.multi&&b!==b.worker.wb0);if(sh){const ow=sh.worker,s=fr[0];sh.worker=null;sh.working=false;if(ow.ri!=null){resv[ow.ri]=0;ow.ri=null}ow.ai=multiAI(ow);s.job=sh.type;s.act='übernimmt '+B[sh.type].n;sh.worker=s;s.ai=workerAI(s,sh);toast(`${s.name} übernimmt ${B[sh.type].n} – ${ow.name} wird entlastet`)}}}
+ {const fr=G.s.filter(x=>x.job==='traeger'&&!x.fixed&&!x.pending&&!x.task&&!x.carry);if(fr.length){const sh=G.b.find(b=>!b.dead&&b.built&&b.worker&&b.worker.multi&&b!==b.worker.wb0);if(sh){const ow=sh.worker,s=fr[0];sh.worker=null;sh.working=false;if(ow.ri!=null){resv[ow.ri]=0;ow.ri=null}ow.ai=multiAI(ow);s.job=sh.type;s.act='übernimmt '+B[sh.type].n;sh.worker=s;s.ai=workerAI(s,sh);toast(`${s.name} übernimmt ${B[sh.type].n} – ${ow.name} wird entlastet`)}}}
  if(keep&&!G.s.some(x=>x.job==='traeger'&&x.age>=15)&&!G.s.some(x=>x.pending==='traeger')){const cand=G.s.filter(x=>!x.fixed&&!x.pending&&x.age>=15&&x.age<60&&myB(x).length),sc=x=>myB(x).reduce((a,b)=>a+(FOOD.includes(b.type)?(low?20:5):0)+(b.type==='foerster'?-2:0),0)+xpOf(x)*2;cand.sort((a,c)=>sc(a)-sc(c));const w=cand[0];if(w){const bs=myB(w).map(b=>B[b.type].n).join(', ');if(w.task)w.pending='traeger';else applyJob(w,'traeger');w.multi=false;toast(`${w.name} hilft auf der Baustelle – ${bs} wird mitbetreut`)}}
  for(const w of G.s){if(hasTool(w)||w.job==='traeger'||w.job==='rentner'||w.job==='kind')continue;if(G.stock.Werkzeug-G.lres.Werkzeug<=0)break;G.stock.Werkzeug--;w.tools=(w.tools||[]).concat(w.job);toast(`${w.name} bekommt ${TOOLN[w.job]} – jetzt doppelt so schnell`);break}
  const eat=G.s.reduce((a,s)=>a+(s.age<10?.5:1),0);G.foodAcc+=eat*st/200;
@@ -1202,7 +1205,7 @@ function plotGeo(b){const own=i=>i>=0&&(yard[i]===b.ix+1||occ[i]===b.ix+1||i===(
  const used=new Set();let c=0;for(const i of tiles){if(c>=n)break;if(tree[i]>0||wear[i]>100)continue;let key;for(let t=0;t<6;t++){key=pool[r()*pool.length|0];if(!used.has(key)||t===5)break}used.add(key);c++;
   const x=i%W+.5,z=(i/W|0)+.5,ry=r()*6.28;for(const p of ITEM[key](r)){const cs=Math.cos(ry),sn=Math.sin(ry),px=p.x*cs-p.z*sn,pz=p.x*sn+p.z*cs;parts.push(Object.assign({},p,{x:px+x-(b.x+1),z:pz+z-(b.y+1),y:p.y+hAt(x,z)-by,ry:(p.ry||0)-ry}))}}
  return parts.length?merge(parts):null}
-function plots(){PLOTD=false;for(const[b,m]of bm){if(m.plot){bG.remove(m.plot);m.plot.geometry.dispose();m.plot=null}if(!b.built||b.dead||NOYARD[b.type])continue;const g=plotGeo(b);if(!g)continue;const pm=mesh(g,vc,true,.01);pm.position.set(b.x+1,hAt(b.x+1,b.y+1),b.y+1);pm.raycast=()=>{};bG.add(pm);m.plot=pm}}
+function plots(){PLOTD=false;for(const[b,m]of bm){if(m.plot){bG.remove(m.plot);m.plot.geometry.dispose();m.plot=null}if(!b.built||b.dead||NOYARD[b.type])continue;const g=plotGeo(b);if(!g)continue;const pm=mesh(g,vc,true,.01);pm.position.set(b.x+1,hAt(b.x+1,b.y+1),b.y+1);pm.raycast=()=>{};bG.add(pm);m.plot=pm;if(m.pg==null)m.pg=b.bt!=null&&G.time-b.bt<60?0:1;if(m.pg<1)pm.scale.set(1,.02+.98*(1-Math.pow(1-m.pg,3)),1)}}
 function graves(b){const m=bm.get(b);if(!m)return;if(!m.gr){m.gr=new TH.Group();m.g.add(m.gr)}m.gr.clear();for(let k=0;k<Math.min(b.graves||0,12);k++){const g=mesh(graveGeo,vc,true,.01);g.position.set(-.6+(k%4)*.4,0,-.35+Math.floor(k/4)*.42);m.gr.add(g)}}
 function rebuild(b){const m=bm.get(b);if(!m)return;bG.remove(m.g);if(m.plot)bG.remove(m.plot);PLOTD=true;if(m.ss)bG.remove(m.ss);if(m.sc)bG.remove(m.sc,m.pile);if(m.usc)bG.remove(m.usc);bm.delete(b);addB(b);if(b.graves)graves(b)}
 function addB(b){const m=model(b.type,b.lvl??1),y=hAt(b.x+1,b.y+1);m.g.position.set(b.x+1,y,b.y+1);m.st.userData.b=b;bG.add(m.g);m.y=y;
@@ -1261,7 +1264,7 @@ let lastDeco=0,lastTer=0,smokeT=0;
 let ringG=null,ringK='';
 function setRings(on){if(ringG){world.remove(ringG);ringG=null}if(!on)return;ringG=new TH.Group();const gm=new TH.MeshBasicMaterial({color:0xe2b664,transparent:true,opacity:.55,depthWrite:false}),rm=new TH.MeshBasicMaterial({color:0xd9534f,transparent:true,opacity:.8,depthWrite:false});
  for(const b of G.b){if(b.dead||!b.built)continue;const cx=b.x+1,cz=b.y+1;if(isSt(b)){const g=new TH.RingGeometry(11.6,12,64);g.rotateX(-Math.PI/2);const m=new TH.Mesh(g,gm);m.position.set(cx,hAt(cx,cz)+.25,cz);ringG.add(m)}else if(bwt(b)&&stDist(b.x,b.y)>12){const g=new TH.RingGeometry(1.15,1.35,32);g.rotateX(-Math.PI/2);const m=new TH.Mesh(g,rm);m.position.set(cx,hAt(cx,cz)+.12,cz);ringG.add(m)}}world.add(ringG)}
-function frame(t,dt){applySeason(t,dt);if(FOGD){FOGD=false;updFog();decoDirty=true;poiMeshes()}if(PLOTD){plots();V&&(V.terrDirty=true)}{const k=G&&G.place==='scheune'?'s'+G.b.length:'';if(k!==ringK){ringK=k;setRings(!!k)}}
+function frame(t,dt){applySeason(t,dt);for(const[,m]of bm)if(m.plot&&m.pg<1){m.pg=Math.min(1,m.pg+Math.min(dt,.05)/2.5);m.plot.scale.set(1,.02+.98*(1-Math.pow(1-m.pg,3)),1)}if(FOGD){FOGD=false;updFog();decoDirty=true;poiMeshes()}if(PLOTD){plots();V&&(V.terrDirty=true)}{const k=G&&G.place==='scheune'?'s'+G.b.length:'';if(k!==ringK){ringK=k;setRings(!!k)}}
  if(G.follow&&!G.follow.inside){cam.tx+=(G.follow.x/T-cam.tx)*.08;cam.tz+=(G.follow.y/T-cam.tz)*.08}
  placeCam();light();
  if(t-lastDeco>.5||decoDirty){lastDeco=t;decoDirty=false;updDeco()}
