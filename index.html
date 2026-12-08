@@ -42,7 +42,7 @@ h3{font-size:18px;color:var(--gold)}
 #res{display:flex;gap:2px 10px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;grid-column:1/-1;grid-row:2}
 #res::-webkit-scrollbar{display:none}
 #y1{grid-column:1/-1;display:none;gap:12px;align-items:center;font-size:12.5px;font-weight:700;color:var(--mut);cursor:pointer;padding-top:1px}
-#y1 .yb{flex:1;display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}#y1 .yb i{flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;display:block;min-width:30px}#y1 .yb i b{display:block;height:100%;background:var(--bad);transition:width .4s}#y1 .yb.ok i b{background:var(--good)}#y1 .yb.ok{color:var(--good)}
+#y1 .yb{flex:1;display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}#y1 .yb img{width:20px;height:20px;flex:none}#y1 .yb i{flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;display:block;min-width:30px}#y1 .yb i b{display:block;height:100%;background:var(--bad);transition:width .4s}#y1 .yb.ok i b{background:var(--good)}#y1 .yb.ok{color:var(--good)}
 .chip{flex:none;display:flex;align-items:center;gap:3px;font-weight:700;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums;min-height:26px}
 .chip img{width:20px;height:20px}
 .chip.low{color:var(--bad)}
@@ -207,7 +207,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 77</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 78</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -1348,7 +1348,13 @@ function drawGood(c,g,x,y){c.save();c.translate(x,y);
  case'Schwein':ell(c,0,1,5.5,3.6,'#f2a3a8');ell(c,5,0,2.3,2,'#f2a3a8');ell(c,6.6,.3,1,1,'#d9858c');ell(c,4.5,-.8,.5,.5,'#222');poly(c,'#e48b93',[3,-2,4,-4.5,5,-2]);break;}
  c.restore()}
 let icons={};const gicons={};
-function mkIcons(){icons=window.__icons=V.icons(Object.keys(B).filter(k=>k!=='lager'));for(const g of GOODS){const c0=document.createElement('canvas');c0.width=44;c0.height=44;const c=c0.getContext('2d');c.scale(2.6,2.6);drawGood(c,g,8.5,8.5);gicons[g]=c0.toDataURL()}}
+function mkIcons(){icons=window.__icons=V.icons(Object.keys(B).filter(k=>k!=='lager'));for(const g of GOODS){const c0=document.createElement('canvas');c0.width=44;c0.height=44;const c=c0.getContext('2d');c.scale(2.6,2.6);drawGood(c,g,8.5,8.5);gicons[g]=c0.toDataURL()}
+ {const c0=document.createElement('canvas');c0.width=44;c0.height=44;const c=c0.getContext('2d');c.scale(2.6,2.6);
+  c.strokeStyle='#8a5a2b';c.lineWidth=1.3;c.beginPath();c.arc(8.5,9.5,6,Math.PI*1.05,Math.PI*1.95);c.stroke();
+  const it=(g,x,y,k)=>{c.save();c.translate(x,y);c.scale(k,k);drawGood(c,g,0,0);c.restore()};it('Beeren',8.5,7.6,.5);it('Brot',5.6,9.3,.55);it('Fisch',11.4,9,.5);
+  c.beginPath();c.moveTo(1.8,10);c.lineTo(15.2,10);c.lineTo(13.6,16);c.lineTo(3.4,16);c.closePath();c.fillStyle='#b9824a';c.fill();
+  c.strokeStyle='#7a4f24';c.lineWidth=.6;for(const y of[12,14]){c.beginPath();c.moveTo(2.4+(y-10)*.27,y);c.lineTo(14.6-(y-10)*.27,y);c.stroke()}for(let x=4;x<=13;x+=3){c.beginPath();c.moveTo(x,10);c.lineTo(x+(x<8.5?.4:-.4),16);c.stroke()}
+  c.fillStyle='#d4a066';c.fillRect(1.6,9.4,13.8,1.3);gicons.Korb=c0.toDataURL()}}
 const costHtml=c=>`<span class="cost">${Object.entries(c).map(([g,v])=>`<span class="${G.stock[g]<v?'miss':''}"><img src="${gicons[g]}" alt="">${v} <small class="cn">${gN(g)}</small></span>`).join('')}</span>`;
 const CATS=[['Jagen & Sammeln',['jaeger','sammler','fischer','spaeher']],['Wohnen & Versorgung',['wohnhaus','brunnen','scheune']],['Holz & Stein',['holz','foerster','saege','stein']],['Ackerbau & Viehzucht',['bauer','muehle','baecker','schweine','metzger','brauerei','imker']],['Gemeinschaft',['schule','gasthaus','kirche','friedhof','heiler']],['Metall & Werkzeug',['geologe','erzmine','schmied','werkzeug']],['Handel & Handwerk',['markt','schaefer','weber']]];
 function buildBar(){$('bbtn').onclick=()=>{if($('bs').style.display==='flex'){closeSheet();navSync();return}$('ov').style.display='none';$('info').style.display='none';G.sel=G.selS=null;$('bs').style.display='flex';bsH='';refreshBar();navSync();const hc=$('bsc').querySelector('.card.hl');if(hc)hc.scrollIntoView({block:'center'})};$('bsx').onclick=closeSheet;
@@ -1581,7 +1587,7 @@ const TUT=[
  {id:'hz',k:['holz'],t:'Holz für alles',x:'Tippe unten auf <b>Bauen</b> und wähle den <b>Holzfäller</b>. Dann eine freie Stelle nah am Wald antippen und bestätigen.',c:()=>hasB('holz')},
  {id:'ps',t:'Schau deinen Leuten zu',x:'Tippe auf eine Person. Du siehst, wie sie heißt, was sie gerade macht und was sie kann – und die Kamera folgt ihr.',c:()=>!!G.tf.s},
  {id:'sp',hl:'spd',t:'Zeit vergeht',x:'Mit dem Knopf <b>1×</b> oben spielst du schneller (2×, 4×, 8×) oder machst Pause. Ein Tag ist eine Jahreszeit.',c:()=>!!G.tf.p},
- {id:'y1s',t:'Vorräte anlegen',x:'Sommer und Herbst sind zum Sammeln da. Oben siehst du den <b>Wintervorrat</b>: Fülle beide Balken – 🍖 Essen und 🪵 Brennholz. Tipp: Unter <b>Wirtschaft</b> Essen und Holz auf „↑ hoch“ stellen.',p:()=>[(foodSum()>=winterNeed()?1:0)+(G.stock.Holz>=woodNeed()?1:0),2,'Balken voll'],c:()=>(foodSum()>=winterNeed()&&G.stock.Holz>=woodNeed())||season()===3||G.time>=YEAR},
+ {id:'y1s',t:'Vorräte anlegen',x:'Sommer und Herbst sind zum Sammeln da. Oben siehst du den <b>Wintervorrat</b>: Fülle beide Balken – Essen (Korb) und Brennholz. Tipp: Unter <b>Wirtschaft</b> Essen und Holz auf „↑ hoch“ stellen.',p:()=>[(foodSum()>=winterNeed()?1:0)+(G.stock.Holz>=woodNeed()?1:0),2,'Balken voll'],c:()=>(foodSum()>=winterNeed()&&G.stock.Holz>=woodNeed())||season()===3||G.time>=YEAR},
  {id:'ov',hl:'nf',t:'Dein Dorf im Blick',x:'Tippe unten auf <b>Fortschritt</b>. Unter <b>Ziele</b> siehst du, was dein Dorf für die nächste Stufe braucht.',c:()=>!!G.tf.z},
  {id:'y1w',t:'Den ersten Winter überstehen',x:'Jetzt heißt es durchhalten! Behalte die Balken oben im Blick. Kommt dein Dorf ohne Hunger und Kälte durch, gibt es im Frühling eine <b>🥇 Gold-Medaille</b> – und ein Fest.',c:()=>G.time>=YEAR||(G.medals||[]).length>0},
  {id:'lg',t:'Aus Zelten wird ein Lagerhaus',x:'Ihr habt den ersten Winter geschafft! Jetzt beginnt der Ausbau: Tippe auf das Zeltlager in der Mitte und dann auf <b>Ausbauen</b>. Ein festes Lagerhaus macht alle froher – und ohne es zieht niemand zu.',c:()=>(lager().lvl??1)>=1||!!lager().upg},
@@ -1644,7 +1650,7 @@ const HINTS=[
 function hintTick(){if(dlgOn||!tutOn()||!G.tf.w||G.place)return;for(const H of HINTS){if(G.hn.includes(H.id))continue;const v=H.c();if(v){G.hn.push(H.id);dlg(H.h(v),'Verstanden');return}}}
 function y1Tick(){const el=$('y1'),sn=season(),show=G.time<YEAR||sn>=2;if(!show){if(el.style.display!=='none'){el.style.display='none';placePanels()}return}
  const f=foodSum(),fn=winterNeed(),w=G.stock.Holz,wn=woodNeed(),bar=(ic,v,n)=>`<span class="yb${v>=n?' ok':''}">${ic}<i><b style="width:${Math.min(100,Math.round(v/Math.max(1,n)*100))}%"></b></i>${v}/${n}</span>`;
- const h=`<span>${sn===3?'❄️ Durchhalten':'❄️ Wintervorrat'}</span>`+bar('🍖',f,fn)+bar('🪵',w,wn);if(el.__h!==h){el.__h=h;el.innerHTML=h}if(el.style.display!=='flex'){el.style.display='flex';placePanels()}}
+ const h=`<span>${sn===3?'❄️ Durchhalten':'❄️ Wintervorrat'}</span>`+bar(`<img src="${gicons.Korb}" alt="Essen">`,f,fn)+bar(`<img src="${gicons.Holz}" alt="Holz">`,w,wn);if(el.__h!==h){el.__h=h;el.innerHTML=h}if(el.style.display!=='flex'){el.style.display='flex';placePanels()}}
 function uiTick(){try{if(!G)return;y1Tick();if(G.medQ&&!dlgOn){const m=G.medQ;G.medQ=0;const first=(G.medals||[]).length===1;dlg(`<div class="big">${MEDN[m].split(' ')[0]}</div><h2>Winter überstanden!</h2><p>Medaille: <b>${MEDN[m]}</b> – ${MEDD[m]}.</p>${m<3?`<p>${m===1?'Nächstes Mal mehr Essen einlagern – dann gibt es Silber.':'Für Gold: genug Brennholz und am Ende noch Vorrat übrig.'}</p>`:''}${first?'<p>Das ganze Dorf feiert das <b>Frühlingsfest</b> – und es hat sich herumgesprochen: Eine neue Familie zieht zu! Jetzt beginnt der Ausbau.</p>':''}`,'Weiter')}if(!G.tf)G.tf={};if(!G.hn)G.hn=[];if(G.tut==null)G.tut=-1;
  if(G.tut>=0&&!G.tf.w&&!dlgOn&&tutOn())welcome();else if(!G.tf.w&&!tutOn())G.tf.w=1;
  if(G.lvQ){const t=G.lvQ;G.lvQ=0;levelUp(t)}
