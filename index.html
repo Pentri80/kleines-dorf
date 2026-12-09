@@ -207,7 +207,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 79</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 80</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -751,6 +751,17 @@ function life(st){const dy=(G.time-G.lastT)/YEAR;G.lastT=G.time;
  seasonal(st);checkTier();if(G.cold)Hh-=10;if(G.clothed)Hh+=5;if(festOn())Hh+=12;Hh-=Math.min(10,2*G.s.filter(x=>x.sick>0).length);
  checkGoals();if(dayN()!==G.warnD&&hour()>8){G.warnD=dayN();if(G.s.length&&famInfo().warn)toast('Achtung: Das Dorf vergreist – siehe Dorf → Ziele')}}
 
+function bestSwap(){const ok=x=>x&&x.age>=15&&x.age<65&&!x.fixed&&!x.pending&&!x.task&&!x.carry&&!x.multi&&x.job!=='kind'&&x.job!=='rentner'&&!(x.swT>G.time);
+ let best=null,bg=.2;
+ for(const b of G.b){if(b.dead||!b.built||!B[b.type].w||!b.worker)continue;const w=b.worker,t=b.type;if(!ok(w)||w.job!==t||myB(w).length!==1)continue;
+  for(const c of G.s){if(c===w||!ok(c))continue;const xc=xpOf(c,t);if(xc<xpOf(w,t)+.2)continue;const cb=myB(c);
+   if(c.job==='traeger'&&!cb.length){const g=xc-xpOf(w,t);if(g>bg){bg=g;best=[b,c,null]}}
+   else if(cb.length===1&&c.job===cb[0].type){const ob=cb[0],g=xc+xpOf(w,ob.type)-xpOf(w,t)-xpOf(c,ob.type);if(g>bg){bg=g;best=[b,c,ob]}}}}
+ if(!best)return;const[b,c,ob]=best,w=b.worker;
+ const go=(x,bb)=>{x.job=bb.type;bb.worker=x;x.anim=null;x.tx=null;x.act='geht zur neuen Arbeit';x.ai=workerAI(x,bb)};
+ relWorker(w);relWorker(c);go(c,b);if(ob)go(w,ob);else{w.job=jobFor(w);w.ai=aiFor(w);w.act='wartet auf Arbeit'}
+ c.swT=w.swT=G.time+DAY;const L=LVL(xpOf(c,b.type)),lv=L==='Meister'?(c.f?'Meisterin':'Meister'):L==='Geselle'?(c.f?'Gesellin':'Geselle'):'Lehrling';
+ const msg=`${c.name} wechselt zu ${B[b.type].n} – dort ${c.f?'ist sie':'ist er'} ${lv}`+(ob?`. ${w.name} übernimmt ${B[ob.type].n}`:'');toast(msg);chron(msg)}
 function relWorker(s){if(s.ri!=null){resv[s.ri]=0;s.ri=null}for(const b of G.b)if(b.worker===s){b.worker=null;b.working=false}if(s.carry){G.stock[s.carry]++;s.carry=null}s.anim=null;s.tx=null}
 function applyJob(s,t){s.pending=null;relWorker(s);if(t==='traeger'||t.dead){s.job=jobFor(s);s.ai=aiFor(s);s.act='wartet auf Arbeit'}else{if(t.worker&&t.worker!==s){const o=t.worker;relWorker(o);o.job=jobFor(o);o.ai=aiFor(o);o.fixed=false;toast(`${o.name} wird wieder ${o.f?'Trägerin':'Träger'}`)}s.job=t.type;t.worker=s;s.act='geht zur neuen Arbeit';s.ai=workerAI(s,t)}}
 function requestJob(s,t){s.multi=false;if(t!=='traeger'&&!hasTool(s,t.type)&&G.stock.Werkzeug-G.lres.Werkzeug>0){G.stock.Werkzeug--;s.tools=(s.tools||[]).concat(t.type)}s.fixed=true;if(t!=='traeger'){if(t.worker&&t.worker!==s){const o=t.worker;relWorker(o);o.fixed=false;o.job=jobFor(o);o.ai=aiFor(o)}t.worker=s}
@@ -761,7 +772,7 @@ function update(dt){G.tk=(G.tk||0)+1;
  {const wi=season()===3;for(let i=0;i<N;i++){if(tree[i]>0&&tree[i]<1)tree[i]=Math.min(1,tree[i]+dt/(wi?440:110));if(field[i]===1&&!wi&&(fieldG[i]+=dt/60)>=1)field[i]=2}}
  for(const s of G.s){const j=s.job;if(j!=='kind'&&j!=='rentner'){s.xp=s.xp||{};const act=j==='traeger'?(s.task||s.carry||s.role==='bau'):!nightNow()&&s.act!=='schläft'&&!/Gasthaus|schlafen/.test(s.act);if(act){const o=s.xp[j]||0,n=Math.min(1,o+dt*(1+.5*(s.edu||0))/(j==='traeger'?28000:24800));s.xp[j]=n;if(LVL(o)!==LVL(n))toast(`${s.name} ist jetzt ${LVL(n)==='Meister'?(s.f?'Meisterin':'Meister'):LVL(n)==='Geselle'?(s.f?'Gesellin':'Geselle'):'Lehrling'} – ${JOBN[j][s.f?1:0]}`)}for(const k in s.xp)if(k!==j&&s.xp[k]>0&&!(s.multi&&G.b.some(b=>b.worker===s&&b.type===k)))s.xp[k]=Math.max(0,s.xp[k]-dt/60000)}
   if(s.pending&&!s.task)applyJob(s,s.pending);const ox=s.x,oy=s.y;const r=s.ai.next(dt);if(s.x!==ox||s.y!==oy){s.vx=s.x-ox;s.vy=s.y-oy}if(r.done){s.job=jobFor(s);s.inside=false;s.ai=aiFor(s)}}
- G.acc+=dt;if(G.acc<.5)return;const st=G.acc;G.acc=0;updFull();G.gateT=(G.gateT||0)+st;if(G.gateT>40){G.gateT=0;const g0=[...GATE].join();fenceRebuild();if([...GATE].join()!==g0)PLOTD=true}
+ G.acc+=dt;if(G.acc<.5)return;const st=G.acc;G.acc=0;updFull();G.swT=(G.swT||0)+st;if(G.swT>30){G.swT=0;bestSwap()}G.gateT=(G.gateT||0)+st;if(G.gateT>40){G.gateT=0;const g0=[...GATE].join();fenceRebuild();if([...GATE].join()!==g0)PLOTD=true}
  for(let i=0;i<N;i++)if(wear[i]>0)wear[i]=Math.max(0,wear[i]*.9994-.015);
  life(st);
  const car=G.s.filter(s=>s.job==='traeger'&&!s.fixed&&!s.pending&&!myB(s).length),free=car.filter(s=>!s.task&&!s.carry),ret=G.s.filter(s=>s.job==='rentner'&&s.age<75),keep=Math.min(3,G.b.filter(b=>!b.dead&&(!b.built||b.upg)).length);
