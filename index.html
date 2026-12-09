@@ -207,7 +207,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 82</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 83</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -607,7 +607,7 @@ function convT(d){let t=d.time;const v=d.v||2;if(v<3)t=t/360*600;if(v<4){const d
 const SEAS=['Frühling','Sommer','Herbst','Winter'],season=()=>Math.floor(G.time/DAY)%4,yearN=()=>Math.floor(G.time/YEAR)+1;
 function freshG(seed,time,stock){G={seed,time,b:[],s:[],nid:1,tut:0,tf:{},hn:[],stock,lres:{},speed:1,paused:false,hungry:false,foodAcc:0,medals:[],wst:null,growT:0,sel:null,place:null,ghost:null,acc:0,happy:55,lastT:time,prio:{},nextImm:3000,tier:1,tradeD:3,st:{births:0,wed:0,cwed:0,bt:time+DAY},goals:[],pride:0,immQ:[],chron:[],warnD:0};for(const g of GOODS){G.lres[g]=0;G.stock[g]=G.stock[g]||0}}
 function newGame(hard){
- const seed=(Math.random()*1e9)|0;V.clear();freshG(seed,DAY*7.2/24,{Holz:6,Bretter:22,Stein:12,Fisch:14,Brot:6,Beeren:5,Werkzeug:0});
+ const seed=(Math.random()*1e9)|0;V.clear();GATE.clear();freshG(seed,DAY*7.2/24,{Holz:6,Bretter:22,Stein:12,Fisch:14,Brot:6,Beeren:5,Werkzeug:0});
  genWorld(seed);G.mt=pickMt([{x:47,y:48}]);applyMtn(true);G.poi=mkPoi(seed);seen.fill(0);revealAt(48,50,22,true);V.world(seed);mkB('lager',47,48,true,0);const[x,y]=doorPx(lager()),P=()=>[x+(Math.random()-.5)*50,y+10+Math.random()*30];
  for(const[ma,fa,kids]of[[34,36,[14,9,5]],[27,29,[3]]]){const m=mkS(...P(),{f:true,age:ma+Math.random()}),v=mkS(...P(),{f:false,age:fa+Math.random()});m.partner=v;v.partner=m;
   for(const ka of kids)mkS(...P(),{age:ka+Math.random()*.5,mom:m,dad:v,skin:rnd([m.skin,v.skin]),hair:rnd([m.hair,v.hair])})}
@@ -1240,7 +1240,7 @@ function delB(b){const m=bm.get(b);if(!m)return;bG.remove(m.g);if(m.plot)bG.remo
 const pm=new Map();
 function addS(s){pm.set(s,mkPerson(s))}
 function delS(s){const p=pm.get(s);if(!p)return;people.remove(p.root);if(p.fl)scene.remove(p.fl,p.bob);pm.delete(s)}
-function clear(){for(const[,m]of bm)bG.remove(m.g),m.sc&&bG.remove(m.sc,m.pile);bm.clear();for(const[,p]of pm){people.remove(p.root);if(p.fl)scene.remove(p.fl,p.bob)}pm.clear();chick=[];falling.clear();fallG.clear();stumpT.fill(0)}
+function clear(){for(const[,m]of bm){bG.remove(m.g);if(m.plot)bG.remove(m.plot);if(m.ss)bG.remove(m.ss);if(m.sc)bG.remove(m.sc,m.pile);if(m.usc)bG.remove(m.usc)}bm.clear();for(const[,p]of pm){people.remove(p.root);if(p.fl)scene.remove(p.fl,p.bob)}pm.clear();chick=[];falling.clear();fallG.clear();stumpT.fill(0)}
 
 /* ---------- Auswahl, Geist, Reichweite ---------- */
 const selRing=new TH.Mesh(new TH.RingGeometry(1.3,1.42,48),new TH.MeshBasicMaterial({color:0xffd36b,transparent:true,opacity:.9,depthWrite:false}));selRing.rotation.x=-Math.PI/2;selRing.visible=false;scene.add(selRing);
