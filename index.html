@@ -84,8 +84,7 @@ h3{font-size:18px;color:var(--gold)}
 #info{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;max-height:min(74vh,calc(100vh - var(--hudH,100px) - var(--dockH,70px) - 30px));padding-top:0}
 .ixh{position:sticky;top:0;margin:0 -14px 2px;height:26px;display:flex;justify-content:center;align-items:center;z-index:2;cursor:pointer}
 .ixh i{width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.28)}
-.ixb{position:absolute;right:8px;top:6px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(20,14,8,.85);color:var(--txt);font-size:16px;line-height:1;cursor:pointer}
-#info h3{padding-right:30px}
+.ixb{flex:none;font-size:15px;line-height:1;margin-left:2px}.ixh .ixb{position:absolute;right:6px;top:4px}
 .panel .sub{color:var(--mut);font-size:14px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
 .kv{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14.5px;color:var(--mut)}
@@ -213,7 +212,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 85</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 86</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -1439,7 +1438,7 @@ function showInfo(){const p=$('info'),b=G.sel,s=G.selS;let h='';
   else if(canUp(b)){const L=(b.lvl??1)+1,c=UPC[L];dt+=`<p class="sub">${b.type==='lager'?'':`Stufe ${b.lvl||1}/3 · `}Ausbau: ${upTxt(b)}</p>${costHtml(c)}<p class="sub">Träger liefern das Material, ein Bauarbeiter baut – der Betrieb läuft weiter.</p>`}else if(canUp0(b)&&upLock(b))dt+=`<p class="sub">Stufe 2/3 · Stufe 3 braucht Eisen und Werkzeug – möglich ab Dorfstufe 4 (${TIERS[4].n}), wenn Schmiede und Werkzeugmacher freigeschaltet sind.</p>`;else if(b.built&&(B[b.type].w||b.type==='wohnhaus'))dt+=`<p class="sub">Stufe 3/3 – voll ausgebaut</p>`;
   h+=`<div class="row">${canUp(b)?`<button class="btn pri" data-a="up">${b.type==='lager'?'Lagerhaus bauen':'Ausbauen'}</button>`:''}${b.type!=='lager'&&!b.reloc?`<button class="btn" data-a="mov">Versetzen</button>`:''}${b.type!=='lager'?`<button class="btn" data-a="dem">${demoArm?'Wirklich abreißen?':'Abreißen'}</button>`:''}</div>`+sec('info:Details','Details',dt)}
  else{p.style.display='none';infoH='';placePanels();return}
- const hx='<div class="ixh" data-a="x"><i></i><button class="ixb" data-a="x" aria-label="Schließen">✕</button></div>'+h;if(hx!==infoH){infoH=hx;const st=p.scrollTop;p.innerHTML=hx;p.scrollTop=st}p.style.display='block';placePanels()}
+ const hx='<div class="ixh" data-a="x"><i></i></div>'+h;if(hx!==infoH){infoH=hx;const st=p.scrollTop;p.innerHTML=hx;p.scrollTop=st;const xb=document.createElement('button');xb.className='btn ixb';xb.dataset.a='x';xb.setAttribute('aria-label','Schließen');xb.textContent='✕';const hd=p.querySelector('.hd');if(hd){const nv=hd.querySelector('.nav');(nv||hd).appendChild(xb)}else{const t=p.querySelector('h3');if(t){const w=document.createElement('div');w.className='hd';t.replaceWith(w);w.append(t,xb)}else p.querySelector('.ixh').appendChild(xb)}}p.style.display='block';placePanels()}
 {const p=$('info'),cl=()=>{G.sel=null;G.selS=null;G.follow=null;choose=null;demoArm=false;showInfo()};p.addEventListener('touchstart',e=>{p.__y=p.scrollTop<=0?e.touches[0].clientY:null},{passive:true});p.addEventListener('touchmove',e=>{if(p.__y!=null&&e.touches[0].clientY-p.__y>80){p.__y=null;cl()}},{passive:true})}
 $('info').onclick=e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,S=G.selS,Bb=G.sel;
  if(a==='x'){G.sel=null;G.selS=null;G.follow=null;choose=null;demoArm=false}else if(a==='fol')G.follow=G.follow===S?null:S;else if(a==='cls'){G.selS=null;G.follow=null}else if(a==='job')choose={k:'job'};else if(a==='w')choose={k:'w'};else if(a==='back')choose=null;else if(a==='unfix')S.fixed=false;
