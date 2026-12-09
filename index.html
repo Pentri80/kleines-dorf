@@ -212,7 +212,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 92</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 93</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -506,7 +506,7 @@ const JOBS={
 const CHAINS=[['Brot',['bauer','muehle','brunnen','baecker']],['Fisch',['fischer']],['Wurst',['bauer','brunnen','schweine','metzger']],['Bier',['bauer','brunnen','brauerei']],['Bretter',['foerster','holz','saege']],['Werkzeug',['erzmine','holz','schmied','saege','werkzeug']]];
 const sameChain=(a,b)=>a!==b&&CHAINS.some(([,c])=>c.includes(a)&&c.includes(b));
 const myB=s=>G.b.filter(b=>!b.dead&&b.worker===s);
-function stepState(t){const all=G.b.filter(b=>!b.dead&&b.type===t);if(!all.length)return'miss';const done=all.filter(b=>b.built);if(!done.length)return'build';if(done.some(b=>b.worker&&!b.worker.multi))return'ok';if(done.some(b=>b.worker))return'shared';return'noW'}
+function stepState(t){const all=G.b.filter(b=>!b.dead&&b.type===t);if(!all.length)return'miss';const done=all.filter(b=>b.built);if(!done.length)return'build';if(!B[t].w)return'ok';if(done.some(b=>b.worker&&!b.worker.multi))return'ok';if(done.some(b=>b.worker))return'shared';return'noW'}
 const STL={miss:'fehlt',build:'im Bau',noW:'ohne Arbeiter',shared:'Kettenarbeit',ok:'läuft'};
 function chainGaps(t){const out=[];for(const[n,c]of CHAINS){if(!c.includes(t))continue;for(const x of c){if(x===t)continue;const st=stepState(x);if(st==='miss'||st==='noW'||st==='build')out.push(`${B[x.type||x]?B[x].n:x} ${STL[st]}`)}}return[...new Set(out)]}
 function multiScore(s,b,bs){const d=B[b.type],o=d.out&&d.out[0];if(isFull(b))return .05;
