@@ -214,7 +214,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 137</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 138</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -1830,7 +1830,7 @@ function mapInput(cv){const P=new Map();let moved=0,pd=0;
  const up=e=>{const had=P.delete(e.pointerId);if(P.size<2)pd=0;if(had&&!P.size&&moved<8&&e.type==='pointerup'){const r=cv.getBoundingClientRect(),vw=W/MV.z;V.cam.tx=MV.x+(e.clientX-r.left)/r.width*vw;V.cam.tz=MV.y+(e.clientY-r.top)/r.height*vw+.6;G.follow=null;$('ov').style.display='none'}};
  cv.onpointerup=up;cv.onpointercancel=up;
  cv.onwheel=e=>{e.preventDefault();const r=cv.getBoundingClientRect();mvZoom(e.deltaY<0?1.2:1/1.2,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);drawMap()}}
-const SECS={},secDef=k=>!/Erreicht|Details|Lange Wege|Kettenarbeit|Alle Gebäude|Produktionsketten|Noch nicht gebaut/.test(k);
+const SECS={},secDef=k=>k.startsWith('g:')||!/Erreicht|Details|Lange Wege|Kettenarbeit|Alle Gebäude|Produktionsketten|Noch nicht gebaut/.test(k);
 const secOpen=k=>k in SECS?SECS[k]:secDef(k);
 const sec=(k,t,body)=>`<div class="sec${secOpen(k)?' open':''}"><button class="sech" data-sec="${k}"><span>${t}</span><span class="chev">▾</span></button><div class="secb">${body}</div></div>`;
 function secWrap(h,tab){const P=h.split('<h4>');let o=P[0];for(let i=1;i<P.length;i++){const j=P[i].indexOf('</h4>');const t=P[i].slice(0,j),b=P[i].slice(j+5),k=tab+':'+t.replace(/<[^>]*>/g,'').replace(/[\d/ ]+$/,'').trim();o+=sec(k,t,b)}return o}
