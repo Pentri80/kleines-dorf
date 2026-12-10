@@ -212,7 +212,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 105</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 106</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -508,7 +508,7 @@ const JOBS={
   if(!evening()){const dr=['Bier','Wasser'],fd=['Brot','Fisch','Wurst'],has=(L)=>L.some(g=>b.inp[g]>0||b.inb[g]>0);
    const mg=(!has(dr)?dr:[]).concat(!has(fd)&&b.meals<14?fd:[]).find(g=>G.stock[g]-G.lres[g]>0);
    if(mg){const n=Math.min(3,G.stock[mg]-G.lres[mg]);G.lres[mg]+=n;s.act=`holt ${gN(mg)} selbst aus dem Lager`;yield* enter(s,nearSt(s.x,s.y));G.lres[mg]-=n;const k=Math.min(n,G.stock[mg]);if(k>0){G.stock[mg]-=k;s.carry=mg;s.cn=k;s.act=`trägt ${gN(mg)} ins Gasthaus`;yield* enter(s,b);if(!b.dead)b.inp[mg]=(b.inp[mg]||0)+k;s.carry=null}return true}}
-  b.note=!(b.inp.Wasser>0||b.inp.Bier>0)?'Nichts zum Ausschenken – Wasser oder Bier'+(G.stock.Wasser<1&&G.stock.Bier<1?' (im Dorf knapp – noch ein Brunnen hilft)':''):!ing.length&&!b.meals?'Keine Zutaten – Brot, Fisch oder Wurst':'';s.act=evening()?'zapft und bewirtet die Gäste':b.meals>=14?'hat genug vorgekocht':'wartet auf Zutaten';yield* wait(s,4);return true},
+  b.note=!(b.inp.Wasser>0||b.inp.Bier>0)&&G.stock.Wasser<1&&G.stock.Bier<1?'Nichts zum Ausschenken – im Dorf fehlen Wasser und Bier (noch ein Brunnen oder eine Brauerei hilft)':!ing.length&&!b.meals?'Keine Zutaten – Brot, Fisch oder Wurst':'';s.act=evening()?'zapft und bewirtet die Gäste':b.meals>=14?'hat genug vorgekocht':'wartet auf Zutaten';yield* wait(s,4);return true},
  *muehle(s,b){return yield* craft(s,b,['Getreide'],'Mehl',1,5.5,'mahlt Getreide')},
  *saege(s,b){return yield* craft(s,b,['Holz'],'Bretter',1,4.5,'sägt Bretter')},
  *baecker(s,b){return yield* craft(s,b,['Mehl','Wasser'],'Brot',3,7,'knetet Teig und backt Brot')},
@@ -1623,7 +1623,7 @@ function ovRender(){const c=$('ovc');let h='';
    if(ch)h+=`<h4>Produktionsketten</h4>${ch}<h4>Alle Gebäude</h4>`}
   for(const t of types){const all=G.b.filter(b=>!b.dead&&b.type===t);if(!all.length)continue;const done=all.filter(b=>b.built),site=all.length-done.length,noW=done.filter(b=>B[t].w&&b.worker==null).length;
    const allN=[...new Set(done.filter(b=>!(b.note&&b.note.startsWith('Wartet auf')&&(B[b.type].inp||[]).every(g=>(b.inp[g]||0)>0))).map(b=>b.note).filter(Boolean))],calm=n=>n.startsWith('Vorrat reicht')||n.startsWith('Winter'),info=allN.filter(calm).map(n=>n.replace(/ – [^–]*$/,' – hilft solange woanders')),notes=allN.filter(n=>!calm(n)),nt=done.filter(b=>b.worker&&!hasTool(b.worker,b.type)).length;if(nt)info.push(`⚒ mit Werkzeug doppelt so schnell`);
-   const d=B[t];if(done.length&&!noW&&d.inp&&d.out&&G.amt&&d.inp.every(g=>(G.amt[g]||0)>=capG(g)*.4)&&(G.amt[d.out[0]]||0)<capG(d.out[0])*.15){const sh=done.some(b=>b.worker&&b.worker.multi);notes.push(`Engpass: Zutaten reichen, aber zu wenig ${d.out[0]} – ${sh?'eigener Arbeiter statt Kettenarbeit oder ':''}ein zweites Gebäude hilft`)}
+   const d=B[t];if(done.length&&!noW&&d.inp&&d.out&&G.amt&&d.inp.every(g=>(G.amt[g]||0)>=capG(g)*.4)&&(G.amt[d.out[0]]||0)<capG(d.out[0])*.15){const sh=done.some(b=>b.worker&&b.worker.multi),on=gN(d.out[0]);notes.push(`Engpass: ${d.inp.map(gN).join(' und ')} ${d.inp.length>1?'sind':'ist'} genug da, aber ${done.length>1?`die ${done.length} Betriebe schaffen`:`${({saege:'das',werkzeug:'der'})[t]||'die'} ${d.n} schafft`} nicht so viel ${on}, wie das Dorf braucht. ${sh?`Gib ${done.length>1?'ihnen':'ihm'} einen eigenen Arbeiter (gerade betreut jemand mehrere Betriebe) oder baue`:'Baue'} noch ${({saege:'ein',werkzeug:'einen'})[t]||'eine'} ${d.n}.`)}
    const tnote=notes.filter(n=>n.startsWith('Engpass'))[0]||'',multi=all.length>1;all.sort((a,c)=>(c.built?1:0)-(a.built?1:0)||a.ix-c.ix);
    all.forEach((b,k)=>{const w=b.worker,mx=3,lv=b.lvl??1,u=b.upg;
     const st=!b.built?`<span style="color:var(--mut)">wird gebaut ${Math.round((b.prog||0)*100)} %</span>`:'',up=u?`<span class="tlup">⬆ Ausbau auf Stufe ${t==='lager'?u.L+1:u.L} – ${u.prog>0?Math.round(u.prog*100)+' %':'Material kommt'}</span>`:'';
