@@ -212,7 +212,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 101</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 102</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -929,8 +929,8 @@ function updDeco(){const I=inst,K={},put=(k,c)=>{const n=K[k]||0;I[k].setMatrixA
   if(ore[i]){const s=.6+.5*Math.min(1,ore[i]/20);m4.compose(v3.set(x,h+.08,z),q4.setFromEuler(eu.set(.2,i*.7,.1)),sc3.set(s*1.15,s*.85,s));put('oreA',col.set(i%2?'#7a4a32':'#6b3f2c'));m4.compose(v3.set(x+.12*s,h+.3*s,z+.18*s),q4,sc3.set(1,1,1));put('oreB',col.set('#e2b23a'))}
   if(rock[i]){const s=.55+.5*rock[i]/7;m4.compose(v3.set(x,h+.05,z),q4.setFromEuler(eu.set(.3,i,.2)),sc3.set(s*1.2,s*.8,s));put('rockA',col.setHSL(.58,.04,.48+(i%5)*.03));m4.compose(v3.set(x+.25*s,h+.02,z+.18*s),q4.setFromEuler(eu.set(i,.4,0)),sc3.set(s,s*.7,s));put('rockB',col.setHSL(.6,.05,.56))}
   if(field[i]>0){const g=field[i]===2?1:fieldG[i];m4.compose(v3.set(x,h,z),q4.set(0,0,0,1),sc3.set(1,.2+.8*g,1));put('crop',field[i]===2?col.set('#e2bc45'):col.setHSL(.27-.1*g*g,.55,.35+.1*g))}}
- V.tuft.forEach(([x,z,s],k)=>{const i=tileAt(x*T,z*T),hide=!seen[i]||occ[i]||water[i]||mtn[i]>.1||field[i]>=0||wear[i]>60||rock[i]||ore[i]||hAt(x,z)<-.08;m4.compose(v3.set(x,hAt(x,z)+.06,z),q4.setFromEuler(eu.set(0,s*6,(s-.5)*.4)),hide?sc3.set(0,0,0):sc3.set(1,.7+s,1));inst.tuft.setMatrixAt(k,m4);inst.tuft.setColorAt(k,col.setHSL(.24+s*.06,.5,.24+s*.1))});
- V.flower.forEach(([x,z,c],k)=>{const i=tileAt(x*T,z*T),hide=!seen[i]||occ[i]||water[i]||mtn[i]>.1||field[i]>=0||wear[i]>45||hAt(x,z)<-.05;m4.compose(v3.set(x,hAt(x,z)+.08,z),q4,hide?sc3.set(0,0,0):sc3.set(1,1,1));inst.flower.setMatrixAt(k,m4);inst.flower.setColorAt(k,col.set(c))});
+ V.tuft.forEach(([x,z,s],k)=>{const i=tileAt(x*T,z*T),hide=!seen[i]||occ[i]||water[i]||mtn[i]>.1||field[i]>=0||wear[i]>60||pave[i]||rock[i]||ore[i]||hAt(x,z)<-.08;m4.compose(v3.set(x,hAt(x,z)+.06,z),q4.setFromEuler(eu.set(0,s*6,(s-.5)*.4)),hide?sc3.set(0,0,0):sc3.set(1,.7+s,1));inst.tuft.setMatrixAt(k,m4);inst.tuft.setColorAt(k,col.setHSL(.24+s*.06,.5,.24+s*.1))});
+ V.flower.forEach(([x,z,c],k)=>{const i=tileAt(x*T,z*T),hide=!seen[i]||occ[i]||water[i]||mtn[i]>.1||field[i]>=0||wear[i]>45||pave[i]||hAt(x,z)<-.05;m4.compose(v3.set(x,hAt(x,z)+.08,z),q4,hide?sc3.set(0,0,0):sc3.set(1,1,1));inst.flower.setMatrixAt(k,m4);inst.flower.setColorAt(k,col.set(c))});
  for(const k in inst){if(k!=='tuft'&&k!=='flower'){inst[k].count=K[k]||0;if(inst[k].ol)inst[k].ol.count=K[k]||0}inst[k].instanceMatrix.needsUpdate=true;if(inst[k].instanceColor)inst[k].instanceColor.needsUpdate=true}}
 const gardC=new TH.Color('#4f8a32'),pathC=new TH.Color('#a08660'),paveC=new TH.Color('#9a958a'),trodC=new TH.Color('#6f8a3c'),soil=new TH.Color('#5e4128'),pad=new TH.Color('#8c7c62');
 let leafMat=null,conMat=null,outerMat=null,snowP=null,festG=null;
@@ -947,9 +947,20 @@ function applySeason(t,dt){const v=seasonV();if(!v)return;if(leafMat){leafMat.co
   snowP.visible=true;snowP.material.opacity=Math.min(.9,v.sn);snowP.position.set(cam.tx,0,cam.tz);const a=snowP.geometry.attributes.position;for(let k=0;k<a.count;k++){let y=a.getY(k)-dt*1.1;if(y<0)y+=14;a.setY(k,y);a.setX(k,a.getX(k)+Math.sin(t*.7+k)*dt*.15)}a.needsUpdate=true}else if(snowP)snowP.visible=false;
  const fo=G.fest&&G.time<G.fest.until;if(fo&&!festG&&lager()){const L=lager(),x=L.x+2.7,z=L.y+3.4,h=hAt(x,z),pa=[P(cyl(.05,.06,2.6,8),'#f4f1ea',0,1.3,0)];for(let k=0;k<8;k++)pa.push(bx(.11,.04,.11,'#3f5f9a',0,.25+k*.3,0,0,k*.4,0));pa.push(P(cyl(.36,.36,.07,12),'#3f7a3a',0,2.2,0),P(cone(.15,.35,8),'#3f7a3a',0,2.75,0));for(let k=0;k<6;k++){const an=k/6*Math.PI*2;pa.push(bx(.03,1.6,.03,k%2?'#b83a2e':'#e0a020',Math.cos(an)*.55,1.4,Math.sin(an)*.55,Math.sin(an)*.35,0,-Math.cos(an)*.35))}festG=mesh(merge(pa));festG.position.set(x,h,z);world.add(festG)}
  if(festG)festG.visible=!!fo}
-function updTerrCol(){const p=tGeo.attributes.position,c=tGeo.attributes.color,cc=new TH.Color(),sv=seasonV();
+let paveM=null,paveSig='';const paveTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#5e5850';g.fillRect(0,0,128,128);const r=rngF(77);
+ for(let row=0;row<6;row++){const y=row*21.33,off=row%2?10:0;for(let x=-20+off;x<128;x+=21+((r()*4)|0)){const w=18+r()*3,h=18,sh=['#8e877a','#9a9386','#a39c8e','#857e72','#948c7f'][(r()*5)|0];g.fillStyle=sh;g.beginPath();const rx=x+1.5,ry=y+1.5,rr=5;g.moveTo(rx+rr,ry);g.arcTo(rx+w,ry,rx+w,ry+h,rr);g.arcTo(rx+w,ry+h,rx,ry+h,rr);g.arcTo(rx,ry+h,rx,ry,rr);g.arcTo(rx,ry,rx+w,ry,rr);g.fill();g.fillStyle='rgba(255,255,255,.12)';g.fillRect(rx+3,ry+2,w-7,3);g.fillStyle='rgba(0,0,0,.14)';g.fillRect(rx+3,ry+h-4,w-6,2)}}
+ const t=new TH.CanvasTexture(c);t.wrapS=t.wrapT=TH.RepeatWrapping;t.anisotropy=4;return t})();
+function paveUpd(){let n=0,sg=0;for(let i=0;i<N;i++)if(pave[i]){n++;sg=(sg*31+i)%1000003}const sig=n+':'+sg;if(sig===paveSig)return;paveSig=sig;decoDirty=true;if(paveM){world.remove(paveM);paveM.geometry.dispose();paveM=null}if(!n)return;
+ const P=[],U=[],C=[],I=[],cs=new TH.Color();let v=0;const ed=.06;
+ for(let i=0;i<N;i++){if(!pave[i])continue;const x=i%W,z=i/W|0,nb=(dx,dz)=>{const xx=x+dx,zz=z+dz;return xx>=0&&zz>=0&&xx<W&&zz<H&&pave[zz*W+xx]};
+  const x0=x+(nb(-1,0)?0:ed),x1=x+1-(nb(1,0)?0:ed),z0=z+(nb(0,-1)?0:ed),z1=z+1-(nb(0,1)?0:ed);
+  for(const[px,pz]of[[x0,z0],[x1,z0],[x1,z1],[x0,z1]]){P.push(px,hAt(px,pz)+.025,pz);U.push(px*.7,pz*.7);const k=.9+((i*7)%5)*.025;C.push(k,k,k)}
+  I.push(v,v+3,v+2,v,v+2,v+1);v+=4}
+ const g=new TH.BufferGeometry();g.setAttribute('position',new TH.Float32BufferAttribute(P,3));g.setAttribute('uv',new TH.Float32BufferAttribute(U,2));g.setAttribute('color',new TH.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();
+ paveM=new TH.Mesh(g,new TH.MeshLambertMaterial({map:paveTex,vertexColors:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));paveM.receiveShadow=true;paveM.raycast=()=>{};world.add(paveM)}
+function updTerrCol(){paveUpd();const p=tGeo.attributes.position,c=tGeo.attributes.color,cc=new TH.Color(),sv=seasonV();
  for(let k=0;k<p.count;k++){const x=p.getX(k),z=p.getZ(k);cc.setRGB(baseCol[k*3],baseCol[k*3+1],baseCol[k*3+2]);
-  const w=sampT(i=>wear[i],x,z);if(w>40)cc.lerp(w>100?pathC:trodC,w>100?Math.min(.9,.3+(w-100)/80):Math.min(.15,(w-40)/400));{const pv=sampT(i=>pave[i],x,z);if(pv>.05)cc.lerp(paveC,Math.min(.92,pv*1.25))}
+  const w=sampT(i=>wear[i],x,z);if(w>40)cc.lerp(w>100?pathC:trodC,w>100?Math.min(.9,.3+(w-100)/80):Math.min(.15,(w-40)/400));
   const f=sampT(i=>field[i]>=0?1:0,x,z);if(f>0)cc.lerp(soil,Math.min(1,f*1.3));if(sv&&sv.ta>0)cc.lerp(sv.tg,sv.ta*(1-Math.min(.65,w/45)));
   const yg=sampT(i=>yard[i]&&G.b[yard[i]-1]&&(G.b[yard[i]-1].type==='wohnhaus'||G.b[yard[i]-1].type==='schule')?1:0,x,z);if(yg>0&&w<100)cc.lerp(gardC,yg*.35);const yw=sampT(i=>yard[i]&&G.b[yard[i]-1]&&G.b[yard[i]-1].type!=='wohnhaus'&&G.b[yard[i]-1].type!=='schule'?1:0,x,z);if(yw>0)cc.lerp(pad,yw*.3);
   const o=sampT(i=>occ[i]||door[i]?1:0,x,z);if(o>0)cc.lerp(pad,o*.6);
@@ -1789,7 +1800,7 @@ try{if(sessionStorage.getItem('kd_pulled')){sessionStorage.removeItem('kd_pulled
 let last=performance.now();
 function loop(now){requestAnimationFrame(loop);const rdt=Math.min(.1,(now-last)/1000);last=now;try{if(!G.paused&&!dlgOn){let g=rdt*G.speed*TS;while(g>0){const d=Math.min(.05,g);update(d);g-=d}}}catch(e){console.error(e);if(!loop.err){loop.err=1;toast('Kleiner Fehler im Spiel – läuft weiter')}}try{V.frame(now/1000,rdt)}catch(e){console.error(e)}}
 requestAnimationFrame(loop);
-window.__wear=wear;window.__reveal=(x,y,r)=>{revealAt(x+.5,y+.5,r);FOGD=true;poiCheck()};window.__seenCount=()=>seen.reduce((a,v)=>a+v,0);window.__dorf={get G(){return G},showInfo:()=>showInfo(),slots:()=>SLOTS,calcSlots:(x,y)=>calcSlots(x,y),fp:(a,b)=>findPath(a,b),fenceE,FEDGE,yard,occ,resWarn,mkS,die,kin,capOf,update,B,mkB,canPlace,V,field,fOwn,tree,rock,startMove,showPlace,clearOre:()=>{for(let i=0;i<N;i++)ore[i]=0},oreSum:()=>ore.reduce((a,v)=>a+v,0)};
+window.__wear=wear;window.__pave=pave;window.__reveal=(x,y,r)=>{revealAt(x+.5,y+.5,r);FOGD=true;poiCheck()};window.__seenCount=()=>seen.reduce((a,v)=>a+v,0);window.__dorf={get G(){return G},showInfo:()=>showInfo(),slots:()=>SLOTS,calcSlots:(x,y)=>calcSlots(x,y),fp:(a,b)=>findPath(a,b),fenceE,FEDGE,yard,occ,resWarn,mkS,die,kin,capOf,update,B,mkB,canPlace,V,field,fOwn,tree,rock,startMove,showPlace,clearOre:()=>{for(let i=0;i<N;i++)ore[i]=0},oreSum:()=>ore.reduce((a,v)=>a+v,0)};
 }
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});</script>
