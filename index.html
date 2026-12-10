@@ -212,7 +212,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 106</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 107</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -381,7 +381,7 @@ function findPath(si,ti){
   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=ny*W+nx;
    if(j!==ti&&!pass(j))continue;if(dx&&dy&&(!pass(y*W+nx)||!pass(ny*W+x)))continue;
    {const bx=dx<0?4:dx>0?8:0,by=dy<0?1:dy>0?2:0,fi=fenceE[i];if(!dy){if(fi&bx)continue}else if(!dx){if(fi&by)continue}else{const h1=y*W+nx,h2=ny*W+x;if((fi&bx)||(fi&by)||(fenceE[h1]&by)||(fenceE[h2]&bx))continue}}
-   const ng=pg[i]+(dx&&dy?1.414:1)*(pave[j]?.42:1-Math.min(.55,wear[j]/250))*(yard[j]?1.5:1);
+   const ng=pg[i]+(dx&&dy?1.414:1)*(pave[j]?.42:1-Math.min(.55,wear[j]/250))*(yard[j]?1.5:1)*(field[j]>=0?1.8:1);
    if(ps[j]===pid&&ng>=pg[j])continue;ps[j]=pid;pg[j]=ng;pc[j]=i;push(ng+Math.hypot(nx-tx,ny-ty)*.7,j)}}
  return null;
 }
@@ -389,7 +389,7 @@ function findPath(si,ti){
 function* stepTo(s,x,y){for(;;){const dx=x-s.x,dy=y-s.y,d=Math.hypot(dx,dy);if(d<.5){s.moving=false;return}
  const dt=yield;const st=SPEED*dt*(s.carry?.85:1)/(G.hungry?1.3:1)*(s.age<10?.8:s.age>=60?.7:1)*(s.job==='traeger'?1+.18*xpOf(s):1)*(s.onP===2?1.25:s.onP?1.1:1);s.moving=true;
  if(st>=d){s.x=x;s.y=y}else{s.x+=dx/d*st;s.y+=dy/d*st}
- const k=tileAt(s.x,s.y);if(k!==s.lt){s.lt=k;if(s.scout)revealAt(k%W+.5,(k/W|0)+.5,4.5);s.onP=pave[k]?2:wear[k]>=100?1:0;wear[k]=Math.min(400,wear[k]+3)}}}
+ const k=tileAt(s.x,s.y);if(k!==s.lt){s.lt=k;if(s.scout)revealAt(k%W+.5,(k/W|0)+.5,4.5);s.onP=pave[k]?2:wear[k]>=100?1:0;if(!(field[k]>=0&&s.job==='bauer'))wear[k]=Math.min(400,wear[k]+3)}}}
 function* walkPx(s,px,py){s.inside=false;s.at=null;const ti=tileAt(px,py),p=findPath(tileAt(s.x,s.y),ti);if(!p)return false;
  for(const j of p){if(j===ti)break;yield* stepTo(s,(j%W+.5)*T+s.jx,((j/W|0)+.5)*T+s.jy)}
  yield* stepTo(s,px,py);s.moving=false;return true}
@@ -714,7 +714,9 @@ function initTier(){if(G.tier)return;let t=1;for(const b of G.b)if(!b.dead)t=Mat
 function checkRank(){const rk=rankOf();if(G.rk==null){G.rk=rk;return}if(rk>G.rk){G.rk=rk;const R=RANKS[rk];toast(`Dorfstolz: euer Dorf ist jetzt „${R.n}“ – ${R.u}`);chron(`Das Dorf gilt jetzt als ${R.n} – ${R.u}`)}}
 function checkTier(){initTier();checkRank();const nx=TIERS[G.tier+1];if(!nx||!nx.need.every(([,f])=>f()))return;G.tier++;G.pride+=5;G.immQ.push('1');G.lvQ=G.tier;chron(`Aufstieg zum ${nx.n} – neu: ${nx.un.map(t=>B[t].n).join(', ')}`)}
 const festOn=()=>G.fest&&G.time<G.fest.until;
-function seasonal(st){const sn=season(),dn=dayN();
+function fieldCheck(){let n=0,at=-1;for(let i=0;i<N;i++){if(field[i]<0||wear[i]<150)continue;const pl=plotOf(i);if(!pl)continue;for(const j of pl)if(field[j]>=0){field[j]=-1;fieldG[j]=0;fOwn[j]=0}n++;at=i}
+ if(n){FOGD=true;toast('Quer übers Feld führt ein Trampelpfad – der Bauer gibt den Acker auf und legt anderswo einen neuen an');chron('Ein Acker wird aufgegeben – dort verläuft jetzt ein Weg',at)}}
+function seasonal(st){const sn=season(),dn=dayN();G.fT=(G.fT||0)+st;if(G.fT>8){G.fT=0;fieldCheck()}
  if(sn===3&&G.wst){if(G.hungry)G.wst.h=1;if(G.cold)G.wst.c=1}
  if(G.seasD!==dn){G.seasD=dn;if(G.lastSeas!=null&&G.lastSeas!==sn){if(sn===3)G.wst={};if(sn===0&&G.lastSeas===3&&G.wst){const w=G.wst,m=w.aid?1:(!w.h&&!w.c&&foodSum()>0&&G.stock.Holz>0)?3:!w.h?2:1;G.medals=(G.medals||[]).concat({y:yearN()-1,m});G.pride+=m;G.wst=null;G.medQ=m;chron(`Winter überstanden – ${MEDN[m]}`);if(G.medals.length===1){G.fest={n:'Frühlingsfest',until:G.time+DAY*.5*festK()};G.st.fests=(G.st.fests||0)+1;G.pride+=1;G.lastFestT=G.time;G.immQ.push('p');chron('Frühlingsfest – eine neue Familie zieht ins Dorf')}}toast(`${SEAS[sn]} beginnt`+(sn===3?' – Felder ruhen, Brennholz wird gebraucht':sn===0?' – die Felder können bestellt werden':''));if(sn===0)chron(`Jahr ${yearN()} beginnt`)}G.lastSeas=sn;
   if(sn===2&&(G.tier||1)>=2&&foodSum()>=20){let n=10;for(const g of FOODS)while(n>0&&G.stock[g]>2){G.stock[g]--;n--}G.fest={n:'Erntedankfest',until:G.time+DAY*.5*festK()};G.st.fests=(G.st.fests||0)+1;G.pride+=1;G.lastFestT=G.time;toast('Erntedankfest! Heute Abend feiert das ganze Dorf');chron('Das Dorf feiert Erntedank')}
