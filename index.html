@@ -212,7 +212,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 116</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 117</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -508,11 +508,13 @@ const JOBS={
   s.tx=null;s.act='geht heim';yield* enter(s,b);yield* wait(s,1);return true},
  *schule(s,b){yield* enter(s,b);const h=hour();if(h>=7.5&&h<14){b.working=true;s.act='unterrichtet '+G.s.filter(k=>k.at===b.ix&&k.inside&&k.age<15).length+' Kinder';yield* wait(s,3);b.working=false;return true}s.act='bereitet den Unterricht vor';yield* wait(s,4);return true},
  *gasthaus(s,b){yield* enter(s,b);b.meals=b.meals||0;const ing=['Brot','Fisch','Wurst'].filter(g=>b.inp[g]>0);
+  if(!evening()){const fd=['Brot','Fisch','Wurst'],dr=['Bier','Wasser'],av=g=>G.stock[g]-G.lres[g],hv=g=>(b.inp[g]||0)+(b.inb[g]||0),dry=!dr.some(g=>hv(g)>0);
+   const lack=(b.meals<14?fd.filter(g=>hv(g)<1&&av(g)>0):[]).concat(dry&&dr.some(g=>av(g)>0)?['d']:[]);
+   if(lack.length){const L={};if(b.meals<14)for(const g of fd){const n=Math.min(3,6-hv(g),av(g));if(n>0)L[g]=n}const dg=dr.find(g=>hv(g)>0)||dr.find(g=>av(g)>0);if(dg){const n=Math.min(3,4-hv(dg),av(dg));if(n>0)L[dg]=n}
+    const ks=Object.keys(L);if(ks.length){for(const g of ks)G.lres[g]+=L[g];s.act=ks.length>1?'holt mit dem Handwagen Zutaten aus dem Lager':`holt ${gN(ks[0])} mit dem Handwagen`;s.cart={};yield* enter(s,nearSt(s.x,s.y));for(const g of ks){G.lres[g]-=L[g];const k=Math.min(L[g],G.stock[g]);if(k>0){G.stock[g]-=k;s.cart[g]=k}}
+     if(Object.keys(s.cart).length){s.act='fährt die Zutaten ins Gasthaus';yield* enter(s,b);if(!b.dead)for(const g in s.cart)b.inp[g]=(b.inp[g]||0)+s.cart[g];else for(const g in s.cart)G.stock[g]+=s.cart[g]}s.cart=null;return true}}}
   if(!evening()&&b.meals<14&&ing.length){b.working=true;s.act=ing.length===3?'kocht ein Festessen':ing.length===2?'kocht '+(ing.includes('Wurst')?'Brotzeit mit Wurst':'Fischsuppe mit Brot'):ing[0]==='Fisch'?'brät Fisch':ing[0]==='Wurst'?'brät Würstl':'macht Brotzeit';yield* wait(s,6*hs(s));b.working=false;if(b.dead)return true;
    const ok=ing.filter(g=>b.inp[g]>0);for(const g of ok){b.inp[g]--;flow(g,"c",1)}b.meals+=[0,2,5,8][ok.length];b.mlvl=ok.length;b.note='';return true}
-  if(!evening()){const dr=['Bier','Wasser'],fd=['Brot','Fisch','Wurst'],has=(L)=>L.some(g=>b.inp[g]>0||b.inb[g]>0);
-   const mg=(!has(dr)?dr:[]).concat(!has(fd)&&b.meals<14?fd:[]).find(g=>G.stock[g]-G.lres[g]>0);
-   if(mg){const n=Math.min(3,G.stock[mg]-G.lres[mg]);G.lres[mg]+=n;s.act=`holt ${gN(mg)} selbst aus dem Lager`;yield* enter(s,nearSt(s.x,s.y));G.lres[mg]-=n;const k=Math.min(n,G.stock[mg]);if(k>0){G.stock[mg]-=k;s.carry=mg;s.cn=k;s.act=`trägt ${gN(mg)} ins Gasthaus`;yield* enter(s,b);if(!b.dead)b.inp[mg]=(b.inp[mg]||0)+k;s.carry=null}return true}}
   b.note=!(b.inp.Wasser>0||b.inp.Bier>0)&&G.stock.Wasser<1&&G.stock.Bier<1?'Nichts zum Ausschenken – im Dorf fehlen Wasser und Bier (noch ein Brunnen oder eine Brauerei hilft)':!ing.length&&!b.meals?'Keine Zutaten – Brot, Fisch oder Wurst':'';s.act=evening()?'zapft und bewirtet die Gäste':b.meals>=14?'hat genug vorgekocht':'wartet auf Zutaten';yield* wait(s,4);return true},
  *muehle(s,b){return yield* craft(s,b,['Getreide'],'Mehl',1,5.5,'mahlt Getreide')},
  *saege(s,b){return yield* craft(s,b,['Holz'],'Bretter',1,4.5,'sägt Bretter')},
@@ -540,7 +542,8 @@ function* multiAI(s){for(;;){yield* guard(s);const bs=myB(s);if(!bs.length){s.mu
  let best=null,bsc=0;for(const b of bs){const v=multiScore(s,b,bs);if(v>bsc){bsc=v;best=b}}if(best&&isFull(best)){yield* pausedWork(s,best);continue}
  if(!best){s.act='wartet – in der Kette gibt es gerade nichts zu tun';yield* enter(s,bs[0]);yield* wait(s,3);continue}
  s.job=best.type;const ok=yield* JOBS[best.type](s,best);if(!ok&&!best.dead){yield* wait(s,1.2)}}}
-function startMulti(w){if(w.ri!=null){resv[w.ri]=0;w.ri=null}if(w.carry){G.stock[w.carry]++;w.carry=null}for(const b of G.b)if(b.worker===w)b.working=false;w.anim=null;w.tx=null;w.multi=true;w.ai=multiAI(w)}
+const cartBack=s=>{if(s.cart){for(const g in s.cart)G.stock[g]=(G.stock[g]||0)+s.cart[g];s.cart=null}};
+function startMulti(w){cartBack(w);if(w.ri!=null){resv[w.ri]=0;w.ri=null}if(w.carry){G.stock[w.carry]++;w.carry=null}for(const b of G.b)if(b.worker===w)b.working=false;w.anim=null;w.tx=null;w.multi=true;w.ai=multiAI(w)}
 function sharePartner(b){let best=null,bn=9;for(const w of G.s){if(w.age<15||w.age>=65||w.job==='traeger'||w.job==='rentner'||w.job==='kind'||w.pending)continue;const mb=myB(w);if(!mb.length||mb.length>=4||!mb.some(x=>sameChain(x.type,b.type)))continue;if(mb.length<bn){bn=mb.length;best=w}}if(best)return best;
  if(!CHAINS.some(([,c])=>c.includes(b.type)&&c.some(x=>x!==b.type&&G.b.some(y=>!y.dead&&y.built&&y.type===x&&y.worker))))for(const w of G.s){if(w.age<15||w.age>=65||w.job==='traeger'||w.job==='rentner'||w.job==='kind'||w.pending)continue;const mb=myB(w);if(mb.length===1&&!['fischer','baecker','bauer'].includes(mb[0].type))return w}return null}
 function shareInto(b,w){b.worker=w;b.note='';if(!w.wb0||w.wb0.dead||w.wb0.worker!==w)w.wb0=myB(w).find(x=>x!==b);startMulti(w)}
@@ -582,7 +585,7 @@ function pickTask(s){let best=null,bs=1e18;const L=lager();
  for(const b of G.b){if(b.dead)continue;const d=B[b.type];
   const so=siteOf(b);if(so){const st=so.o,tot=sum(so.cost),del=sum(st.have);if(st.builder==null&&st.prog<del/tot-1e-4)con(0,{k:'b',site:b},b);
    for(const g in so.cost){const nd=so.cost[g]-(st.have[g]||0)-(st.inb[g]||0);if(nd>0){const src=findSrc(g,b,b.built&&isSt(b));if(src)con(1,{k:'c',g,from:src,to:b,st,n:Math.max(1,Math.min(CAP,nd,avS(g,src)))},src)}}if(!b.built)continue}
-  if(d.inp)for(const g of d.inp){if(g==='Holz'&&woodLow())continue;const tg=b.type==='gasthaus'&&g!=='Wasser'?6:4,nd=tg-(b.inp[g]||0)-(b.inb[g]||0);if(nd>0){const src=findSrc(g,b);if(src)con(1.2+.8*(1-nd/tg),{k:'c',g,from:src,to:b,n:Math.max(1,Math.min(CAP,nd,avS(g,src)))},src)}}
+  if(d.inp)for(const g of d.inp){if(g==='Holz'&&woodLow())continue;const gh=b.type==='gasthaus',tg=gh&&g!=='Wasser'?6:4,nd=tg-(b.inp[g]||0)-(b.inb[g]||0);if(nd>0){const src=findSrc(g,b);if(src)con((gh?.2:1.2)+(gh?.6:.8)*(1-nd/tg),{k:'c',g,from:src,to:b,n:Math.max(1,Math.min(CAP,nd,avS(g,src)))},src)}}
   if(!isSt(b)&&b.built)for(const g of new Set([...(d.out||[]),...Object.keys(b.out)])){const av=(b.out[g]||0)-(b.outR[g]||0);if(av>0)con(av>=2||!b.worker?3:3.6,{k:'c',g,from:b,to:nearSt(...doorPx(b)),n:Math.min(CAP,av)},b)}}
  if(best&&best.k==='c'){const{g,from,to}=best,n=best.n=best.n||1;if(isSt(from))G.lres[g]+=n;else from.outR[g]=(from.outR[g]||0)+n;if(best.st)best.st.inb[g]=(best.st.inb[g]||0)+n;else if(!isSt(to))to.inb[g]=(to.inb[g]||0)+n}
  if(best&&best.k==='b')siteOf(best.site).o.builder=s;
@@ -663,7 +666,7 @@ let noSave=false;function save(){if(noSave)return;try{const bl=G.b.filter(b=>!b.
  const js=JSON.stringify({v:5,ts:Date.now(),prio:G.prio,seed:G.seed,time:G.time,stock:G.stock,hungry:G.hungry,happy:G.happy,mt:G.mt,ti:G.tier,td:G.tradeD,gs:G.st,go:G.goals,pr:G.pride,xp2:1,lf:G.lastFestT??null,rk:G.rk??null,iq:G.immQ,ch:G.chron,wv2:1,poi:G.poi,sn:Array.from(seen).join(''),md:G.medals||[],ws:G.wst||null,tu:G.tut,tid:(TUT[G.tut]||{}).id||null,tsk:G.tskip||[],tf:G.tf,hn:G.hn,
  tree:Array.from(tree,v=>Math.round(v*100)/100),rock:Array.from(rock),ore:Array.from(ore),field:Array.from(field),fieldG:Array.from(fieldG,v=>Math.round(v*100)/100),wear:Array.from(wear,v=>Math.round(v)),pv:(()=>{const a=[];for(let i=0;i<N;i++)if(pave[i])a.push(i);return a})(),
  b:bl.map(b=>({t:b.type,x:b.x,y:b.y,r:b.r|0,built:b.built,prog:b.prog,have:b.have,inp:b.inp,out:b.out,me:b.meals||0,gr:b.graves||0,gn:b.gn||[],lv:b.lvl??1,co:b.cost||null,rl:b.reloc&&!b.reloc.dead?bl.indexOf(b.reloc):-1,up:b.upg?{L:b.upg.L,cost:b.upg.cost,have:b.upg.have,prog:b.upg.prog}:null})),
- people:G.s.map(s=>({n:s.name,f:s.f,a:+s.age.toFixed(3),d:+s.death.toFixed(1),sk:s.skin,h:s.hair,tr:s.trou,tu:s.tun,e:+(s.edu||0).toFixed(3),fu:+(s.fun||0).toFixed(2),fx:s.fixed?1:0,tl:s.tools||[],jb:s.job==='traeger'?(s.fixed?'t':-1):G.b.filter(b=>!b.dead).indexOf(G.b.find(b=>b.worker===s)),x:Object.fromEntries(Object.entries(s.xp||{}).map(([k,v])=>[k,+v.toFixed(3)])),xm:s.xpm||undefined,px:Math.round(s.x),py:Math.round(s.y),ins:s.inside&&!s.inside.dead?bl.indexOf(s.inside):-1,ca:s.carry?[s.carry,s.cn||1]:undefined,ho:hi(s),p:si(s.partner),m:si(s.mom),da:si(s.dad),bv:s.bv?1:0,fj:s.fj?1:0}))});const old=localStorage.getItem('kleinesdorf1');if(old&&G.s.length)localStorage.setItem('kleinesdorf1_bak',old);if(G.s.length)localStorage.setItem('kleinesdorf1',js)}catch(e){}}
+ people:G.s.map(s=>({n:s.name,f:s.f,a:+s.age.toFixed(3),d:+s.death.toFixed(1),sk:s.skin,h:s.hair,tr:s.trou,tu:s.tun,e:+(s.edu||0).toFixed(3),fu:+(s.fun||0).toFixed(2),fx:s.fixed?1:0,tl:s.tools||[],jb:s.job==='traeger'?(s.fixed?'t':-1):G.b.filter(b=>!b.dead).indexOf(G.b.find(b=>b.worker===s)),x:Object.fromEntries(Object.entries(s.xp||{}).map(([k,v])=>[k,+v.toFixed(3)])),xm:s.xpm||undefined,px:Math.round(s.x),py:Math.round(s.y),ins:s.inside&&!s.inside.dead?bl.indexOf(s.inside):-1,ca:s.carry?[s.carry,s.cn||1]:undefined,cw:s.cart&&Object.keys(s.cart).length?s.cart:undefined,ho:hi(s),p:si(s.partner),m:si(s.mom),da:si(s.dad),bv:s.bv?1:0,fj:s.fj?1:0}))});const old=localStorage.getItem('kleinesdorf1');if(old&&G.s.length)localStorage.setItem('kleinesdorf1_bak',old);if(G.s.length)localStorage.setItem('kleinesdorf1',js)}catch(e){}}
 function load(key='kleinesdorf1'){let d;try{d=JSON.parse(localStorage.getItem(key))}catch(e){}if(!d||!d.b)return false;if((d.v||0)<5){try{localStorage.removeItem(key)}catch(e){}G_OLD=true;return false}
  V.clear();freshG(d.seed,convT(d),d.stock);if(d.stock.Werkzeug==null)G.stock.Werkzeug=8;G.prio=d.prio||{};G.hungry=d.hungry;G.happy=d.happy??55;if(d.gs)G.st=d.gs;G.tier=d.ti||0;G.tradeD=d.td||0;G.goals=d.go||[];G.pride=d.pr||0;G.lastFestT=d.lf??null;G.rk=d.rk??null;G.immQ=d.iq||[];G.chron=d.ch||[];G.medals=d.md||[];G.wst=d.ws||(season()===3?{}:null);G.tut=d.tu??-1;if(G.tut>=0){const OLD=['lg','wh','hz','sg','st','es','ps','ov','sp','t2','ex','br','fo','t3','sc','gh','t4','wz','ki','t5','mk'],id=d.tid||OLD[G.tut];G.tutId=id||null}G.tf=d.tf||{};G.hn=d.hn||[];G.tskip=d.tsk||[];
  genWorld(d.seed);tree.set(d.tree);rock.set(d.rock);if(d.ore)ore.set(d.ore);field.set(d.field);fieldG.set(d.fieldG);wear.set(d.wear);pave.fill(0);if(d.pv)for(const i of d.pv)pave[i]=1;seen.fill(0);if(d.sn)for(let i=0;i<N&&i<d.sn.length;i++)seen[i]=d.sn.charCodeAt(i)===49?1:0;G.poi=d.poi||[];FOGD=true;if(!d.wv2)for(let i=0;i<N;i++)wear[i]=Math.min(wear[i],140)*.8;G.mt=d.mt||pickMt(d.b);applyMtn(!d.mt);V.world(d.seed);
@@ -671,7 +674,7 @@ function load(key='kleinesdorf1'){let d;try{d=JSON.parse(localStorage.getItem(ke
  {const nb=G.b.slice();for(const b of nb){if(b.upg&&b.upg.L===2&&b.upg.cost&&b.upg.cost.Eisen)b.upg.cost=UPC[2];if(b.upg&&b.upg.L===3&&!unlocked('schmied')){for(const g in b.upg.have)G.stock[g]=(G.stock[g]||0)+b.upg.have[g];b.upg=null}if(b._rl>=0&&nb[b._rl])b.reloc=nb[b._rl];delete b._rl}}
  const[x,y]=doorPx(lager()),P=()=>[x+(Math.random()-.5)*50,y+10+Math.random()*30];
  const PP=o=>{if(o.ins>=0&&G.b[o.ins]&&!G.b[o.ins].dead)return doorPx(G.b[o.ins]);if(o.px!=null){const i=tileAt(o.px,o.py);if(i>=0&&i<N&&!water[i]&&!occ[i])return[o.px,o.py]}return P()};
- if(d.people){for(const o of d.people)if(o.ca&&GOODS.includes(o.ca[0]))G.stock[o.ca[0]]=(G.stock[o.ca[0]]||0)+o.ca[1];const ps=d.people.map(o=>mkS(...PP(o),{name:o.n,f:o.f,age:o.a,death:o.d,skin:o.sk,hair:o.h,trou:o.tr,tun:o.tu,edu:o.e,fun:o.fu,xp:Object.fromEntries(Object.entries(o.x||{}).map(([k,v])=>[k,Math.min(1,(d.xp2?v:v*3),Math.max(.05,(o.a-15)*.15))])),tools:o.tl||Object.keys(o.x||{}),xpm:o.xm||undefined,home:o.ho>=0?o.ho:null,bv:!!o.bv,fj:o.fj??(o.a>=16?1:0)}));
+ if(d.people){for(const o of d.people){if(o.ca&&GOODS.includes(o.ca[0]))G.stock[o.ca[0]]=(G.stock[o.ca[0]]||0)+o.ca[1];if(o.cw)for(const g in o.cw)if(GOODS.includes(g))G.stock[g]=(G.stock[g]||0)+o.cw[g]}const ps=d.people.map(o=>mkS(...PP(o),{name:o.n,f:o.f,age:o.a,death:o.d,skin:o.sk,hair:o.h,trou:o.tr,tun:o.tu,edu:o.e,fun:o.fu,xp:Object.fromEntries(Object.entries(o.x||{}).map(([k,v])=>[k,Math.min(1,(d.xp2?v:v*3),Math.max(.05,(o.a-15)*.15))])),tools:o.tl||Object.keys(o.x||{}),xpm:o.xm||undefined,home:o.ho>=0?o.ho:null,bv:!!o.bv,fj:o.fj??(o.a>=16?1:0)}));
   d.people.forEach((o,k)=>{const s=ps[k];if(o.jb==='t')requestJob(s,'traeger');else if(o.jb>=0&&G.b[o.jb]&&G.b[o.jb].built&&s.age>=15)requestJob(s,G.b[o.jb]);s.fixed=!!o.fx;s.partner=ps[o.p]||null;s.mom=ps[o.m]||null;s.dad=ps[o.da]||null})}
  else for(let k=0;k<(d.pop||10);k++)mkS(...P(),{f:k%2===0});
  V.center(lager());return true}
@@ -824,7 +827,7 @@ function bestSwap(){const ok=x=>x&&x.age>=15&&x.age<65&&!x.fixed&&!x.pending&&!x
  relWorker(w);relWorker(c);go(c,b);if(ob)go(w,ob);else{w.job=jobFor(w);w.ai=aiFor(w);w.act='wartet auf Arbeit'}
  c.swT=w.swT=G.time+DAY;const L=LVL(xpOf(c,b.type)),lv=L==='Meister'?(c.f?'Meisterin':'Meister'):L==='Geselle'?(c.f?'Gesellin':'Geselle'):'Lehrling';
  const msg=`${c.name} wechselt zu ${B[b.type].n} – dort ${c.f?'ist sie':'ist er'} ${lv}`+(ob?`. ${w.name} übernimmt ${B[ob.type].n}`:'');toast(msg);chron(msg)}
-function relWorker(s){if(s.ri!=null){resv[s.ri]=0;s.ri=null}for(const b of G.b)if(b.worker===s){b.worker=null;b.working=false}if(s.carry){G.stock[s.carry]++;s.carry=null}s.anim=null;s.tx=null}
+function relWorker(s){if(s.ri!=null){resv[s.ri]=0;s.ri=null}cartBack(s);for(const b of G.b)if(b.worker===s){b.worker=null;b.working=false}if(s.carry){G.stock[s.carry]++;s.carry=null}s.anim=null;s.tx=null}
 function applyJob(s,t){s.pending=null;relWorker(s);if(t==='traeger'||t.dead){s.job=jobFor(s);s.ai=aiFor(s);s.act='wartet auf Arbeit'}else{if(t.worker&&t.worker!==s){const o=t.worker;relWorker(o);o.job=jobFor(o);o.ai=aiFor(o);o.fixed=false;toast(`${o.name} wird wieder ${o.f?'Trägerin':'Träger'}`)}s.job=t.type;t.worker=s;s.act='geht zur neuen Arbeit';s.ai=workerAI(s,t)}}
 function requestJob(s,t){s.multi=false;if(t!=='traeger'&&!hasTool(s,t.type)&&G.stock.Werkzeug-G.lres.Werkzeug>0){G.stock.Werkzeug--;s.tools=(s.tools||[]).concat(t.type)}s.fixed=true;if(t!=='traeger'){if(t.worker&&t.worker!==s){const o=t.worker;relWorker(o);o.fixed=false;o.job=jobFor(o);o.ai=aiFor(o)}t.worker=s}
  for(const b of G.b)if(b.worker===s&&b!==t&&s.job!=='traeger'){b.worker=null;b.working=false}
@@ -1230,6 +1233,13 @@ function mkPerson(s,kid){const g=personGeo(s,kid),root=new TH.Group(),hip=new TH
  const tool=new TH.Mesh(TOOLG.axe,vc);tool.castShadow=true;tool.position.set(0,-.16,0);tool.visible=false;aR.add(tool);
  const carry=new TH.Mesh(GOODG.Holz,vc);carry.castShadow=true;carry.visible=false;hip.add(carry);
  people.add(root);return{root,hip,body,head,lL,lR,aL,aR,tool,carry,hit,job:pkey(s),ang:0,fl:null}}
+function cartVis(P,s){if(!s.cart){if(P.cart)P.cart.visible=false;return}
+ if(!P.cart){const c=new TH.Group(),w='#8a5a2b',d='#6b4423',m=(geo,col,x,y,z,rx)=>{const o=new TH.Mesh(geo,new TH.MeshLambertMaterial({color:col}));o.position.set(x,y,z);if(rx)o.rotation.z=rx;o.castShadow=true;c.add(o);return o};
+  m(new TH.BoxGeometry(.34,.04,.38),w,0,.2,.48);m(new TH.BoxGeometry(.02,.08,.38),d,.17,.25,.48);m(new TH.BoxGeometry(.02,.08,.38),d,-.17,.25,.48);m(new TH.BoxGeometry(.34,.08,.02),d,0,.25,.67);m(new TH.BoxGeometry(.34,.08,.02),d,0,.25,.29);
+  for(const x of[-.19,.19])m(new TH.CylinderGeometry(.11,.11,.03,12),'#5a3a22',x,.11,.5,Math.PI/2);m(new TH.CylinderGeometry(.012,.012,.42,6),d,0,.11,.5,Math.PI/2);
+  for(const x of[-.1,.1]){const h=m(new TH.BoxGeometry(.02,.02,.26),d,x,.27,.18);h.rotation.x=-.35}
+  c.userData.g=[0,1,2].map(i=>{const o=new TH.Mesh(GOODG.Holz,vc);o.position.set(0,.3,.38+i*.11);o.scale.setScalar(.75);c.add(o);return o});P.root.add(c);P.cart=c}
+ P.cart.visible=true;const ks=Object.keys(s.cart);P.cart.userData.g.forEach((o,i)=>{const g=ks[i];o.visible=!!g;if(g){const gg=GOODG[g]||GOODG.Holz;if(o.geometry!==gg)o.geometry=gg}})}
 const pkey=s=>s.job+(s.role||'')+(s.age<15?'k':s.age<60?'a':s.age<70?'s':'o');
 const TOOLFOR={chop:'axe',pick:'pick',hammer:'hammer',dig:'shovel',fish:'rod',scythe:'scythe'};
 let line=null;
@@ -1242,6 +1252,7 @@ function animPerson(P,s,t,dt,kid){const R=P.root;
  if(moving){lL=Math.sin(ph)*.65;lR=-lL;aL=-Math.sin(ph)*.5;aR=-aL;bob=Math.abs(Math.cos(ph))*.018}
  else if(!A){aL=Math.sin(t*1.7+s.ph)*.04;aR=-aL;headY=Math.sin(t*.6+s.ph)*.5;bob=Math.sin(t*2+s.ph)*.003}
  if(s.carry){aL=aR=-1.15;aLz=.18;aRz=-.18}
+ if(s.cart&&!A){aL=aR=-.75;aLz=.05;aRz=-.05;lean+=.1}
  const sw=(t*1.3+s.ph)%1;
  if(A==='chop'||A==='pick'){const up=sw<.62?sw/.62:sw<.74?1-(sw-.62)/.12:0;aR=-0.5-up*2.5;aL=aR*.85;aLz=.35;aRz=-.15;lean=(1-up)*.25;
   if(sw>.72&&P.lc<=.72)V.chips(s.tx/T,hAt(s.tx/T,s.ty/T)+.3,s.ty/T,A==='chop'?'#d9b07a':'#c4c8cc',6);}
@@ -1260,7 +1271,7 @@ function animPerson(P,s,t,dt,kid){const R=P.root;
  P.hip.position.y=bob;P.hip.rotation.x=lean;P.hip.rotation.y=twist;P.lL.rotation.x=lL;P.lR.rotation.x=lR;P.aL.rotation.x=aL;P.aR.rotation.x=aR;P.aL.rotation.z=-aLz;P.aR.rotation.z=-aRz;P.head.rotation.y=headY;
  const tk=TOOLFOR[A];P.tool.visible=!!tk&&!s.carry;if(tk&&TOOLG[tk]&&P.tool.geometry!==TOOLG[tk])P.tool.geometry=TOOLG[tk];
  P.tool.rotation.x=A==='fish'?-1.0:A==='dig'?.9:A==='scythe'?.7:Math.PI/2*.0;
- P.carry.visible=!!s.carry;if(s.carry){{const gg=GOODG[s.carry]||GOODG.Holz;if(P.carry.geometry!==gg)P.carry.geometry=gg}P.carry.position.set(0,.3,.14)}
+ cartVis(P,s);P.carry.visible=!!s.carry;if(s.carry){{const gg=GOODG[s.carry]||GOODG.Holz;if(P.carry.geometry!==gg)P.carry.geometry=gg}P.carry.position.set(0,.3,.14)}
  if(A==='fish'){if(!P.fl){P.fl=new TH.Line(new TH.BufferGeometry().setFromPoints([new TH.Vector3(),new TH.Vector3()]),new TH.LineBasicMaterial({color:0xeeeeee}));P.bob=new TH.Mesh(sph(.03,6,4),new TH.MeshLambertMaterial({color:0xdd3333}));scene.add(P.fl,P.bob)}
   P.tool.updateWorldMatrix(true,false);const tip=new TH.Vector3(0,0,.84).applyMatrix4(P.tool.matrixWorld),bx2=x+Math.sin(P.ang)*1.1,bz=z+Math.cos(P.ang)*1.1,by=-.09+Math.sin(t*3+s.ph)*.012;
   P.bob.position.set(bx2,by,bz);P.fl.geometry.setFromPoints([tip,P.bob.position]);P.fl.visible=P.bob.visible=true;if(Math.random()<dt*.4)V.chips(bx2,-.08,bz,'#cfe8f5',4)}
