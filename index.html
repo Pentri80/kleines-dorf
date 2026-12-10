@@ -212,7 +212,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 103</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 104</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -948,19 +948,23 @@ function applySeason(t,dt){const v=seasonV();if(!v)return;if(leafMat){leafMat.co
   snowP.visible=true;snowP.material.opacity=Math.min(.9,v.sn);snowP.position.set(cam.tx,0,cam.tz);const a=snowP.geometry.attributes.position;for(let k=0;k<a.count;k++){let y=a.getY(k)-dt*1.1;if(y<0)y+=14;a.setY(k,y);a.setX(k,a.getX(k)+Math.sin(t*.7+k)*dt*.15)}a.needsUpdate=true}else if(snowP)snowP.visible=false;
  const fo=G.fest&&G.time<G.fest.until;if(fo&&!festG&&lager()){const L=lager(),x=L.x+2.7,z=L.y+3.4,h=hAt(x,z),pa=[P(cyl(.05,.06,2.6,8),'#f4f1ea',0,1.3,0)];for(let k=0;k<8;k++)pa.push(bx(.11,.04,.11,'#3f5f9a',0,.25+k*.3,0,0,k*.4,0));pa.push(P(cyl(.36,.36,.07,12),'#3f7a3a',0,2.2,0),P(cone(.15,.35,8),'#3f7a3a',0,2.75,0));for(let k=0;k<6;k++){const an=k/6*Math.PI*2;pa.push(bx(.03,1.6,.03,k%2?'#b83a2e':'#e0a020',Math.cos(an)*.55,1.4,Math.sin(an)*.55,Math.sin(an)*.35,0,-Math.cos(an)*.35))}festG=mesh(merge(pa));festG.position.set(x,h,z);world.add(festG)}
  if(festG)festG.visible=!!fo}
-let paveM=null,paveS=null,paveC2=null,paveSig='';const stoneGeo=(()=>{const g=new TH.CylinderGeometry(.125,.145,.09,6);g.translate(0,.045,0);return g})(),curbGeo=new TH.BoxGeometry(1,.1,.12);
+let paveM=null,paveS=null,paveSig='';const stoneGeo=(()=>{const g=new TH.CylinderGeometry(.095,.105,.03,6);g.translate(0,.015,0);return g})();
 function paveUpd(){let n=0,sg=0;for(let i=0;i<N;i++)if(pave[i]){n++;sg=(sg*31+i)%1000003}const sig=n+':'+sg;if(sig===paveSig)return;paveSig=sig;decoDirty=true;
- for(const m of[paveM,paveS,paveC2])if(m){world.remove(m);if(m.isInstancedMesh)m.dispose();else m.geometry.dispose()}paveM=paveS=paveC2=null;if(!n)return;
- const P=[],I=[];let v=0;const ed=.02,nbp=(x,z)=>x>=0&&z>=0&&x<W&&z<H&&pave[z*W+x];let nc=0;
- for(let i=0;i<N;i++){if(!pave[i])continue;const x=i%W,z=i/W|0;const x0=x+(nbp(x-1,z)?0:ed),x1=x+1-(nbp(x+1,z)?0:ed),z0=z+(nbp(x,z-1)?0:ed),z1=z+1-(nbp(x,z+1)?0:ed);
-  for(const[px,pz]of[[x0,z0],[x1,z0],[x1,z1],[x0,z1]])P.push(px,hAt(px,pz)+.02,pz);I.push(v,v+3,v+2,v,v+2,v+1);v+=4;for(const[dx,dz]of[[-1,0],[1,0],[0,-1],[0,1]])if(!nbp(x+dx,z+dz))nc++}
- const g=new TH.BufferGeometry();g.setAttribute('position',new TH.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();
- paveM=new TH.Mesh(g,new TH.MeshLambertMaterial({color:0x5f574c,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));paveM.receiveShadow=true;paveM.raycast=()=>{};world.add(paveM);
- const ST=new TH.InstancedMesh(stoneGeo,new TH.MeshLambertMaterial({color:0xffffff}),n*9),CU=new TH.InstancedMesh(curbGeo,new TH.MeshLambertMaterial({color:0xffffff}),Math.max(1,nc)),m4=new TH.Matrix4(),q=new TH.Quaternion(),e=new TH.Euler(),vp=new TH.Vector3(),sc=new TH.Vector3(),col=new TH.Color();let k=0,c=0;
+ for(const m of[paveM,paveS])if(m){world.remove(m);if(m.isInstancedMesh)m.dispose();else m.geometry.dispose()}paveM=paveS=null;if(!n)return;
+ const nbp=(x,z)=>x>=0&&z>=0&&x<W&&z<H&&pave[z*W+x]===1,FD=.42;
+ const fade=(x,z,u,v)=>{let a=1;if(!nbp(x-1,z))a=Math.min(a,u/FD);if(!nbp(x+1,z))a=Math.min(a,(1-u)/FD);if(!nbp(x,z-1))a=Math.min(a,v/FD);if(!nbp(x,z+1))a=Math.min(a,(1-v)/FD);
+  if(!nbp(x-1,z-1)&&nbp(x-1,z)&&nbp(x,z-1))a=Math.min(a,Math.hypot(u,v)/FD);if(!nbp(x+1,z-1)&&nbp(x+1,z)&&nbp(x,z-1))a=Math.min(a,Math.hypot(1-u,v)/FD);if(!nbp(x-1,z+1)&&nbp(x-1,z)&&nbp(x,z+1))a=Math.min(a,Math.hypot(u,1-v)/FD);if(!nbp(x+1,z+1)&&nbp(x+1,z)&&nbp(x,z+1))a=Math.min(a,Math.hypot(1-u,1-v)/FD);return Math.max(0,Math.min(1,a))};
+ const P=[],C=[],I=[];let v=0;const S=4;
+ for(let i=0;i<N;i++){if(!pave[i])continue;const x=i%W,z=i/W|0,b0=v;
+  for(let a=0;a<=S;a++)for(let b=0;b<=S;b++){const u=b/S,w=a/S,px=x+u,pz=z+w,f=fade(x,z,u,w),k=.95+((i*13+a*5+b*3)%7)*.012;P.push(px,hAt(px,pz)+.015,pz);C.push(.47*k,.43*k,.38*k,Math.pow(f,1.3)*.95);v++}
+  for(let a=0;a<S;a++)for(let b=0;b<S;b++){const q=b0+a*(S+1)+b;I.push(q,q+S+1,q+S+2,q,q+S+2,q+1)}}
+ const g=new TH.BufferGeometry();g.setAttribute('position',new TH.Float32BufferAttribute(P,3));g.setAttribute('color',new TH.Float32BufferAttribute(C,4));g.setIndex(I);g.computeVertexNormals();
+ paveM=new TH.Mesh(g,new TH.MeshLambertMaterial({vertexColors:true,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));paveM.renderOrder=1;paveM.receiveShadow=true;paveM.raycast=()=>{};world.add(paveM);
+ const ST=new TH.InstancedMesh(stoneGeo,new TH.MeshLambertMaterial({color:0xffffff}),n*16),m4=new TH.Matrix4(),q=new TH.Quaternion(),e=new TH.Euler(),vp=new TH.Vector3(),sc=new TH.Vector3(),col=new TH.Color();let k=0;
  for(let i=0;i<N;i++){if(!pave[i])continue;const x=i%W,z=i/W|0,r=rngF(i*7+3);
-  for(let a=0;a<3;a++)for(let b=0;b<3;b++){const px=x+(b+.5+(a%2?.18:-.18))/3+(r()-.5)*.04,pz=z+(a+.5)/3+(r()-.5)*.04;m4.compose(vp.set(px,hAt(px,pz)+.01,pz),q.setFromEuler(e.set((r()-.5)*.08,r()*1.05,(r()-.5)*.08)),sc.set(1+(r()-.5)*.15,.8+r()*.4,1+(r()-.5)*.15));ST.setMatrixAt(k,m4);ST.setColorAt(k,col.setHSL(.09+r()*.04,.08+r()*.06,.5+r()*.14));k++}
-  for(const[dx,dz]of[[-1,0],[1,0],[0,-1],[0,1]]){if(nbp(x+dx,z+dz))continue;const px=x+.5+dx*.47,pz=z+.5+dz*.47;m4.compose(vp.set(px,hAt(px,pz)+.0,pz),q.setFromEuler(e.set(0,dx?Math.PI/2:0,0)),sc.set(1.02,1,1));CU.setMatrixAt(c,m4);CU.setColorAt(c,col.setHSL(.1,.06,.66+r()*.06));c++}}
- ST.count=k;CU.count=c;ST.castShadow=CU.castShadow=true;ST.receiveShadow=CU.receiveShadow=true;ST.raycast=CU.raycast=()=>{};ST.instanceMatrix.needsUpdate=CU.instanceMatrix.needsUpdate=true;world.add(ST);world.add(CU);paveS=ST;paveC2=CU}
+  for(let a=0;a<4;a++)for(let b=0;b<4;b++){const u=(b+.5+(a%2?.22:-.22))/4+(r()-.5)*.03,w=(a+.5)/4+(r()-.5)*.03;if(u<0||u>1)continue;const f=fade(x,z,u,w),rv=r();if(rv>f*1.15-.08)continue;const s=(.62+.4*Math.min(1,f))*(1+(r()-.5)*.14),px=x+u,pz=z+w;
+   m4.compose(vp.set(px,hAt(px,pz)+.012,pz),q.setFromEuler(e.set(0,r()*1.05,0)),sc.set(s,.7+r()*.5,s));ST.setMatrixAt(k,m4);ST.setColorAt(k,col.setHSL(.07+r()*.05,.1+r()*.08,.4+r()*.13));k++}}
+ ST.count=k;ST.castShadow=false;ST.receiveShadow=true;ST.raycast=()=>{};ST.instanceMatrix.needsUpdate=true;world.add(ST);paveS=ST}
 function updTerrCol(){paveUpd();const p=tGeo.attributes.position,c=tGeo.attributes.color,cc=new TH.Color(),sv=seasonV();
  for(let k=0;k<p.count;k++){const x=p.getX(k),z=p.getZ(k);cc.setRGB(baseCol[k*3],baseCol[k*3+1],baseCol[k*3+2]);
   const w=sampT(i=>wear[i],x,z);if(w>40)cc.lerp(w>100?pathC:trodC,w>100?Math.min(.9,.3+(w-100)/80):Math.min(.15,(w-40)/400));
