@@ -212,7 +212,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 99</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 100</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -238,8 +238,8 @@ const B={
  zierbrunnen:{n:'Zierbrunnen',cost:{Stein:14,Bretter:2},rk:4,d:'Schmuckbau für den Dorfplatz – schön anzusehen. Hebt die Stimmung und den Dorfstolz.'},denkmal:{n:'Denkmal',cost:{Stein:22,Bretter:3},rk:5,d:'Ein Denkmal für die Gründerfamilien – Zeichen eines berühmten Dorfes. Hebt Stimmung und Dorfstolz.'},
 brunnen:{n:'Brunnen',cost:{Stein:2},out:['Wasser'],d:'Die Leute schöpfen hier selbst Wasser – braucht keinen Arbeiter.'},
  scheune:{n:'Scheune',f:1,cost:{Bretter:4,Stein:1},d:'Zweites Lager. Träger bringen Waren ins nächstgelegene Lager – kurze Wege im großen Dorf.'},
- erzmine:{n:'Erzmine',f:1,cost:{Bretter:3,Stein:2},w:1,out:['Erz'],d:'Muss am Gebirge oder an einer Erzader (rostrote Steine) stehen. Mit Förderturm. Der Bergmann schlägt Erz aus den rostroten Erzadern.'},
- geologe:{n:'Geologe',f:1,cost:{Bretter:3,Stein:1},w:1,d:'Durchstreift das Gebirge und findet neue Erzadern – so geht das Erz nie ganz aus.'},
+ erzmine:{n:'Erzmine',f:1,cost:{Bretter:3,Stein:2},w:1,out:['Erz'],d:'Steht am Gebirge oder an einer Erzader (rostrote Steine). Der Bergmann fördert das Erz über den Förderturm.'},
+ geologe:{n:'Geologe',f:1,cost:{Bretter:3,Stein:1},w:1,d:'Durchstreift das Gebirge – oder die Felsen in der Nähe – und findet neue Erzadern. So geht das Erz nie ganz aus.'},
  schmied:{n:'Schmiede',f:1,cost:{Bretter:2,Stein:4},w:1,inp:['Erz','Holz'],out:['Eisen'],d:'Erz + Holz → Eisen'},
  werkzeug:{n:'Werkzeugmacher',cost:{Bretter:3,Stein:2},w:1,inp:['Eisen','Bretter'],out:['Werkzeug'],d:'Eisen + Bretter → Werkzeug. Jeder neue Handwerker braucht eins.'},
  brauerei:{n:'Brauerei',f:1,cost:{Bretter:4,Stein:3},w:1,inp:['Getreide','Wasser'],out:['Bier'],d:'Getreide + Wasser → 2 Bier fürs Gasthaus'},
@@ -1518,6 +1518,8 @@ function showInfo(){const p=$('info'),b=G.sel,s=G.selS;let h='';
   else if(b.type==='friedhof'){h+=`<p class="sub">Gräber: ${b.graves||0}</p>${(b.gn||[]).length?`<div class="kv">${b.gn.slice(-12).reverse().map(n=>`<span>${n}</span>`).join('')}</div>`:'<p class="sub">Noch niemand ruht hier.</p>'}`}
   else if(b.type==='scheune'){h+=`<p class="sub">Teilt sich den Vorrat mit dem Lagerhaus – Träger nehmen das nächstgelegene Lager.</p>`}
   else if(b.type==='lager'){const c=G.s.filter(s=>s.job==='traeger');h+=`<div class="kv"><span>Einwohner <b>${G.s.length}/${capTotal()}</b></span><span>Träger <b>${c.length}</b></span><span>am Bauen <b>${c.filter(s=>s.role==='bau').length}</b></span></div>`;if(G.hungry)h+=`<p class="note">Kein Essen mehr im Lager.</p>`}
+  else if(b.type==='brunnen'){const n=G.b.filter(x=>!x.dead&&x.built&&x.type==='brunnen').length;h+=`<p class="ok">Läuft – die Leute schöpfen selbst, kein Arbeiter nötig.</p><p class="sub" style="margin:2px 0">Liefert etwa <b>${Math.round(DAY/8)}</b> <img class="gi" src="${gicons.Wasser}" alt="">Wasser je Tag direkt ins Lager${n>1?` (${n} Brunnen zusammen etwa ${Math.round(DAY/8)*n})`:''} · im Lager: <b>${G.stock.Wasser||0}</b>${(G.stock.Wasser||0)>=capG('Wasser')?' – Lager voll, der Brunnen ruht':''}</p>`}
+  else if(B[b.type].rk){h+=`<p class="ok">Schmuckbau – braucht keinen Arbeiter und keine Pflege.</p><p class="sub">Hebt die Stimmung im ganzen Dorf (+3, höchstens zwei Schmuckbauten zählen) und hat beim Fertigstellen 3 Punkte Dorfstolz gebracht.</p>`}
   else if(b.type==='wohnhaus'){const r=G.s.filter(x=>x.home===b.ix);h+=`<p class="sub">Bewohner ${r.length}/${capOf(b)}</p><div class="kv">${r.map(x=>`<span><b>${x.name}</b> ${Math.floor(x.age)}</span>`).join('')||'<span>leer</span>'}</div>`}
   else{const w=b.worker,oth=w&&w.multi?myB(w).filter(x=>x!==b).map(x=>B[x.type].n):[];const away=w&&w.multi&&w.job!==b.type&&B[w.job];h+=`<p class="ln">${w?`<b>${w.name}</b> · ${LVL(xpOf(w,b.type))} ${bar(xpOf(w,b.type))}${hasTool(w,b.type)?' <span class="tlok">⚒</span>':' <span class="tlup">⚒ mit Werkzeug ×2</span>'}<br><span class="sub">${away?`gerade in: ${B[w.job].n} (betreut mehrere Betriebe)`:w.act}</span>`:'<span class="note">Noch niemand – übernimmt jemand, sobald Leute frei sind</span>'}</p>`;if(HOMEW[b.type]){const rs=G.s.filter(x=>x.home===b.ix);h+=`<p class="sub" style="margin:2px 0">🏠 <b>${rs.length}/${capOf(b)}</b> · ${rs.length?`Hier wohnen: ${rs.map(x=>x.name+(x.age<15?' (Kind)':'')).join(', ')}`:(()=>{const hh=w&&homeB(w);return hh&&hh!==b?`Wohnung frei – ${w.name} wohnt mit der Familie im ${B[hh.type].n}`:'Wohnung frei – Platz für eine Familie'})()}</p>`}if(oth.length){const cn={};for(const n of oth)cn[n]=(cn[n]||0)+1;dt+=`<p class="sub">Kettenarbeit – ${w.name} bedient auch: ${Object.entries(cn).map(([n,c])=>c>1?c+'× '+n:n).join(', ')}</p>`}if(w)dt+=hasTool(w,b.type)?`<p class="tlok">⚒ ${w.name} arbeitet mit Werkzeug – volles Tempo.</p>`:`<p class="tlup">⚒ Läuft! Mit Werkzeug arbeitet ${w.name} doppelt so schnell – Werkzeug gibt es ${(unlocked('werkzeug')?'vom Werkzeugmacher':'ab Stufe 4 oder aus Funden')}.</p>`;
    {const gp=chainGaps(b.type);if(gp.length)dt+=`<p class="note">Kette lückenhaft: ${gp.join(' · ')}</p>`}
@@ -1787,7 +1789,7 @@ try{if(sessionStorage.getItem('kd_pulled')){sessionStorage.removeItem('kd_pulled
 let last=performance.now();
 function loop(now){requestAnimationFrame(loop);const rdt=Math.min(.1,(now-last)/1000);last=now;try{if(!G.paused&&!dlgOn){let g=rdt*G.speed*TS;while(g>0){const d=Math.min(.05,g);update(d);g-=d}}}catch(e){console.error(e);if(!loop.err){loop.err=1;toast('Kleiner Fehler im Spiel – läuft weiter')}}try{V.frame(now/1000,rdt)}catch(e){console.error(e)}}
 requestAnimationFrame(loop);
-window.__wear=wear;window.__reveal=(x,y,r)=>{revealAt(x+.5,y+.5,r);FOGD=true;poiCheck()};window.__seenCount=()=>seen.reduce((a,v)=>a+v,0);window.__dorf={get G(){return G},slots:()=>SLOTS,calcSlots:(x,y)=>calcSlots(x,y),fp:(a,b)=>findPath(a,b),fenceE,FEDGE,yard,occ,resWarn,mkS,die,kin,capOf,update,B,mkB,canPlace,V,field,fOwn,tree,rock,startMove,showPlace,clearOre:()=>{for(let i=0;i<N;i++)ore[i]=0},oreSum:()=>ore.reduce((a,v)=>a+v,0)};
+window.__wear=wear;window.__reveal=(x,y,r)=>{revealAt(x+.5,y+.5,r);FOGD=true;poiCheck()};window.__seenCount=()=>seen.reduce((a,v)=>a+v,0);window.__dorf={get G(){return G},showInfo:()=>showInfo(),slots:()=>SLOTS,calcSlots:(x,y)=>calcSlots(x,y),fp:(a,b)=>findPath(a,b),fenceE,FEDGE,yard,occ,resWarn,mkS,die,kin,capOf,update,B,mkB,canPlace,V,field,fOwn,tree,rock,startMove,showPlace,clearOre:()=>{for(let i=0;i<N;i++)ore[i]=0},oreSum:()=>ore.reduce((a,v)=>a+v,0)};
 }
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});</script>
