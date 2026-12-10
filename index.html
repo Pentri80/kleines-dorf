@@ -212,7 +212,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 100</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 101</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -638,12 +638,12 @@ function newGame(hard){
  chron(`Ankunft: zwei Familien schlagen ihr Zeltlager auf – ${G.s.filter(x=>x!==kn&&x!==mg).map(s=>s.name).join(", ")}. Mit ihnen kommen Knecht ${kn.name} und Magd ${mg.name}`,lager());V.center(lager());save();
 }
 let noSave=false;function save(){if(noSave)return;try{const bl=G.b.filter(b=>!b.dead),hi=s=>bl.indexOf(G.b[s.home]),si=s=>s?G.s.indexOf(s):-1;
- const js=JSON.stringify({v:5,ts:Date.now(),prio:G.prio,seed:G.seed,time:G.time,stock:G.stock,hungry:G.hungry,happy:G.happy,mt:G.mt,ti:G.tier,td:G.tradeD,gs:G.st,go:G.goals,pr:G.pride,lf:G.lastFestT??null,rk:G.rk??null,iq:G.immQ,ch:G.chron,wv2:1,poi:G.poi,sn:Array.from(seen).join(''),md:G.medals||[],ws:G.wst||null,tu:G.tut,tid:(TUT[G.tut]||{}).id||null,tf:G.tf,hn:G.hn,
+ const js=JSON.stringify({v:5,ts:Date.now(),prio:G.prio,seed:G.seed,time:G.time,stock:G.stock,hungry:G.hungry,happy:G.happy,mt:G.mt,ti:G.tier,td:G.tradeD,gs:G.st,go:G.goals,pr:G.pride,lf:G.lastFestT??null,rk:G.rk??null,iq:G.immQ,ch:G.chron,wv2:1,poi:G.poi,sn:Array.from(seen).join(''),md:G.medals||[],ws:G.wst||null,tu:G.tut,tid:(TUT[G.tut]||{}).id||null,tsk:G.tskip||[],tf:G.tf,hn:G.hn,
  tree:Array.from(tree,v=>Math.round(v*100)/100),rock:Array.from(rock),ore:Array.from(ore),field:Array.from(field),fieldG:Array.from(fieldG,v=>Math.round(v*100)/100),wear:Array.from(wear,v=>Math.round(v)),pv:(()=>{const a=[];for(let i=0;i<N;i++)if(pave[i])a.push(i);return a})(),
  b:bl.map(b=>({t:b.type,x:b.x,y:b.y,r:b.r|0,built:b.built,prog:b.prog,have:b.have,inp:b.inp,out:b.out,me:b.meals||0,gr:b.graves||0,gn:b.gn||[],lv:b.lvl??1,co:b.cost||null,rl:b.reloc&&!b.reloc.dead?bl.indexOf(b.reloc):-1,up:b.upg?{L:b.upg.L,cost:b.upg.cost,have:b.upg.have,prog:b.upg.prog}:null})),
  people:G.s.map(s=>({n:s.name,f:s.f,a:+s.age.toFixed(3),d:+s.death.toFixed(1),sk:s.skin,h:s.hair,tr:s.trou,tu:s.tun,e:+(s.edu||0).toFixed(3),fu:+(s.fun||0).toFixed(2),fx:s.fixed?1:0,tl:s.tools||[],jb:s.job==='traeger'?(s.fixed?'t':-1):G.b.filter(b=>!b.dead).indexOf(G.b.find(b=>b.worker===s)),x:Object.fromEntries(Object.entries(s.xp||{}).map(([k,v])=>[k,+v.toFixed(3)])),xm:s.xpm||undefined,ho:hi(s),p:si(s.partner),m:si(s.mom),da:si(s.dad),bv:s.bv?1:0,fj:s.fj?1:0}))});const old=localStorage.getItem('kleinesdorf1');if(old&&G.s.length)localStorage.setItem('kleinesdorf1_bak',old);if(G.s.length)localStorage.setItem('kleinesdorf1',js)}catch(e){}}
 function load(key='kleinesdorf1'){let d;try{d=JSON.parse(localStorage.getItem(key))}catch(e){}if(!d||!d.b)return false;if((d.v||0)<5){try{localStorage.removeItem(key)}catch(e){}G_OLD=true;return false}
- V.clear();freshG(d.seed,convT(d),d.stock);if(d.stock.Werkzeug==null)G.stock.Werkzeug=8;G.prio=d.prio||{};G.hungry=d.hungry;G.happy=d.happy??55;if(d.gs)G.st=d.gs;G.tier=d.ti||0;G.tradeD=d.td||0;G.goals=d.go||[];G.pride=d.pr||0;G.lastFestT=d.lf??null;G.rk=d.rk??null;G.immQ=d.iq||[];G.chron=d.ch||[];G.medals=d.md||[];G.wst=d.ws||(season()===3?{}:null);G.tut=d.tu??-1;if(G.tut>=0){const OLD=['lg','wh','hz','sg','st','es','ps','ov','sp','t2','ex','br','fo','t3','sc','gh','t4','wz','ki','t5','mk'],id=d.tid||OLD[G.tut];G.tutId=id||null}G.tf=d.tf||{};G.hn=d.hn||[];
+ V.clear();freshG(d.seed,convT(d),d.stock);if(d.stock.Werkzeug==null)G.stock.Werkzeug=8;G.prio=d.prio||{};G.hungry=d.hungry;G.happy=d.happy??55;if(d.gs)G.st=d.gs;G.tier=d.ti||0;G.tradeD=d.td||0;G.goals=d.go||[];G.pride=d.pr||0;G.lastFestT=d.lf??null;G.rk=d.rk??null;G.immQ=d.iq||[];G.chron=d.ch||[];G.medals=d.md||[];G.wst=d.ws||(season()===3?{}:null);G.tut=d.tu??-1;if(G.tut>=0){const OLD=['lg','wh','hz','sg','st','es','ps','ov','sp','t2','ex','br','fo','t3','sc','gh','t4','wz','ki','t5','mk'],id=d.tid||OLD[G.tut];G.tutId=id||null}G.tf=d.tf||{};G.hn=d.hn||[];G.tskip=d.tsk||[];
  genWorld(d.seed);tree.set(d.tree);rock.set(d.rock);if(d.ore)ore.set(d.ore);field.set(d.field);fieldG.set(d.fieldG);wear.set(d.wear);pave.fill(0);if(d.pv)for(const i of d.pv)pave[i]=1;seen.fill(0);if(d.sn)for(let i=0;i<N&&i<d.sn.length;i++)seen[i]=d.sn.charCodeAt(i)===49?1:0;G.poi=d.poi||[];FOGD=true;if(!d.wv2)for(let i=0;i<N;i++)wear[i]=Math.min(wear[i],140)*.8;G.mt=d.mt||pickMt(d.b);applyMtn(!d.mt);V.world(d.seed);
  for(const o of d.b){const b=mkB(o.t,o.x,o.y,o.built,1,o.r|0);if(o.co)b.cost=o.co;b._rl=o.rl;Object.assign(b,{prog:o.prog,have:o.have||{},inp:o.inp||{},out:o.out||{},meals:o.me||0,graves:o.gr||0,gn:o.gn||[],lvl:o.lv??1,upg:o.up?Object.assign(o.up,{inb:{},builder:null}):null});if((o.lv??1)!==1)V.rebuild(b);if(o.gr)V.graves(b)}
  {const nb=G.b.slice();for(const b of nb){if(b.upg&&b.upg.L===2&&b.upg.cost&&b.upg.cost.Eisen)b.upg.cost=UPC[2];if(b.upg&&b.upg.L===3&&!unlocked('schmied')){for(const g in b.upg.have)G.stock[g]=(G.stock[g]||0)+b.upg.have[g];b.upg=null}if(b._rl>=0&&nb[b._rl])b.reloc=nb[b._rl];delete b._rl}}
@@ -1739,18 +1739,18 @@ const curTut=()=>G.tut>=0&&G.tut<TUT.length?TUT[G.tut]:null;
 let tutOpen=true,tutLast=-2,tutH='';
 function tutTick(){if(G.tutId!==undefined){const k=G.tutId?TUT.findIndex(t=>t.id===G.tutId):-1;if(k>=0)G.tut=k;else if(G.tutId)G.tut=TUT.length;delete G.tutId}
  if(G.tut<0){G.tut=0;const old=G.time>DAY*.5||G.b.filter(b=>!b.dead).length>3;if(old){G.tf.w=1;G.hn.push('birth');if((G.tier||1)>=2)Object.assign(G.tf,{s:1,z:1,p:1})}while(G.tut<TUT.length&&TUT[G.tut].c())G.tut++}
- for(let i=0;i<Math.min(G.tut,TUT.length);i++)if(TUT[i].k&&!TUT[i].c()){G.tut=i;break}
- while(curTut()&&curTut().c()){toast(`Geschafft: ${curTut().t}`);G.tut++}
+ const SK=G.tskip||[];for(let i=0;i<Math.min(G.tut,TUT.length);i++)if(TUT[i].k&&!SK.includes(TUT[i].id)&&!TUT[i].c()){G.tut=i;break}
+ while(curTut()&&(SK.includes(curTut().id)||curTut().c())){if(!SK.includes(curTut().id))toast(`Geschafft: ${curTut().t}`);G.tut++}
  const st=curTut(),el=$('tut');
  for(const id of['bbtn','nf','spd'])$(id).classList.toggle('hl',!!(st&&tutOn()&&!dlgOn&&((st.hl===id)||(id==='bbtn'&&st.k&&$('bs').style.display!=='flex'&&!G.place))));
  if(!st||!tutOn()||!G.tf.w||$('bs').style.display==='flex'||G.place){el.style.display='none';return}
  if(G.tut!==tutLast){tutLast=G.tut;tutOpen=true}
- const pr=st.p&&st.p(),h=`<div class="th" data-tt="1"><span>💡</span><b>${st.t}</b><small>Schritt ${G.tut+1}/${TUT.length} ${tutOpen?'▴':'▾'}</small></div>`+(tutOpen?`<p>${st.x}</p>${pr?`<p style="color:var(--mut);font-size:13.5px">${Math.min(pr[0],pr[1])} von ${pr[1]} ${pr[2]}</p><div class="pb"><i style="width:${Math.min(100,pr[0]/pr[1]*100)}%"></i></div>`:''}<div class="row"><button class="btn" data-tt="2">Einklappen</button><button class="btn" data-tt="3">Tipps aus</button></div>`:'');
+ const pr=st.p&&st.p(),h=`<div class="th" data-tt="1"><span>💡</span><b>${st.t}</b><small>Schritt ${G.tut+1}/${TUT.length} ${tutOpen?'▴':'▾'}</small></div>`+(tutOpen?`<p>${st.x}</p>${pr?`<p style="color:var(--mut);font-size:13.5px">${Math.min(pr[0],pr[1])} von ${pr[1]} ${pr[2]}</p><div class="pb"><i style="width:${Math.min(100,pr[0]/pr[1]*100)}%"></i></div>`:''}<div class="row"><button class="btn" data-tt="4">Überspringen ›</button><button class="btn" data-tt="2">Einklappen</button><button class="btn" data-tt="3">Tipps aus</button></div>`:'');
  if(h!==tutH){tutH=h;el.innerHTML=h}el.style.display='block'}
-$('tut').onclick=e=>{const a=e.target.closest('[data-tt]');if(!a)return;const k=a.dataset.tt;if(k==='1'||k==='2')tutOpen=!tutOpen;else if(k==='3'){try{localStorage.setItem('kd_tips','0')}catch(e){}toast('Tipps aus – im Menü wieder einschaltbar');updTgl()}tutTick()};
+$('tut').onclick=e=>{const a=e.target.closest('[data-tt]');if(!a)return;const k=a.dataset.tt;if(k==='1'||k==='2')tutOpen=!tutOpen;else if(k==='4'){const st=curTut();if(st){(G.tskip=G.tskip||[]).push(st.id);G.tut++;tutOpen=true;toast(`Übersprungen: ${st.t}`)}}else if(k==='3'){try{localStorage.setItem('kd_tips','0')}catch(e){}toast('Tipps aus – im Menü wieder einschaltbar');updTgl()}tutTick()};
 function updTgl(){$('tgl').textContent='Tipps: '+(tutOn()?'an':'aus')}
 $('tgl').onclick=()=>{try{localStorage.setItem('kd_tips',tutOn()?'0':'1')}catch(e){}updTgl();tutTick()};
-$('trs').onclick=()=>{G.tut=0;G.tf={w:1};G.hn=[];try{localStorage.setItem('kd_tips','1')}catch(e){}updTgl();$('menu').style.display='none';tutLast=-2;tutTick();toast('Tutorial startet von vorn – erledigte Schritte werden übersprungen')};
+$('trs').onclick=()=>{G.tut=0;G.tf={w:1};G.hn=[];G.tskip=[];try{localStorage.setItem('kd_tips','1')}catch(e){}updTgl();$('menu').style.display='none';tutLast=-2;tutTick();toast('Tutorial startet von vorn – erledigte Schritte werden übersprungen')};
 // Dialog
 let dlgQ=[];
 function dlg(html,btn='Weiter',cb){dlgQ.push({html,btn,cb});if(!dlgOn)dlgNext()}
