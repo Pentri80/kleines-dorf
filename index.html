@@ -212,7 +212,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 115</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 116</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -394,7 +394,7 @@ function findPath(si,ti){
 function* stepTo(s,x,y){for(;;){const dx=x-s.x,dy=y-s.y,d=Math.hypot(dx,dy);if(d<.5){s.moving=false;return}
  const dt=yield;const st=SPEED*dt*(s.carry?.85:1)/(G.hungry?1.3:1)*(s.age<10?.8:s.age>=60?.7:1)*(s.job==='traeger'?1+.18*xpOf(s):1)*(s.onP===2?1.25:s.onP?1.1:1);s.moving=true;
  if(st>=d){s.x=x;s.y=y}else{s.x+=dx/d*st;s.y+=dy/d*st}
- const k=tileAt(s.x,s.y);if(k!==s.lt){s.lt=k;if(s.scout)revealAt(k%W+.5,(k/W|0)+.5,4.5);s.onP=pave[k]?2:wear[k]>=100?1:0;if(!(field[k]>=0&&s.job==='bauer'))wear[k]=Math.min(400,wear[k]+3)}}}
+ const k=tileAt(s.x,s.y);if(k!==s.lt){s.lt=k;if(s.scout)revealAt(k%W+.5,(k/W|0)+.5,4.5);s.onP=pave[k]?2:wear[k]>=100?1:0;if(!(field[k]>=0&&s.job==='bauer')&&!yard[k])wear[k]=Math.min(400,wear[k]+3)}}}
 function* walkPx(s,px,py){s.inside=false;s.at=null;const ti=tileAt(px,py),p=findPath(tileAt(s.x,s.y),ti);if(!p)return false;
  for(const j of p){if(j===ti)break;yield* stepTo(s,(j%W+.5)*T+s.jx,((j/W|0)+.5)*T+s.jy)}
  yield* stepTo(s,px,py);s.moving=false;return true}
@@ -550,8 +550,16 @@ function storF(){let f=0;for(const b of G.b){if(b.dead||!b.built)continue;if(b.t
 const capG=g=>Math.round((SCAP[g]||30)*storF()*(FOODS.includes(g)&&season()===2?1.6:1));
 function updFull(){G.full=G.full||{};for(const g of GOODS){let n=G.stock[g];for(const b of G.b)if(!b.dead&&b.built&&!isSt(b))n+=b.out[g]||0;G.amt=G.amt||{};G.amt[g]=n;const c=capG(g);if(n>=c)G.full[g]=true;else if(n<c*.75)G.full[g]=false}}
 const isFull=b=>{const o=B[b.type].out;return!!(o&&o.length&&G.full&&o.every(g=>G.full[g]))};
-function* paveTry(s,b){const ok=i=>wear[i]>=120&&!pave[i]&&!occ[i]&&!yard[i]&&!water[i]&&!isMt(i)&&field[i]<0,L=lager(),ld=doorT(L),lx=ld%W,ly=ld/W|0,con=i=>{const x=i%W,y=i/W|0;if(Math.abs(x-lx)<=1&&Math.abs(y-ly)<=2)return true;return(x>0&&pave[i-1])||(x<W-1&&pave[i+1])||(y>0&&pave[i-W])||(y<H-1&&pave[i+W])};let pi=-1,bs=-1e9;for(const i of tilesNear(L,40,i=>ok(i)&&!resv[i]&&con(i))){const sc=wear[i]-Math.hypot(i%W-lx,(i/W|0)-ly)*3;if(sc>bs){bs=sc;pi=i}}if(pi>=0){G.stock.Stein--;s.carry='Stein';rsv(s,pi);s.act='bringt Pflastersteine';const w=yield* walkTile(s,pi);unrsv(s,pi);if(!w){if(s.carry){G.stock.Stein++;s.carry=null}return false}
-   [s.tx,s.ty]=ctr(pi);s.act='pflastert den Weg';yield* wait(s,5*hs(s),'hammer');s.tx=null;s.carry=null;pave[pi]=1;G.st.pvN=(G.st.pvN||0)+1;if(G.st.pvN%12===0)G.pride+=1;{let c=pi;for(let t=0;t<2;t++){let nb=-1,bw=0;for(const j of[c-1,c+1,c-W,c+W])if(j>=0&&j<N&&ok(j)&&wear[j]>bw){bw=wear[j];nb=j}if(nb<0)break;pave[nb]=1;c=nb}}V.terrDirty=true;if(!G.st.pav){G.st.pav=1;chron(`${s.name} pflastert die erste Gasse`,pi);toast(`${s.name} pflastert die erste Gasse – auf Pflaster laufen alle schneller`)}return true}return false}
+function roadPlan(){const L=lager(),okP=i=>i>=0&&i<N&&!occ[i]&&!yard[i]&&!water[i]&&!isMt(i)&&field[i]<0&&seen[i],nb4=i=>{const x=i%W,r=[];if(x>0)r.push(i-1);if(x<W-1)r.push(i+1);if(i>=W)r.push(i-W);if(i<N-W)r.push(i+W);return r},hasP=i=>pave[i]||nb4(i).some(j=>pave[j]);
+ {let any=false;for(let i=0;i<N&&!any;i++)if(pave[i])any=true;if(!any){const f=frontT(L);return f>=0&&okP(f)?[f]:null}}
+ const cand=G.b.filter(b=>!b.dead&&b.built&&b.type!=='lager'&&!(b.noRoad>G.time)).map(b=>{let f=frontT(b);if(f<0||water[f])f=doorT(b);return[b,f]}).filter(([b,f])=>f>=0&&!hasP(f)).sort((a,c)=>Math.hypot(a[0].x-L.x,a[0].y-L.y)-Math.hypot(c[0].x-L.x,c[0].y-L.y));
+ for(const[b,f]of cand.slice(0,4)){const dist=new Map([[f,0]]),prev=new Map(),dq=[f];let goal=-1,it=0;
+  while(dq.length&&it++<6000){const i=dq.shift();if(pave[i]){goal=i;break}const d=dist.get(i);for(const j of nb4(i)){if(!pave[j]&&!okP(j))continue;const nd=d+(pave[j]||wear[j]>=100?1:2);if(dist.has(j)&&dist.get(j)<=nd)continue;dist.set(j,nd);prev.set(j,i);if(nd===d+1)dq.unshift(j);else dq.push(j)}}
+  if(goal<0){b.noRoad=G.time+DAY;continue}const path=[];let k=prev.get(goal);while(k!=null){path.push(k);if(k===f)break;k=prev.get(k)}return path.filter(i=>!pave[i])}
+ return null}
+function* paveTry(s,b){const ok=i=>wear[i]>=120&&!pave[i]&&!occ[i]&&!yard[i]&&!water[i]&&!isMt(i)&&field[i]<0,L=lager(),ld=doorT(L),lx=ld%W,ly=ld/W|0,con=i=>{const x=i%W,y=i/W|0;if(Math.abs(x-lx)<=1&&Math.abs(y-ly)<=2)return true;return(x>0&&pave[i-1])||(x<W-1&&pave[i+1])||(y>0&&pave[i-W])||(y<H-1&&pave[i+W])};let pi=-1,bs=-1e9,plan=null;for(const i of tilesNear(L,40,i=>ok(i)&&!resv[i]&&con(i))){const sc=wear[i]-Math.hypot(i%W-lx,(i/W|0)-ly)*3;if(sc>bs){bs=sc;pi=i}}
+  if(pi<0||Math.random()<.45){if(!G.pplan||!G.pplan.length||G.pplan.every(i=>pave[i]))G.pplan=roadPlan();plan=G.pplan&&G.pplan.filter(i=>!pave[i]);if(plan&&plan.length&&con(plan[0])&&!resv[plan[0]])pi=plan[0];else plan=null}if(pi>=0){G.stock.Stein--;s.carry='Stein';rsv(s,pi);s.act='bringt Pflastersteine';const w=yield* walkTile(s,pi);unrsv(s,pi);if(!w){if(s.carry){G.stock.Stein++;s.carry=null}return false}
+   [s.tx,s.ty]=ctr(pi);s.act='pflastert den Weg';yield* wait(s,5*hs(s),'hammer');s.tx=null;s.carry=null;pave[pi]=1;G.st.pvN=(G.st.pvN||0)+1;if(G.st.pvN%12===0)G.pride+=1;if(plan){for(const j of plan.slice(1,3))if(!occ[j]&&!yard[j]&&!water[j])pave[j]=1}else{let c=pi;for(let t=0;t<2;t++){let nb=-1,bw=0;for(const j of[c-1,c+1,c-W,c+W])if(j>=0&&j<N&&ok(j)&&wear[j]>bw){bw=wear[j];nb=j}if(nb<0)break;pave[nb]=1;c=nb}}V.terrDirty=true;if(!G.st.pav){G.st.pav=1;chron(`${s.name} pflastert die erste Gasse`,pi);toast(`${s.name} pflastert die erste Gasse – auf Pflaster laufen alle schneller`)}return true}return false}
 function* helpOut(s,b){if(b.type==='stein'&&avG('Stein')>=8&&(yield* paveTry(s,b)))return;
  {const vac=G.b.filter(x=>!x.dead&&x.built&&B[x.type].w&&x.worker==null&&!isFull(x)&&x.type!=='schule'&&x.type!=='kirche'&&s.age<60);if(vac.length&&myB(s).length<3){const v=vac.reduce((a,c)=>Math.hypot(c.x-b.x,c.y-b.y)<Math.hypot(a.x-b.x,a.y-b.y)?c:a);shareInto(v,s);toast(`${B[b.type].out.map(gN).join('/')} reicht – ${s.name} hilft solange in: ${B[v.type].n}`);return}}
  if(yield* leisure(s,.3))return;const g=B[b.type].out.join('/');b.note=`Vorrat reicht (${g}) – ${s.name} hilft solange beim Tragen und Bauen`;const t=pickTask(s);
@@ -728,7 +736,7 @@ function initTier(){if(G.tier)return;let t=1;for(const b of G.b)if(!b.dead)t=Mat
 function checkRank(){const rk=rankOf();if(G.rk==null){G.rk=rk;return}if(rk>G.rk){G.rk=rk;const R=RANKS[rk];toast(`Dorfstolz: euer Dorf ist jetzt „${R.n}“ – ${R.u}`);chron(`Das Dorf gilt jetzt als ${R.n} – ${R.u}`)}}
 function checkTier(){initTier();checkRank();const nx=TIERS[G.tier+1];if(!nx||!nx.need.every(([,f])=>f()))return;G.tier++;G.pride+=5;G.immQ.push('1');G.lvQ=G.tier;chron(`Aufstieg zum ${nx.n} – neu: ${nx.un.map(t=>B[t].n).join(', ')}`)}
 const festOn=()=>G.fest&&G.time<G.fest.until;
-function fieldCheck(){let n=0,at=-1;for(let i=0;i<N;i++){if(field[i]<0||wear[i]<150)continue;const pl=plotOf(i);if(!pl)continue;for(const j of pl)if(field[j]>=0){field[j]=-1;fieldG[j]=0;fOwn[j]=0}n++;at=i}
+function fieldCheck(){let n=0,at=-1;for(let i=0;i<N;i++)if(yard[i]&&wear[i]>0)wear[i]*=.6;for(let i=0;i<N;i++){if(field[i]<0||wear[i]<150)continue;const pl=plotOf(i);if(!pl)continue;for(const j of pl)if(field[j]>=0){field[j]=-1;fieldG[j]=0;fOwn[j]=0}n++;at=i}
  if(n){FOGD=true;toast('Quer übers Feld führt ein Trampelpfad – der Bauer gibt den Acker auf und legt anderswo einen neuen an');chron('Ein Acker wird aufgegeben – dort verläuft jetzt ein Weg',at)}}
 function seasonal(st){const sn=season(),dn=dayN();G.fT=(G.fT||0)+st;if(G.fT>8){G.fT=0;fieldCheck()}
  if(sn===3&&G.wst){if(G.hungry)G.wst.h=1;if(G.cold)G.wst.c=1}
