@@ -212,7 +212,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 108</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 109</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -589,7 +589,7 @@ function* doBuild(s,site){const so=siteOf(site);if(!so)return;const st=so.o,tot=
  if(!up&&!site.built&&site.reloc&&finishMove(site)){}
  else if(!up&&!site.built){site.built=true;site.prog=1;site.bt=G.time;yardRebuild();V.builtB(site);toast(B[site.type].n+' ist fertig');chron(B[site.type].n+' fertig gebaut',site);if(B[site.type].rk)G.pride+=3}
  else if(up&&site.upg===st){site.lvl=st.L;site.upg=null;if(st.L===3)G.pride+=1;V.rebuild(site);V.chips(site.x+1,1,site.y+1,'#e2b664',24);toast(site.type==='lager'&&st.L===1?'Das Lagerhaus steht – Schluss mit Zelten!':`${B[site.type].n} auf Stufe ${st.L} ausgebaut`)}}
-const bName=b=>b.type==='lager'&&(b.lvl||0)<1?'Lagerplatz':B[b.type].n;
+const bName=b=>{if(b.type==='lager'&&(b.lvl||0)<1)return'Lagerplatz';const L=G.b.filter(x=>!x.dead&&x.type===b.type);return B[b.type].n+(b.type==='scheune'&&L.length>1?' '+(L.indexOf(b)+1):'')};
 function* carrierAI(s){
  if(s.carry){s.act='bringt '+s.carry+' ins Lager';yield* enter(s,nearSt(s.x,s.y));G.stock[s.carry]++;s.carry=null}
  let idle=0;
@@ -1538,7 +1538,7 @@ function showInfo(){const p=$('info'),b=G.sel,s=G.selS;let h='';
   if(!b.built){const rl=b.reloc&&!b.reloc.dead;h+=`<p>${rl?'Umzug':'Baustelle'}: <b>${Math.round(b.prog*100)} %</b> · ${b.builder?b.builder.name+' baut':'wartet auf Material/Bauarbeiter'}</p>${rl?`<p class="sub">Neuer Platz für ${B[b.type].n} – der alte arbeitet weiter, bis hier alles steht.</p>`:''}<div class="kv">${Object.entries(bCost(b)).map(([g,v])=>`<span>${g} <b>${b.have[g]||0}/${v}</b></span>`).join('')}</div>`}
   else if(b.type==='friedhof'){h+=`<p class="sub">Gräber: ${b.graves||0}</p>${(b.gn||[]).length?`<div class="kv">${b.gn.slice(-12).reverse().map(n=>`<span>${n}</span>`).join('')}</div>`:'<p class="sub">Noch niemand ruht hier.</p>'}`}
   else if(b.type==='scheune'){h+=`<p class="sub">Teilt sich den Vorrat mit dem Lagerhaus – Träger nehmen das nächstgelegene Lager.</p>`}
-  else if(b.type==='lager'){const c=G.s.filter(s=>s.job==='traeger');h+=`<div class="kv"><span>Einwohner <b>${G.s.length}/${capTotal()}</b></span><span>Träger <b>${c.length}</b></span><span>am Bauen <b>${c.filter(s=>s.role==='bau').length}</b></span></div>`;if(G.hungry)h+=`<p class="note">Kein Essen mehr im Lager.</p>`}
+  else if(b.type==='lager'){const c=G.s.filter(s=>s.job==='traeger'),nq=residents(b),sc=G.b.filter(x=>!x.dead&&x.built&&x.type==='scheune').length;h+=`<div class="kv"><span>Träger <b>${c.length}</b></span><span>am Bauen <b>${c.filter(s=>s.role==='bau').length}</b></span>${sc?`<span>Scheunen <b>${sc}</b></span>`:''}</div>`+(nq&&(b.lvl??1)<1?`<p class="sub">Im Zeltlager schlafen ${nq} Siedler.</p>`:'')+(nq&&(b.lvl??1)>=1?`<p class="note">Notquartier: ${nq} ${nq>1?'Siedler schlafen':'Siedler schläft'} hier – ein Wohnhaus schafft richtige Plätze.</p>`:'');if(G.hungry)h+=`<p class="note">Kein Essen mehr im Lager.</p>`}
   else if(b.type==='brunnen'){const n=G.b.filter(x=>!x.dead&&x.built&&x.type==='brunnen').length;h+=`<p class="ok">Läuft – die Leute schöpfen selbst, kein Arbeiter nötig.</p><p class="sub" style="margin:2px 0">Liefert etwa <b>${Math.round(DAY/8)}</b> <img class="gi" src="${gicons.Wasser}" alt="">Wasser je Tag direkt ins Lager${n>1?` (${n} Brunnen zusammen etwa ${Math.round(DAY/8)*n})`:''} · im Lager: <b>${G.stock.Wasser||0}</b>${(G.stock.Wasser||0)>=capG('Wasser')?' – Lager voll, der Brunnen ruht':''}</p>`}
   else if(B[b.type].rk){h+=`<p class="ok">Schmuckbau – braucht keinen Arbeiter und keine Pflege.</p><p class="sub">Hebt die Stimmung im ganzen Dorf (+3, höchstens zwei Schmuckbauten zählen) und hat beim Fertigstellen 3 Punkte Dorfstolz gebracht.</p>`}
   else if(b.type==='wohnhaus'){const r=G.s.filter(x=>x.home===b.ix);h+=`<p class="sub">Bewohner ${r.length}/${capOf(b)}</p><div class="kv">${r.map(x=>`<span><b>${x.name}</b> ${Math.floor(x.age)}</span>`).join('')||'<span>leer</span>'}</div>`}
