@@ -212,7 +212,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 96</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 97</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -1265,7 +1265,7 @@ const ITEM={
  saecke:(r)=>[P(sph(.13,7,5),'#e9dfc8',-.12,.11,0,1,1.1,.9),P(sph(.12,7,5),'#ddd2b8',.14,.1,.06,1,1.1,.9),P(sph(.11,7,5),'#e9dfc8',0,.27,.02,1,1,.9),bx(.04,.04,.04,'#a08a60',-.12,.25,0)],
  fahne:(r)=>[bx(.04,1,.04,'#6b4423',0,.5,0),P(sph(.03,5,4),'#d9b24a',0,1.02,0),P(cyl(.08,.1,.06,8),'#7f796e',0,.03,0)],
  amboss:(r)=>[P(cyl(.13,.15,.24,8),'#7a4a2a',0,.12,0),bx(.3,.08,.12,'#3a3a3e',0,.28,0),bx(.1,.06,.08,'#3a3a3e',0,.22,0),P(cone(.05,.14,6),'#3a3a3e',.21,.29,0,1,1,1,0,0,-Math.PI/2),bx(.03,.03,.16,'#8a8a8a',.05,.34,.1,0,.5,0)],
- trog:(r)=>[bx(.66,.18,.28,'#7a4a2a',0,.09,0),bx(.58,.02,.2,'#5f9fc8',0,.17,0)],
+ trog:(r)=>[bx(.66,.05,.28,'#6b4423',0,.025,0),bx(.66,.18,.03,'#7a4a2a',0,.09,.125),bx(.66,.18,.03,'#7a4a2a',0,.09,-.125),bx(.03,.18,.22,'#7a4a2a',.315,.09,0),bx(.03,.18,.22,'#7a4a2a',-.315,.09,0),bx(.57,.02,.19,'#5f9fc8',0,.12,0)],
  werkbank:(r)=>[bx(.7,.05,.32,'#9a6a3a',0,.34,0),bx(.05,.32,.05,'#6b4423',-.3,.16,-.12),bx(.05,.32,.05,'#6b4423',.3,.16,-.12),bx(.05,.32,.05,'#6b4423',-.3,.16,.12),bx(.05,.32,.05,'#6b4423',.3,.16,.12),bx(.2,.025,.04,'#8a8a8a',-.12,.38,0,0,.3,0),bx(.03,.03,.18,'#9a6a3a',.15,.38,.04,0,-.2,0),bx(.08,.06,.06,'#5a5a5e',.18,.39,-.08)],
  hopfen:(r)=>{const a=[];for(let k=0;k<3;k++){const x=-.28+k*.28;a.push(bx(.03,.9,.03,'#6b4423',x,.45,0));for(let j=0;j<5;j++)a.push(P(sph(.07,6,4),j%2?'#6fae4f':'#5b9a40',x+(r()-.5)*.08,.15+j*.16,(r()-.5)*.08))}return a},
  biergarten:(r)=>[bx(.6,.04,.3,'#9a6a3a',0,.3,0),bx(.05,.28,.24,'#6b4423',-.24,.14,0),bx(.05,.28,.24,'#6b4423',.24,.14,0),bx(.6,.03,.1,'#8a5a2b',0,.17,.3),bx(.6,.03,.1,'#8a5a2b',0,.17,-.3),bx(.04,.16,.08,'#6b4423',-.24,.08,.3),bx(.04,.16,.08,'#6b4423',.24,.08,.3),bx(.04,.16,.08,'#6b4423',-.24,.08,-.3),bx(.04,.16,.08,'#6b4423',.24,.08,-.3),P(cyl(.035,.035,.08,8),'#e2b23a',-.1,.36,.05),P(cyl(.036,.036,.02,8),'#f4f1ea',-.1,.41,.05),P(cyl(.035,.035,.08,8),'#e2b23a',.12,.36,-.06)],
