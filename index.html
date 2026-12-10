@@ -212,7 +212,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 112</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 113</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -753,8 +753,9 @@ function trade(){const TR=GOODS.filter(g=>!['Schwein','Wasser','Getreide','Mehl'
 function* maybeFest(s){if(!festOn()||s.festD===dayN()||s.age<4)return false;const h=hour();if(h<15.5||h>=20)return false;s.festD=dayN();const L=(G.fest.at!=null&&G.b[G.fest.at]&&!G.b[G.fest.at].dead?G.b[G.fest.at]:null)||G.b.find(b=>!b.dead&&b.built&&b.type==='tanzboden')||lager(),T2=tilesNear(L,5,i=>pass(i)&&!occ[i]&&!water[i]);if(!T2.length)return false;const i=T2[(Math.random()*T2.length)|0];s.act=`geht zum ${G.fest.n}`;const ok=yield* walkTile(s,i);if(!ok)return true;
  while(festOn()&&hour()<20&&hour()>=15){s.act=L.type==='tanzboden'&&Math.random()<.5?`tanzt beim ${G.fest.n}`:`feiert beim ${G.fest.n}`;L.useT=Math.max(L.useT||0,G.time+3);s.fun=Math.min(1,(s.fun||0)+.02);yield* wait(s,2.5,Math.random()<.3?'wave':null)}return true}
 function checkGoals(){for(const g of GOALS){if(G.goals.includes(g.id))continue;const[a,b]=g.p();if(a>=b){G.goals.push(g.id);g.f();toast(`Ziel erreicht: ${g.n} – ${g.r}`);chron(`Ziel erreicht: ${g.n} (${g.r})`)}}}
+const KIDF=3;
 function life(st){const dy=(G.time-G.lastT)/YEAR;G.lastT=G.time;
- for(const s of [...G.s]){s.age+=dy;s.fun=Math.max(0,(s.fun||0)-dy*.22);
+ for(const s of [...G.s]){s.age+=dy*(s.age<15?KIDF:1);s.fun=Math.max(0,(s.fun||0)-dy*.22);
   if(!(nightNow()&&s.inside))continue;
   if(s.age>=s.death){die(s);continue}
   const sg=stage(s);if(sg!==s.stg){const old=s.stg;s.stg=sg;
@@ -790,11 +791,11 @@ function life(st){const dy=(G.time-G.lastT)/YEAR;G.lastT=G.time;
  // Nachwuchs
  const LQ=lifeQ().q;
  for(const m of G.s){if(G.time<(G.st.bt||0))break;if(!m.f||!m.partner||m.age<18||m.age>42||G.hungry||m.home!==m.partner.home)continue;const h=homeB(m);if(!h||capOf(h)-residents(h)<1)continue;
-  const kids=G.s.filter(k=>k.mom===m).length;if(kids>=4)continue;
-  if(Math.random()<st*.00075*(G.happy/60)*LQ){const d=m.partner,[x,y]=doorPx(h);const c=mkS(x,y,{age:0,mom:m,dad:d,home:h.ix,skin:rnd([m.skin,d.skin]),hair:rnd([m.hair,d.hair]),bv:true});G.st.births++;toast(`Nachwuchs: ${c.name} – Kind von ${m.name} und ${d.name}`);chron(`Geburt: ${c.name}, Kind von ${m.name} und ${d.name}`,h)}}
+  const kids=G.s.filter(k=>k.mom===m).length;if(kids>=3)continue;const small=G.s.filter(k=>k.age<6).length,ad=G.s.filter(k=>k.age>=15).length||1,crowd=small/ad>.35?.3:1,kf=kids>=2?.35:1;
+  if(Math.random()<st*.00075*(G.happy/60)*LQ*crowd*kf){const d=m.partner,[x,y]=doorPx(h);const c=mkS(x,y,{age:0,mom:m,dad:d,home:h.ix,skin:rnd([m.skin,d.skin]),hair:rnd([m.hair,d.hair]),bv:true});G.st.births++;toast(`Nachwuchs: ${c.name} – Kind von ${m.name} und ${d.name}`);chron(`Geburt: ${c.name}, Kind von ${m.name} und ${d.name}`,h)}}
  // Zuzug
  const free=capTotal()-G.s.length,food=foodSum();
- const forced=G.immQ.length&&free>0;if(forced||(free>0&&!G.hungry&&food>=6&&G.happy>55&&(lager().lvl??1)>=1)){G.growT+=st;if(forced||G.growT>G.nextImm){G.growT=0;G.nextImm=(2800+Math.random()*3600)*(rankOf()>=2?.65:1);const fq=forced?G.immQ.shift():null,pair=free>=2&&(fq==='p'||(!fq&&Math.random()<.4)),h=findHome(pair?2:1),[x,y]=doorPx(h||lager());const want=[...new Set(G.b.filter(b=>!b.dead&&b.built&&B[b.type].w&&b.type!=='lager'&&JOBN[b.type]&&(b.worker==null||b.worker.multi)).map(b=>b.type))],tr=rnd(want.length?want:['holz','stein','fischer','bauer','baecker','muehle','saege','foerster','jaeger','sammler'].filter(t=>unlocked(t)&&G.b.some(b=>!b.dead&&b.type===t)).concat(['holz','fischer']).slice(0,9)),s=mkS(x,y,{home:h?h.ix:0,age:20+Math.random()*12,xp:{[tr]:.4+Math.random()*.3},xpm:{[tr]:1}});
+ const forced=G.immQ.length&&free>0;if(forced||(free>0&&!G.hungry&&food>=6&&G.happy>55&&(lager().lvl??1)>=1)){G.growT+=st;if(forced||G.growT>G.nextImm){G.growT=0;G.nextImm=(2800+Math.random()*3600)*(rankOf()>=2?.65:1)*(G.b.some(b=>!b.dead&&b.built&&B[b.type].w&&b.worker==null&&b.type!=='schule'&&b.type!=='kirche')?.5:1);const fq=forced?G.immQ.shift():null,pair=free>=2&&(fq==='p'||(!fq&&Math.random()<.4)),h=findHome(pair?2:1),[x,y]=doorPx(h||lager());const want=[...new Set(G.b.filter(b=>!b.dead&&b.built&&B[b.type].w&&b.type!=='lager'&&JOBN[b.type]&&(b.worker==null||b.worker.multi)).map(b=>b.type))],tr=rnd(want.length?want:['holz','stein','fischer','bauer','baecker','muehle','saege','foerster','jaeger','sammler'].filter(t=>unlocked(t)&&G.b.some(b=>!b.dead&&b.type===t)).concat(['holz','fischer']).slice(0,9)),s=mkS(x,y,{home:h?h.ix:0,age:20+Math.random()*12,xp:{[tr]:.4+Math.random()*.3},xpm:{[tr]:1}});
   if(pair){const p2=mkS(x,y,{home:s.home,f:!s.f,age:s.age+(Math.random()-.5)*6});s.partner=p2;p2.partner=s;toast(`Ein Paar zieht zu: ${s.name} und ${p2.name}`);chron(`Zuzug: ${s.name} und ${p2.name}`,s)}else{toast(`Selten genug: ${s.name} zieht zu – gelernte${s.f?'':'r'} ${JOBN[tr][s.f?1:0]}`);chron(`Zuzug: ${s.name}, ${JOBN[tr][s.f?1:0]}`,s)}}}
  // Stimmung
  const ad=G.s.filter(s=>s.age>=15);let Hh=15+70*needSat();if(ad.length)Hh+=ad.reduce((a,s)=>a+(s.fun||0),0)/ad.length*12;if(G.b.some(b=>!b.dead&&b.built&&b.type==='friedhof'))Hh+=2;Hh+=Math.min(6,3*G.b.filter(b=>!b.dead&&b.built&&B[b.type].rk).length);if(G.hungry)Hh-=10;
