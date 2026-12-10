@@ -214,7 +214,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 136</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 137</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -1088,7 +1088,7 @@ function jettyParts(b,yb){const F=fpOf(b),xo=b.type==='badestelle'&&F[0]>=4?.95:
  for(let z=dw-.1;z<z0+L;z+=.7)for(const sx of[-1,1])o.push(P(cyl(.045,.05,1,6),Dk,xo+sx*.25,ly-.45,Math.min(z,z0+L-.08)));
  for(const sx of[-1,1])o.push(P(cyl(.05,.05,.22,8),'#5a3418',xo+sx*.25,ly+.12,z0+L-.08),P(cyl(.052,.052,.04,8),'#c9b48a',xo+sx*.25,ly+.1,z0+L-.08));
  o.push(bx(.02,.5,.02,'#8c959c',xo+.12,ly-.2,z0+L+.02),bx(.02,.5,.02,'#8c959c',xo+.28,ly-.2,z0+L+.02));for(let k=0;k<3;k++)o.push(bx(.18,.015,.02,'#8c959c',xo+.2,ly-.05-k*.13,z0+L+.02));
- if(b.type==='bootssteg'){const bz=ly-.13;for(const[sx,dz,c]of[[1,.4,'#5f7a8a'],[-1,1.0,'#7a4a2a']]){const zz=Math.min(z0+L-.4,dw+dz);o.push(P(sph(.2,10,5,Math.PI/2,Math.PI/2),c,xo+sx*.52,bz+.06,zz,.7,.55,1.9),bx(.24,.03,.08,Wd,xo+sx*.52,bz+.02,zz+.05),bx(.4,.012,.012,'#c9b48a',xo+sx*.38,ly-.02,zz-.25,0,0,sx*.3))}}
+ if(b.type==='bootssteg'){const bz=ly-.09;for(const[sx,dz,c]of[[1,.4,'#5f7a8a'],[-1,1.0,'#7a4a2a']]){const zz=Math.min(z0+L-.4,dw+dz);o.push(P(sph(.2,10,5,Math.PI/2,Math.PI/2),c,xo+sx*.52,bz+.06,zz,.7,.55,1.9),P(cyl(.2,.2,.02,14),'#7a4a2a',xo+sx*.52,bz+.045,zz,.66,1,1.8),bx(.24,.03,.08,Wd,xo+sx*.52,bz+.02,zz+.05),bx(.4,.012,.012,'#c9b48a',xo+sx*.38,ly-.02,zz-.25,0,0,sx*.3))}}
  return o}
 const beach=new Uint8Array(N),sandC=new THREE.Color('#e6d29a');
 function beachUpd(){beach.fill(0);for(const b of G.b){if(b.dead||b.type!=='badestelle')continue;const F=fpOf(b);for(let ly=-2;ly<=F[1]+3;ly++)for(let lx=-2;lx<=F[0]+1;lx++){const i=LT(b,lx,ly);if(i<0||water[i])continue;const edge=lx<0||lx>=F[0]||ly<0,h=((i*2654435761)>>>0)%7;if(edge&&(lx<-1||lx>F[0]||ly<-1)&&h<4)continue;if(edge&&h===0)continue;beach[i]=1}}}
@@ -1208,7 +1208,7 @@ function model(type,lvl=1,big=false){LV=lvl;if(type==='lager'&&lvl<1)return camp
   a.push(bx(.02,.12,.02,Dk,.38,.62,.16),P(cyl(.04,.05,.08,6),'#2a2018',.38,.53,.16),P(sph(.03,6,5),'#ffcf6a',.38,.53,.16));
   a.push(P(cyl(.1,.1,.24,10),'#7a4a2a',-.85,.12,.45),P(cyl(.1,.1,.24,10),'#7a4a2a',-.7,.12,.62),bx(.2,.16,.2,'#a0703f',.85,.08,.5),P(cyl(.1,.1,.05,12),'#c9b48a',.7,.03,.75),P(cyl(.06,.06,.06,12),'#c9b48a',.7,.06,.75));
   a.push(bx(.03,.9,.03,Dk,-.85,.45,.9),bx(.26,.16,.012,'#3f5f7a',-.85,.8,.92),bx(.22,.04,.014,'#f4f1ea',-.85,.8,.93));
-  [['#b5512e','#4f7fb8'],['#5f7a8a','#d9443b'],['#8a5a2b','#5fa83a']].forEach(([hc,sc],k)=>{const g=new TH.Group(),bt=mesh(merge([P(sph(.2,10,5,Math.PI/2,Math.PI/2),hc,0,.08,0,.7,.55,1.9),bx(.24,.03,.08,W1,0,.06,.1),P(cyl(.06,.07,.18,8),sc,0,.16,.05),P(sph(.06,8,6),'#e8c39e',0,.3,.05),bx(.7,.015,.02,'#c9a26b',0,.16,.05,0,0,.1)]));g.add(bt);g.visible=false;anim['boat'+(k||'')]=g})
+  [['#b5512e','#4f7fb8'],['#5f7a8a','#d9443b'],['#8a5a2b','#5fa83a']].forEach(([hc,sc],k)=>{const g=new TH.Group(),bt=mesh(merge([P(sph(.2,10,5,Math.PI/2,Math.PI/2),hc,0,.08,0,.7,.55,1.9),P(cyl(.2,.2,.02,14),'#7a4a2a',0,.065,0,.66,1,1.8),bx(.24,.03,.08,W1,0,.06,.1),P(cyl(.06,.07,.18,8),sc,0,.16,.05),P(sph(.06,8,6),'#e8c39e',0,.3,.05),bx(.7,.015,.02,'#c9a26b',0,.16,.05,0,0,.1)]));g.add(bt);g.visible=false;anim['boat'+(k||'')]=g})
   r={a:[],wins:[],chim:null};break}
  case'badestelle':{const Wd=big?4:2,Dp=big?3:2,X=Wd/2,Z=Dp/2,PW='#8a6a44',RP='#c9b48a';
   {const posts=[];for(let x=-X+.15;x<=X-.1;x+=.5)posts.push([x,-Z+.08]);for(const sx of[-1,1])for(let z=-Z+.55;z<=Z-.6;z+=.5)posts.push([sx*(X-.08),z]);posts.forEach(([x,z],k)=>a.push(P(cyl(.025,.03,.3+(k%3)*.03,6),PW,x,.15,z,1,1,1,0,0,(k%2?.06:-.05))));
@@ -1628,7 +1628,7 @@ function frame(t,dt){applySeason(t,dt);{slotT-=dt;if(slotT<=0){slotT=.4;SLOTS=G&
    if(!on)m.bsA[bi]=null;else{if(!m.bsA[bi])m.bsA[bi]={x:hx+(bi-1)*.6,z:hz,h:0,tx:null,tz:null,w:bi*1.5};const q=m.bsA[bi],ok=(x,z)=>{for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const xx=Math.floor(x)+dx,zz=Math.floor(z)+dz;if(xx<0||zz<0||xx>=W||zz>=H||!water[zz*W+xx])return false}return true};
     if(q.tx==null||Math.hypot(q.tx-q.x,q.tz-q.z)<.3){if(q.w>0)q.w-=sd;else{for(let k=0;k<30;k++){const an=Math.random()*6.283,d=1.5+Math.random()*6,tx=q.x+Math.cos(an)*d,tz=q.z+Math.sin(an)*d;if(ok(tx,tz)&&Math.hypot(tx-hx,tz-hz)<12){let fine=true;for(let t=.2;t<1;t+=.2)if(!ok(q.x+(tx-q.x)*t,q.z+(tz-q.z)*t))fine=false;if(fine){q.tx=tx;q.tz=tz;q.w=1+Math.random()*3;break}}}}}
     else{const dx=q.tx-q.x,dz=q.tz-q.z,dd=Math.hypot(dx,dz),sp=Math.min(dd,sd*.45);q.x+=dx/dd*sp;q.z+=dz/dd*sp;const th=Math.atan2(dx,dz);let df=th-q.h;while(df>Math.PI)df-=6.283;while(df<-Math.PI)df+=6.283;q.h+=df*Math.min(1,sd*2)}
-    bt.position.set(q.x,-.12+Math.sin(t*1.7)*.01,q.z);bt.rotation.y=q.h}})}if(m.anim.car&&(G.time<(b.useT||0)||(festOn()&&G.fest.n==='Jahrmarkt')))m.anim.car.rotation.y+=sd*.9;if(m.anim.bucket)m.anim.bucket.position.y=b.working?.42+Math.abs(Math.sin(t*.8))*.3:.45;
+    bt.position.set(q.x,-.08+Math.sin(q.x*1.7+t*1.3)*.018+Math.cos(q.z*1.3+t*1.1)*.018,q.z);bt.rotation.y=q.h}})}if(m.anim.car&&(G.time<(b.useT||0)||(festOn()&&G.fest.n==='Jahrmarkt')))m.anim.car.rotation.y+=sd*.9;if(m.anim.bucket)m.anim.bucket.position.y=b.working?.42+Math.abs(Math.sin(t*.8))*.3:.45;
   if(doSmoke&&m.chim&&(b.type==='wohnhaus'?(hour()>6&&hour()<22):b.working||b.type==='bauer'&&hour()>17&&hour()<21))smoke(bcx(b)+m.chim.x,m.y+m.chim.y,bcy(b)+m.chim.z)}
  if(G.sel&&!G.sel.dead){const m=bm.get(G.sel);selRing.visible=!!m;if(m)selRing.position.set(bcx(G.sel),m.y+.06,bcy(G.sel))}else selRing.visible=false;
  if(G.selS&&!G.selS.inside){sSel.visible=true;sSel.position.set(G.selS.x/T,hAt(G.selS.x/T,G.selS.y/T)+.03,G.selS.y/T)}else sSel.visible=false;
