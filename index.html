@@ -217,7 +217,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 151</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 152</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -1742,8 +1742,8 @@ const ESS=['holz','saege','stein'];
 function committed(){const c={};const add=(cost,have,inb)=>{for(const g in cost)c[g]=(c[g]||0)+Math.max(0,cost[g]-((have||{})[g]||0)-((inb||{})[g]||0))};for(const b of G.b){if(b.dead)continue;if(!b.built)add(bCost(b),b.have,b.inb);if(b.upg)add(b.upg.cost,b.upg.have,b.upg.inb)}return c}
 function resWarn(t,cost){const L=lager(),need={};const add=c=>{for(const g in c)need[g]=(need[g]||0)+c[g]};
  for(const e of ESS)if(e!==t&&!hasB(e))add(B[e].cost);if(t!=='lager'&&(L.lvl??1)<1&&!L.upg)add(UPC[1]);
- const com=committed();for(const g of['Bretter','Stein']){if(!need[g])continue;const av=G.stock[g]-(com[g]||0)-((cost||{})[g]||0);
-  if(av<need[g]){const miss=ESS.filter(e=>e!==t&&!hasB(e)).map(e=>B[e].n);if((L.lvl??1)<1&&!L.upg&&t!=='lager')miss.unshift('das Lagerhaus');return`Achtung: Dann reichen die ${gN(g)} nicht mehr für ${miss.join(', ')}. Bau das zuerst – sonst kommt dein Dorf nicht weiter.`}}
+ const com=committed();for(const g of['Bretter','Stein']){if(!need[g])continue;if(G.b.some(b=>!b.dead&&b.built&&b.type===(g==='Bretter'?'saege':'stein')))continue;const av=G.stock[g]-(com[g]||0)-((cost||{})[g]||0);
+  if(av<need[g]){const miss=ESS.filter(e=>e!==t&&!hasB(e)).map(e=>B[e].n);if((L.lvl??1)<1&&!L.upg&&t!=='lager')miss.unshift('das Lagerhaus');return`Achtung: Dann reichen die ${g==='Stein'?'Steine':gN(g)} nicht mehr für ${miss.join(', ')}. Bau das zuerst – sonst kommt dein Dorf nicht weiter.`}}
  return''}
 const upTxt=b=>b.type==='lager'?((b.lvl??1)<1?'festes Lagerhaus statt Zeltlager – bessere Stimmung und doppelt so viel Platz':`mehr Lagerplatz (×${LAGF[(b.lvl??1)+1]} statt ×${LAGF[b.lvl??1]})`):b.type==='scheune'?'+80 % Lagerplatz dieser Scheune':b.type==='wohnhaus'?'+2 Bewohner':b.type==='gasthaus'?`größeres Gasthaus: mehr Plätze und Mahlzeiten (${gSeats(b)} → ${GSEAT[(b.lvl||1)+1]})`:b.type==='schule'?`größere Schule: mehr Schulplätze (${schCap(b)} → ${SCHP[(b.lvl||1)+1]})`:b.type==='rathaus'?((b.lvl||1)<2?'Ratssaal im Obergeschoss':'Turm mit Uhr und Glocke'):b.type==='bauhuette'?((b.lvl||1)<2?'schneller, trägt 4 statt 3 – mit Schubkarre':'schneller, trägt 5'):HANDW[b.type]&&(b.lvl||1)===2?'Arbeiter 18 % schneller + Handwagen (bringt 6 auf einmal ins Lager)':'Arbeiter 18 % schneller';
 const jobCore=s=>{const bs=s.job==='kind'||s.job==='rentner'?[]:myB(s);if(!bs.length)return s.role==='bau'?(s.f?'Bauarbeiterin':'Bauarbeiter'):JOBN[s.job][s.f?1:0];const m=s.wb0&&bs.includes(s.wb0)?s.wb0:bs.find(b=>b.type===s.job)||bs[0];return JOBN[m.type][s.f?1:0]+(bs.length>1?` +${bs.length-1}`:'')+(s.job==='traeger'?' · hilft beim Bauen':'')};
