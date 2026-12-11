@@ -218,7 +218,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 162</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 163</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -975,7 +975,7 @@ const V=(()=>{
 const TH=THREE,v3=new TH.Vector3(),q4=new TH.Quaternion(),eu=new TH.Euler(),m4=new TH.Matrix4(),sc3=new TH.Vector3(),col=new TH.Color();
 const R=window.__R=new TH.WebGLRenderer({antialias:true,alpha:true});R.localClippingEnabled=true;R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.shadowMap.enabled=true;R.shadowMap.type=TH.PCFSoftShadowMap;
 R.domElement.id='c';document.body.prepend(R.domElement);
-const scene=new TH.Scene(),camera=new TH.PerspectiveCamera(42,1,.1,220);
+const scene=new TH.Scene(),camera=new TH.PerspectiveCamera(42,1,.1,420);
 scene.fog=new TH.Fog(0x9cc7e0,30,80);
 const hemi=new TH.HemisphereLight(0xe6f2ff,0x6a7a48,.7);scene.add(hemi);
 const sun=new TH.DirectionalLight(0xfff1d6,.95);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-15,right:15,top:15,bottom:-15,near:1,far:120});sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;scene.add(sun,sun.target);
@@ -1615,10 +1615,10 @@ function updGhost(){const on=G.place&&G.ghost;if(!on){if(ghost)ghost.visible=fal
 /* ---------- Kamera ---------- */
 const cam={tx:28,tz:30,d:13,yaw:0,pitch:.92,ty:0,yawT:0};
 function center(b){cam.tx=bcx(b);cam.tz=bcy(b)+.5;cam.d=innerWidth<500?21:19;cam.yaw=cam.yawT=0}
-function placeCam(){cam.tx=Math.max(-2,Math.min(W+2,cam.tx));cam.tz=Math.max(-2,Math.min(H+2,cam.tz));cam.d=Math.max(4,Math.min(64,cam.d));
+function placeCam(){cam.tx=Math.max(-2,Math.min(W+2,cam.tx));cam.tz=Math.max(-2,Math.min(H+2,cam.tz));cam.d=Math.max(4,Math.min(96,cam.d));
  cam.yaw+=(cam.yawT-cam.yaw)*.15;cam.ty+=(Math.max(0,hAt(cam.tx,cam.tz))-cam.ty)*.1;
  const cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch);camera.position.set(cam.tx+Math.sin(cam.yaw)*cp*cam.d,cam.ty+sp*cam.d,cam.tz+Math.cos(cam.yaw)*cp*cam.d);camera.lookAt(cam.tx,cam.ty,cam.tz);
- sun.target.position.set(cam.tx,0,cam.tz);const ext=Math.min(40,cam.d*1.05+4);Object.assign(sun.shadow.camera,{left:-ext,right:ext,top:ext,bottom:-ext});sun.shadow.camera.updateProjectionMatrix();
+ sun.target.position.set(cam.tx,0,cam.tz);const ext=Math.min(48,cam.d*1.05+4);Object.assign(sun.shadow.camera,{left:-ext,right:ext,top:ext,bottom:-ext});sun.shadow.camera.updateProjectionMatrix();
  scene.fog.near=cam.d*1.6;scene.fog.far=cam.d*3.6+20}
 let VW_=innerWidth,VH_=innerHeight;function resize(){VW_=innerWidth;VH_=innerHeight;if(navigator.standalone||matchMedia('(display-mode: standalone)').matches){const a=Math.max(screen.width,screen.height),b=Math.min(screen.width,screen.height);VH_=Math.max(innerHeight,innerWidth>innerHeight?b:a)}R.setSize(VW_,VH_);camera.aspect=VW_/VH_;camera.fov=matchMedia('(pointer:coarse)').matches&&VW_>VH_?2*Math.atan(Math.tan(21*Math.PI/180)*VH_/VW_)*180/Math.PI:42;camera.updateProjectionMatrix()}
 const rc=new TH.Raycaster(),ndc=new TH.Vector2();
