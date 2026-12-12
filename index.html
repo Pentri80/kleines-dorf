@@ -218,7 +218,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 172</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 173</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -471,7 +471,7 @@ const ctr=i=>[(i%W+.5)*T,((i/W|0)+.5)*T];
 
 const rsv=(s,i)=>{resv[i]=1;s.ri=i},unrsv=(s,i)=>{resv[i]=0;s.ri=null};
 const HANDW={bauer:1,muehle:1,saege:1,stein:1,brauerei:1};
-function chainDest(g,from){if(g==='Holz'&&woodLow())return null;if(siteHold(g))return null;let best=null,bd=1e9;const[fx,fy]=doorPx(from);for(const x of G.b){if(x.dead||!x.built||x===from||isSt(x))continue;const d=B[x.type];if(!d.inp||!d.inp.includes(g)||!x.worker)continue;const tg=x.type==='gasthaus'&&g!=='Wasser'?6:4,nd=tg-(x.inp[g]||0)-(x.inb[g]||0);if(nd<=0)continue;const[px,py]=doorPx(x),dd=Math.hypot(px-fx,py-fy);if(dd<bd){bd=dd;best={b:x,nd}}}return best}
+function chainDest(g,from){if(g==='Holz'&&woodLow())return null;if(siteHold(g))return null;let best=null,bd=1e9;const[fx,fy]=doorPx(from);for(const x of G.b){if(x.dead||!x.built||x===from||isSt(x))continue;const d=B[x.type];if(!d.inp||!d.inp.includes(g)||!x.worker)continue;const tg=6,nd=tg-(x.inp[g]||0)-(x.inb[g]||0);if(nd<=0)continue;const[px,py]=doorPx(x),dd=Math.hypot(px-fx,py-fy);if(dd<bd){bd=dd;best={b:x,nd}}}return best}
 const WP={baecker:'in die Backstube',muehle:'in die Mühle',saege:'ins Sägewerk',brauerei:'ins Sudhaus',metzger:'in die Wurstküche',schmied:'in die Schmiede',werkzeug:'in die Werkstatt',weber:'in die Webstube',gasthaus:'in die Küche',schweine:'in den Stall',schaefer:'in den Schafstall',heiler:'in die Kräuterstube'},inWP=b=>WP[b.type]||zum(b);
 function* cartDeliver(s,b){{let g0=null,m=0;for(const g in b.out){const av=(b.out[g]||0)-(b.outR[g]||0);if(av>m){m=av;g0=g}}const cd=g0&&m>=4?chainDest(g0,b):null;if(cd){const k=Math.min(m,cd.nd+2,6);b.out[g0]-=k;cd.b.inb[g0]=(cd.b.inb[g0]||0)+k;s.cart={[g0]:k};s.act=`fährt ${k} ${gN(g0)} mit dem Handwagen ${zum(cd.b)}`;yield* enter(s,cd.b);cd.b.inb[g0]=Math.max(0,(cd.b.inb[g0]||0)-k);if(!cd.b.dead)cd.b.inp[g0]=(cd.b.inp[g0]||0)+k;else G.stock[g0]=(G.stock[g0]||0)+k;s.cart=null;return true}}let tot=0;const L={};for(const g in b.out){const av=(b.out[g]||0)-(b.outR[g]||0);if(av>0){const k=Math.min(av,6-tot);if(k>0){L[g]=k;tot+=k}}}if(tot<4)return false;for(const g in L)b.out[g]-=L[g];s.cart=L;s.act=`fährt ${tot} ${Object.keys(L).map(gN).join('/')} mit dem Handwagen ins Lager`;yield* enter(s,nearSt(s.x,s.y));for(const g in s.cart||{})G.stock[g]=(G.stock[g]||0)+s.cart[g];s.cart=null;return true}
 function* selfDeliver(s,b,g){const av=(b.out[g]||0)-(b.outR[g]||0);if(av<=0){b.note='Lager voll – Träger kommt';s.act='wartet auf den Träger';return false}const cart=(b.lvl||1)>=2||xpOf(s,s.job)>=.6,mx=cart?6:3,ld=n=>{if(cart)s.cart={[g]:n};else{s.carry=g;s.cn=n}},un=()=>{s.carry=null;s.cart=null},how=cart?'mit dem Handwagen':'selbst';
@@ -484,12 +484,16 @@ function* gather(s,b,i,t,anim,good,after,acts,face){rsv(s,i);s.act=acts[0];const
 const walkTile=(s,i)=>walkPx(s,(i%W+.5)*T+s.jx*.3,((i/W|0)+.5)*T+9);
 function* craft(s,b,ins,out,n,t,verb){yield* enter(s,b);if(b.note&&b.note.startsWith('Wartet auf')&&ins.every(g=>b.inp[g]>0))b.note='';if((b.out[out]||0)>=3&&(b.out[out]||0)-(b.outR[out]||0)>0)return yield* selfDeliver(s,b,out);
  if(s.multi){for(const g of ins){if(b.inp[g]>0||b.inb[g]>0||(g==='Holz'&&woodLow()))continue;const x=G.b.find(x=>!x.dead&&x!==b&&x.worker===s&&(x.out[g]||0)-(x.outR[g]||0)>0);if(x){s.act=`holt ${gN(g)} ${beim(x)}`;yield* enter(s,x);if((x.out[g]||0)-(x.outR[g]||0)>0&&!x.dead){x.out[g]--;s.carry=g;s.act=`trägt ${gN(g)} ${zum(b)}`;yield* enter(s,b);if(!b.dead)b.inp[g]=(b.inp[g]||0)+1;s.carry=null}return true}}}const mg=ins.find(g=>!(b.inp[g]>0)&&!(b.inb[g]>0)&&avG(g)>0);
- if(mg){const cart=(b.lvl||1)>=2||xpOf(s,s.job)>=.6,want={};let tot=0;const cap=cart?6:3;for(const g of[mg,...ins.filter(g=>g!==mg)]){if(g==='Holz'&&woodLow())continue;const tg=b.type==='gasthaus'&&g!=='Wasser'?6:4,nd=tg-(b.inp[g]||0)-(b.inb[g]||0),k=Math.min(nd,avG(g),cart?cap-tot:(g===mg?cap:0));if(k>0){want[g]=k;tot+=k}if(tot>=cap)break}
+ if(mg){const cart=(b.lvl||1)>=2||xpOf(s,s.job)>=.6,want={};let tot=0;const cap=cart?6:3;for(const g of[mg,...ins.filter(g=>g!==mg)]){if(g==='Holz'&&woodLow())continue;const tg=6,nd=tg-(b.inp[g]||0)-(b.inb[g]||0),sh=cart?Math.ceil(cap/ins.length):cap,k=Math.min(nd,avG(g),sh,cart?cap-tot:(g===mg?cap:0));if(k>0){want[g]=k;tot+=k}if(tot>=cap)break}
+  if(cart&&tot<cap)for(const g in want){const nd=6-(b.inp[g]||0)-(b.inb[g]||0)-want[g],k=Math.min(nd,avG(g)-want[g],cap-tot);if(k>0){want[g]+=k;tot+=k}}
   for(const g in want)G.lres[g]+=want[g];s.lr={...want};s.lAi=s.ai;const ws=Object.entries(want).map(([g,k])=>(k>1?k+' ':'')+gN(g)).join(' und ');s.act=cart?`holt ${ws} mit dem Handwagen aus dem Lager`:`holt ${ws} selbst aus dem Lager`;yield* enter(s,nearSt(s.x,s.y));for(const g in want)G.lres[g]-=want[g];s.lr=null;
   const got={};let n=0;for(const g in want){const k=Math.min(want[g],G.stock[g]||0);if(k>0){G.stock[g]-=k;got[g]=k;n+=k}}if(n){if(cart)s.cart=got;else{s.carry=Object.keys(got)[0];s.cn=n}s.act=`bringt ${Object.entries(got).map(([g,k])=>(k>1?k+' ':'')+gN(g)).join(' und ')} ${inWP(b)}`;yield* enter(s,b);for(const g in got){if(!b.dead)b.inp[g]=(b.inp[g]||0)+got[g];else G.stock[g]+=got[g]}s.carry=null;s.cart=null}return true}
  if(ins.some(g=>!(b.inp[g]>0))){const ms=ins.filter(g=>!(b.inp[g]>0));b.note=ms.includes('Holz')&&woodLow()?'Winter – Holz wird als Brennholz gespart':'Wartet auf '+ms.join(' und ');s.act='wartet auf Nachschub';return false}
  if((b.out[out]||0)>=3)return yield* selfDeliver(s,b,out);
- b.note='';b.working=true;s.act=verb;yield* wait(s,t*hs(s));b.working=false;if(b.dead)return true;for(const g of ins){b.inp[g]--;flow(g,'c',1)}b.out[out]=(b.out[out]||0)+n;flow(out,'p',n);return true}
+ b.note='';const k=ins.length?Math.max(1,Math.min(3,...ins.map(g=>b.inp[g]||0))):1,ph=PHASES[out];b.working=true;
+ if(ph){const fr=[.25,.55,.2];for(let q=0;q<3;q++){s.act=ph[q]+(q===1&&k>1?` (${n*k} ${gN(out)})`:'');yield* wait(s,t*k*fr[q]*hs(s));if(b.dead)break}}else{s.act=verb+(k>1?` (${n*k} ${gN(out)})`:'');yield* wait(s,t*k*hs(s))}
+ b.working=false;if(b.dead)return true;for(const g of ins){const c=Math.min(k,b.inp[g]||0);b.inp[g]-=c;flow(g,'c',c)}b.out[out]=(b.out[out]||0)+n*k;flow(out,'p',n*k);return true}
+const PHASES={Brot:['knetet den Teig','backt Brot im Ofen','holt die Laibe aus dem Ofen'],Mehl:['schüttet Getreide in den Trichter','mahlt Getreide','füllt Mehl in Säcke'],Bretter:['legt einen Stamm auf den Bock','sägt Bretter','stapelt die Bretter'],Eisen:['heizt die Esse an','schmiedet Eisen am Amboss','kühlt das Eisen im Trog ab'],Werkzeug:['zeichnet die Teile an','fertigt Werkzeug','schleift die Klingen'],Bier:['schrotet das Malz','braut Bier im Sudkessel','füllt Bier in Fässer'],Wurst:['zerlegt das Schwein','macht Würste','hängt die Würste in den Rauch'],Kleidung:['spannt den Webstuhl','webt am Webstuhl','näht Kleidung']};
 const JOBS={
  *holz(s,b){yield* enter(s,b);if((b.out.Holz||0)>=3)return yield* selfDeliver(s,b,'Holz');
   const i=nearest(b,tilesNear(b,26,i=>tree[i]>=1&&!resv[i]));if(i<0){b.note='Keine großen Bäume mehr – Förster bauen';s.act='findet keinen Baum';return false}
@@ -650,12 +654,12 @@ function findSrc(g,dest,self){let best=null,bd=1e9;const[dx,dy]=doorPx(dest);
 const bCost=b=>b.cost||B[b.type].cost,FIRSTC={holz:{Holz:2},saege:{Holz:4,Stein:1},stein:{Holz:3}},costFor=t=>FIRSTC[t]&&!G.b.some(b=>!b.dead&&b.type===t)?FIRSTC[t]:B[t].cost;
 const siteOf=b=>!b.built?{o:b,cost:bCost(b)}:b.upg?{o:b.upg,cost:b.upg.cost}:null;
 function pickTask(s,O={}){let best=null,bs=1e18;const L=lager(),CP=O.cap||CAP;
- const PRI=g=>g?(G.prio[g]===2?-3:G.prio[g]===0?3:0):0;const con=(p,t,b)=>{p+=PRI(t.g);const[x,y]=doorPx(b),sc=p*1e6+Math.hypot(x-s.x,y-s.y);if(sc<bs){bs=sc;best=t}};
+ const PRI=g=>g?(G.prio[g]===2?-3:G.prio[g]===0?3:0):0;const con=(p,t,b)=>{if(O.only&&(t.k!=='c'||(t.from!==O.only&&t.to!==O.only)))return;p+=PRI(t.g);const[x,y]=doorPx(b),sc=p*1e6+Math.hypot(x-s.x,y-s.y);if(sc<bs){bs=sc;best=t}};
  for(const b of G.b){if(b.dead)continue;const d=B[b.type];
   const so=siteOf(b);if(so){const st=so.o,tot=sum(so.cost),del=sum(st.have);if(st.builder==null&&st.prog<del/tot-1e-4)con(0,{k:'b',site:b},b);
    for(const g in so.cost){const nd=so.cost[g]-(st.have[g]||0)-(st.inb[g]||0);if(nd>0){const src=findSrc(g,b,b.built&&isSt(b));if(src)con(b.type==='bauhuette'&&!b.built?.3:1,{k:'c',g,from:src,to:b,st,n:Math.max(1,Math.min(CP,nd,avS(g,src)))},src)}}if(!b.built)continue}if(O.site)continue;
-  if(d.inp)for(const g of d.inp){if(g==='Holz'&&woodLow())continue;if(siteHold(g))continue;const gh=b.type==='gasthaus',tg=gh&&g!=='Wasser'?6:4,nd=tg-(b.inp[g]||0)-(b.inb[g]||0);if(nd>0){const src=findSrc(g,b);if(src)con((gh&&(b.inp[g]||0)+(b.inb[g]||0)<1?.4:1.2)+.8*(1-nd/tg),{k:'c',g,from:src,to:b,n:Math.max(1,Math.min(CAP,nd,avS(g,src)))},src)}}
-  if(!isSt(b)&&b.built)for(const g of new Set([...(d.out||[]),...Object.keys(b.out)])){const av=(b.out[g]||0)-(b.outR[g]||0);if(av>0){const cd=chainDest(g,b);con(cd?2.2:av>=2||!b.worker?3:3.6,{k:'c',g,from:b,to:cd?cd.b:nearSt(...doorPx(b)),n:Math.min(CAP,av,cd?cd.nd:99)},b)}}}
+  if(d.inp)for(const g of d.inp){if(g==='Holz'&&woodLow())continue;if(siteHold(g))continue;const gh=b.type==='gasthaus',tg=6,nd=tg-(b.inp[g]||0)-(b.inb[g]||0);if(nd>0){const src=findSrc(g,b);if(src)con((gh&&(b.inp[g]||0)+(b.inb[g]||0)<1?.4:1.2)+.8*(1-nd/tg),{k:'c',g,from:src,to:b,n:Math.max(1,Math.min(CP,nd,avS(g,src)))},src)}}
+  if(!isSt(b)&&b.built)for(const g of new Set([...(d.out||[]),...Object.keys(b.out)])){const av=(b.out[g]||0)-(b.outR[g]||0);if(av>0){const cd=chainDest(g,b);con(cd?2.2:av>=2||!b.worker?3:3.6,{k:'c',g,from:b,to:cd?cd.b:nearSt(...doorPx(b)),n:Math.min(CP,av,cd?cd.nd:99)},b)}}}
  if(best&&best.k==='c'){const{g,from,to}=best,n=best.n=best.n||1;if(isSt(from))G.lres[g]+=n;else from.outR[g]=(from.outR[g]||0)+n;if(best.st)best.st.inb[g]=(best.st.inb[g]||0)+n;else if(!isSt(to))to.inb[g]=(to.inb[g]||0)+n}
  if(best&&best.k==='b')siteOf(best.site).o.builder=s;
  return best}
@@ -671,11 +675,11 @@ function fixRes(){
  return fx}
 function relFrom(t){const{g,from}=t,n=t.n||1;if(isSt(from))G.lres[g]-=n;else from.outR[g]-=n;if(t.ex)for(const e of t.ex)G.lres[e.g]-=e.n}
 function relTo(t){const n=t.n||1;if(t.st){t.st.inb[t.g]-=n;if(t.ex)for(const e of t.ex)t.st.inb[e.g]-=e.n}else if(!isSt(t.to))t.to.inb[t.g]-=n}
-function* doCarry(s,t){const{g,from,to}=t;
- s.act=`holt ${gN(g)} ${beim(from)}`;yield* enter(s,from);
+function* doCarry(s,t){const{g,from,to}=t,KP=s.age<15&&s.kp?`hilft ${s.kp}: `:'';
+ s.act=KP+`holt ${gN(g)} ${beim(from)}`;yield* enter(s,from);
  if(from.dead||to.dead){if(!from.dead)relFrom(t);if(!to.dead)relTo(t);return}
  yield* wait(s,.5);relFrom(t);const n=Math.max(0,Math.min(t.n||1,isSt(from)?G.stock[g]:(from.out[g]||0)));if(!n){relTo(t);return}if(isSt(from))G.stock[g]-=n;else from.out[g]-=n;s.carry=g;s.cn=n;flow(g,'t',n);let exL=null;if(t.ex&&t.ex.length){exL={[g]:n};for(const e of t.ex){const k=Math.max(0,Math.min(e.n,G.stock[e.g]||0));G.stock[e.g]-=k;e.got=k;if(k){exL[e.g]=(exL[e.g]||0)+k;flow(e.g,'t',k)}}s.load=exL;s.cn=Object.values(exL).reduce((a,v)=>a+v,0)}
- s.act=t.st?`bringt ${exL?Object.entries(exL).map(([q,v])=>v+'× '+gN(q)).join(', '):(n>1?n+'× ':'')+g} zur Baustelle (${B[to.type].n}${to.built?' – Ausbau':''})`:`bringt ${n>1?n+'× ':''}${gN(g)} ${zum(to)}`;yield* enter(s,to);
+ s.act=KP+(t.st?`bringt ${exL?Object.entries(exL).map(([q,v])=>v+'× '+gN(q)).join(', '):(n>1?n+'× ':'')+g} zur Baustelle (${B[to.type].n}${to.built?' – Ausbau':''})`:`bringt ${n>1?n+'× ':''}${gN(g)} ${zum(to)}`);yield* enter(s,to);
  if(to.dead){yield* enter(s,nearSt(s.x,s.y));G.stock[g]+=n;if(t.ex)for(const e of t.ex)G.stock[e.g]+=e.got||0;s.carry=null;s.load=null;return}
  yield* wait(s,.4);relTo(t);const so=siteOf(to);if(t.st&&so&&so.o===t.st){const k=Math.min(n,Math.max(0,so.cost[g]-(t.st.have[g]||0)));t.st.have[g]=(t.st.have[g]||0)+k;G.stock[g]+=n-k;if(t.ex)for(const e of t.ex){const q=e.got||0,k2=Math.min(q,Math.max(0,(so.cost[e.g]||0)-(t.st.have[e.g]||0)));t.st.have[e.g]=(t.st.have[e.g]||0)+k2;G.stock[e.g]+=q-k2}}else{if(isSt(to)||t.st)G.stock[g]+=n;else to.inp[g]=(to.inp[g]||0)+n;if(t.ex)for(const e of t.ex)G.stock[e.g]+=e.got||0}s.load=null;s.carry=null}
 function* doBuild(s,site){const so=siteOf(site);if(!so)return;const st=so.o,tot=sum(so.cost),up=site.built;s.role='bau';s.act='geht zur Baustelle';const sp=bpx(site,(Math.random()-.5)*1.4,1.15),ok=yield* walkPx(s,sp[0],sp[1]);
@@ -716,10 +720,13 @@ function* maybePub(s){if(!evening()||s.pubDay===dayNum())return false;s.pubDay=d
 const SCHP=[8,8,14,20],schCap=b=>SCHP[b.lvl||1]||8,pupils=b=>G.s.filter(k=>k.sch===b.ix&&k.age>=6&&k.age<15).length;
 function schoolSeat(s){const ok=b=>b&&!b.dead&&b.built&&b.type==='schule'&&b.worker;let b=s.sch!=null&&G.b.find(x=>x.ix===s.sch);if(ok(b))return b;s.sch=null;
  const fr=G.b.filter(x=>ok(x)&&pupils(x)<schCap(x));if(!fr.length)return null;const hb=homeB(s)||lager();b=fr.reduce((a,c)=>Math.hypot(c.x-hb.x,c.y-hb.y)<Math.hypot(a.x-hb.x,a.y-hb.y)?c:a);s.sch=b.ix;return b}
+function* kidHelp(s){const pa=[s.dad,s.mom].filter(p=>p&&G.s.includes(p)&&myB(p).length);if(!pa.length)return false;const P=pa[0],b=myB(P).find(x=>B[x.type].out&&!x.dead&&x.built);if(!b)return false;
+ const t=pickTask(s,{only:b,cap:2});if(!t)return false;s.task=t;s.tAi=s.ai;s.kp=P.name;yield* doCarry(s,t);s.task=null;s.kp=null;s.act=`hilft ${P.name} ${beim(b)}`;s.xp=s.xp||{};s.xp[b.type]=Math.min(.2,(s.xp[b.type]||0)+.004);return true}
 function* childAI(s){for(;;){yield* guard(s);
  if(nightNow()){yield* sleep(s);continue}
  const h=hour(),sch=s.age>=6?schoolSeat(s):null;
  if(s.age>=6&&sch&&h>=6.8&&h<13){s.act='geht zur Schule';yield* enter(s,sch);if(sch.dead)continue;s.act='lernt in der Schule';while(hour()<13.5&&!nightNow()&&!sch.dead){const dt=yield;s.edu=Math.min(1,(s.edu||0)+dt/4000)}continue}
+ if(s.age>=12&&h>=13.5&&h<18&&Math.random()<.55&&(yield* kidHelp(s)))continue;
  if(s.age>=6&&(yield* leisure(s,.12)))continue;
  const home=homeB(s)||lager(),[hx,hy]=doorPx(home),gx=hx+(Math.random()-.5)*4*T,gy=hy+(.6+Math.random()*2.4)*T;
  if(pass(tileAt(gx,gy))){s.act=s.age<4?'tapst vor dem Haus herum':rnd(['spielt Fangen','spielt mit einem Stock','spielt Verstecken','jagt den Hühnern nach']);yield* walkPx(s,gx,gy)}
