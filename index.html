@@ -218,7 +218,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 167</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 168</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -1427,7 +1427,20 @@ function mkPerson(s,kid){const g=personGeo(s,kid),root=new TH.Group(),hip=new TH
  const carry=new TH.Mesh(GOODG.Holz,vc);carry.castShadow=true;carry.visible=false;hip.add(carry);
  people.add(root);return{root,hip,body,head,lL,lR,aL,aR,tool,carry,hit,job:pkey(s),ang:0,fl:null}}
 const cartOf=s=>s.cart||(s.carry&&s.job==='bauhuette'?(s.load||{[s.carry]:s.cn||1}):null);
-function cartVis(P,s){const CG=cartOf(s);if(!CG){if(P.cart)P.cart.visible=false;return}
+function wagonVis(P,s,CG){if(P.cart)P.cart.visible=false;if(!CG){if(P.wag)P.wag.visible=false;return}
+ if(!P.wag){const c=new TH.Group(),w='#9a6a38',d='#6b4423',ir='#4a4a4a',L=(col)=>new TH.MeshLambertMaterial({color:col}),m=(geo,col,x,y,z,rx,ry,rz)=>{const o=new TH.Mesh(geo,L(col));o.position.set(x,y,z);o.rotation.set(rx||0,ry||0,rz||0);o.castShadow=true;c.add(o);return o};
+  const z0=-.66;m(new TH.BoxGeometry(.3,.025,.62),w,0,.2,z0);
+  for(const x of[-.16,.16]){m(new TH.BoxGeometry(.015,.015,.64),d,x,.32,z0);m(new TH.BoxGeometry(.015,.015,.64),d,x,.21,z0);for(let k=0;k<6;k++)m(new TH.BoxGeometry(.012,.11,.012),d,x,.265,z0-.29+k*.116)}
+  m(new TH.BoxGeometry(.3,.09,.015),d,0,.25,z0-.31);m(new TH.BoxGeometry(.3,.09,.015),d,0,.25,z0+.31);
+  for(const az of[z0-.2,z0+.2]){m(new TH.CylinderGeometry(.012,.012,.38,6),ir,0,.1,az,0,0,Math.PI/2);for(const x of[-.18,.18]){m(new TH.CylinderGeometry(.095,.095,.025,14),'#5a3a22',x,.1,az,0,0,Math.PI/2);m(new TH.TorusGeometry(.092,.008,4,16),ir,x,.1,az,0,Math.PI/2,0);for(let sp=0;sp<4;sp++)m(new TH.BoxGeometry(.006,.17,.012),d,x*1.06,.1,az,sp*Math.PI/4,0,0)}}
+  m(new TH.BoxGeometry(.03,.03,.24),d,0,.15,z0+.2,0,0,0);const db=m(new TH.CylinderGeometry(.012,.012,.42,6),d,0,.26,z0+.5,1.05,0,0);m(new TH.BoxGeometry(.14,.015,.015),d,0,.36,-.15);
+  const PL=new TH.BoxGeometry(.075,.02,.5),ST=new TH.DodecahedronGeometry(.05),LG=new TH.CylinderGeometry(.03,.03,.5,7);LG.rotateX(Math.PI/2);
+  c.userData.it=[];for(let i=0;i<9;i++){const o=new TH.Mesh(PL,L('#e0b878'));o.castShadow=true;o.visible=false;c.add(o);c.userData.it.push(o)}c.userData.geo={Bretter:PL,Stein:ST,Holz:LG};
+  P.root.add(c);P.wag=c}
+ const c=P.wag;c.visible=true;const items=[];for(const g of['Bretter','Holz','Stein'].concat(Object.keys(CG).filter(g=>!['Bretter','Holz','Stein'].includes(g))))for(let k=0;k<Math.min(9,CG[g]||0);k++)items.push(g);
+ const z0=-.66,col={Bretter:['#e0b878','#c99a58'],Holz:['#7a4c24','#6b4423'],Stein:['#9a9a94','#83837c']};let nb=0,ns=0;c.userData.it.forEach((o,i)=>{const g=items[i];o.visible=!!g;if(!g)return;const geo=c.userData.geo[g]||c.userData.geo.Stein;if(o.geometry!==geo)o.geometry=geo;const cc=(col[g]||['#b08850','#b08850'])[i%2];o.material.color.set(cc);
+  if(g==='Bretter'||g==='Holz'){const k=nb++;o.position.set((k%3-1)*.085,.225+Math.floor(k/3)*(g==='Holz'?.06:.022),z0);o.rotation.set(0,0,0)}else{const k=ns++,top=.225+Math.ceil(nb/3)*.022;o.position.set((k%2?.06:-.06),top+.04,z0-.18+Math.floor(k/2)*.13);o.rotation.set(k,k*1.7,0)}})}
+function cartVis(P,s){const CG=cartOf(s);if(s.job==='bauhuette'){wagonVis(P,s,CG);return}if(P.wag)P.wag.visible=false;if(!CG){if(P.cart)P.cart.visible=false;return}
  if(!P.cart){const c=new TH.Group(),w='#8a5a2b',d='#6b4423',m=(geo,col,x,y,z,rx)=>{const o=new TH.Mesh(geo,new TH.MeshLambertMaterial({color:col}));o.position.set(x,y,z);if(rx)o.rotation.z=rx;o.castShadow=true;c.add(o);return o};
   m(new TH.BoxGeometry(.34,.04,.38),w,0,.2,.48);m(new TH.BoxGeometry(.02,.08,.38),d,.17,.25,.48);m(new TH.BoxGeometry(.02,.08,.38),d,-.17,.25,.48);m(new TH.BoxGeometry(.34,.08,.02),d,0,.25,.67);m(new TH.BoxGeometry(.34,.08,.02),d,0,.25,.29);
   for(const x of[-.19,.19])m(new TH.CylinderGeometry(.11,.11,.03,12),'#5a3a22',x,.11,.5,Math.PI/2);m(new TH.CylinderGeometry(.012,.012,.42,6),d,0,.11,.5,Math.PI/2);
@@ -1446,7 +1459,7 @@ function animPerson(P,s,t,dt,kid){const R=P.root;
  if(moving){lL=Math.sin(ph)*.65;lR=-lL;aL=-Math.sin(ph)*.5;aR=-aL;bob=Math.abs(Math.cos(ph))*.018}
  else if(!A){aL=Math.sin(t*1.7+s.ph)*.04;aR=-aL;headY=Math.sin(t*.6+s.ph)*.5;bob=Math.sin(t*2+s.ph)*.003}
  const CGv=cartOf(s);if(s.carry&&!CGv){aL=aR=-1.15;aLz=.18;aRz=-.18}
- if(CGv&&!A){aL=aR=-.75;aLz=.05;aRz=-.05;lean+=.1}
+ if(CGv&&!A){if(s.job==='bauhuette'){aR=.55;aRz=-.08;lean+=.12}else{aL=aR=-.75;aLz=.05;aRz=-.05;lean+=.1}}
  const sw=(t*1.3+s.ph)%1;
  if(A==='chop'||A==='pick'){const up=sw<.62?sw/.62:sw<.74?1-(sw-.62)/.12:0;aR=-0.5-up*2.5;aL=aR*.85;aLz=.35;aRz=-.15;lean=(1-up)*.25;
   if(sw>.72&&P.lc<=.72)V.chips(s.tx/T,hAt(s.tx/T,s.ty/T)+.3,s.ty/T,A==='chop'?'#d9b07a':'#c4c8cc',6);}
