@@ -218,7 +218,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 168</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 169</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -751,7 +751,7 @@ function load(key='kleinesdorf1'){let d;try{d=JSON.parse(localStorage.getItem(ke
  {const bl=G.b.filter(b=>!b.dead&&b.built&&b.dmg);if(bl.length>3&&bl.length>G.b.filter(b=>!b.dead&&b.built).length*.4){bl.sort(()=>Math.random()-.5);for(const b of bl.slice(3))b.dmg=false}}
  {const nb=G.b.slice();for(const b of nb){if(b.upg&&b.upg.L===2&&b.upg.cost&&b.upg.cost.Eisen)b.upg.cost=UPC[2];if(b.upg&&b.upg.L===3&&!unlocked('schmied')){for(const g in b.upg.have)G.stock[g]=(G.stock[g]||0)+b.upg.have[g];b.upg=null}if(b._rl>=0&&nb[b._rl])b.reloc=nb[b._rl];delete b._rl}}
  const[x,y]=doorPx(lager()),P=()=>[x+(Math.random()-.5)*50,y+10+Math.random()*30];
- const PP=o=>{if(o.ins>=0&&G.b[o.ins]&&!G.b[o.ins].dead)return doorPx(G.b[o.ins]);if(o.px!=null){const i=tileAt(o.px,o.py);if(i>=0&&i<N&&!water[i]&&!occ[i])return[o.px,o.py]}return P()};
+ const PP=o=>{if(o.ins>=0&&G.b[o.ins]&&!G.b[o.ins].dead)return doorPx(G.b[o.ins]);if(o.px!=null){const i=tileAt(o.px,o.py);if(i>=0&&i<N&&!water[i]&&!occ[i])return[o.px,o.py];if(i>=0&&i<N){const x0=i%W,y0=i/W|0;for(let r=1;r<=4;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=x0+dx,y=y0+dy;if(x<0||y<0||x>=W||y>=H)continue;const j=y*W+x;if(!water[j]&&!occ[j]&&!isMt(j))return[(x+.5)*T,(y+.5)*T]}}}return P()};
  if(d.people){for(const o of d.people){if(o.ca)for(let k=0;k+1<o.ca.length;k+=2)if(GOODS.includes(o.ca[k]))G.stock[o.ca[k]]=(G.stock[o.ca[k]]||0)+o.ca[k+1];if(o.cw)for(const g in o.cw)if(GOODS.includes(g))G.stock[g]=(G.stock[g]||0)+o.cw[g]}const ps=d.people.map(o=>mkS(...PP(o),{name:o.n,f:o.f,age:o.a,death:o.d,skin:o.sk,hair:o.h,trou:o.tr,tun:o.tu,edu:o.e,fun:o.fu,xp:Object.fromEntries(Object.entries(o.x||{}).map(([k,v])=>[k,Math.min(1,(d.xp2?v:v*3),Math.max(.05,(o.a-15)*.15))])),tools:o.tl||Object.keys(o.x||{}),xpm:o.xm||undefined,tw:o.tw||0,home:o.ho>=0?o.ho:null,bv:!!o.bv,fj:o.fj??(o.a>=16?1:0)}));
   d.people.forEach((o,k)=>{const s=ps[k];if(o.jb==='t')requestJob(s,'traeger');else if(o.jb>=0&&G.b[o.jb]&&G.b[o.jb].built&&s.age>=15)requestJob(s,G.b[o.jb]);s.fixed=!!o.fx;s.partner=ps[o.p]||null;s.mom=ps[o.m]||null;s.dad=ps[o.da]||null})}
  else for(let k=0;k<(d.pop||10);k++)mkS(...P(),{f:k%2===0});
