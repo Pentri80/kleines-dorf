@@ -218,7 +218,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 171</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 172</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -692,8 +692,8 @@ function* carrierAI(s){
  let idle=0;
  for(;;){yield* guard(s);if(nightNow()){yield* sleep(s);continue}
   if(yield* maybePub(s))continue;if(yield* maybeFest(s))continue;
-  const t=pickTask(s);
-  if(!t){s.act='wartet auf Arbeit';if(idle>3&&avG('Stein')>=10&&G.b.some(b=>!b.dead&&b.built&&b.type==='stein')&&Math.random()<.5&&(yield* paveTry(s,null))){idle=0;continue}if(idle>5){idle=0;if(yield* leisure(s,.6))continue;const L=nearSt(s.x,s.y);s.act='schlendert ums Lager';yield* walkPx(s,(L.x+.1+Math.random()*1.8)*T,(L.y+2.3+Math.random()*1.6)*T)}else{yield* wait(s,.8,idle>2?'chat':null);idle+=.8}continue}
+  const hlp=myB(s).length>0,t=pickTask(s,hlp?{site:1}:{});
+  if(!t){s.act=hlp?'wartet auf Baumaterial':'wartet auf Arbeit';if(idle>3&&avG('Stein')>=10&&G.b.some(b=>!b.dead&&b.built&&b.type==='stein')&&Math.random()<.5&&(yield* paveTry(s,null))){idle=0;continue}if(idle>5){idle=0;if(yield* leisure(s,.6))continue;const L=nearSt(s.x,s.y);s.act='schlendert ums Lager';yield* walkPx(s,(L.x+.1+Math.random()*1.8)*T,(L.y+2.3+Math.random()*1.6)*T)}else{yield* wait(s,.8,idle>2?'chat':null);idle+=.8}continue}
   idle=0;s.task=t;s.tAi=s.ai;if(t.k==='b')yield* doBuild(s,t.site);else yield* doCarry(s,t);s.task=null}}
 const SKIN=['#f1c9a5','#e8b48a','#dca27c','#c98d64','#a8714a'],HAIR=['#2b1b10','#4a2e17','#7a4b22','#b0793a','#d9b878','#8c8c8c','#9c4a24'],TROU=['#4a3b2a','#3e4a5a','#5a4a3a','#36402e','#4b3a4e'],TUN=['#8b5e34','#7a6a4a','#6d5a7a','#5e7a6a','#9a6b4a','#7a4a3a','#4f6b84','#8a7a3a'];
 const dayNum=()=>Math.floor(G.time/DAY);
@@ -977,7 +977,7 @@ function update(dt){G.tk=(G.tk||0)+1;
   s.job=b.type;s.anim=null;s.tx=null;s.act='geht zur neuen Arbeit';b.worker=s;s.ai=workerAI(s,b);{const o=G.s.find(r=>r!==s&&r.home===b.ix&&kin(r,s));if(o){toast(`${s.name} übernimmt ${B[b.type].n} der Familie`);chron(`${s.name} übernimmt ${B[b.type].n} der Familie`,b)}}}
  {const fr=G.s.filter(x=>x.job==='traeger'&&!x.fixed&&!x.pending&&!x.task&&!x.carry&&!myB(x).length);if(fr.length){const sh=G.b.find(b=>!b.dead&&b.built&&b.worker&&b.worker.multi&&b!==b.worker.wb0);if(sh){const ow=sh.worker,s=fr[0];sh.worker=null;sh.working=false;if(ow.ri!=null){resv[ow.ri]=0;ow.ri=null}ow.ai=multiAI(ow);s.job=sh.type;s.act='übernimmt '+B[sh.type].n;sh.worker=s;s.ai=workerAI(s,sh);toast(`${s.name} übernimmt ${B[sh.type].n} – ${ow.name} wird entlastet`)}}}
  let pureC=G.s.filter(x=>x.job==='traeger'&&x.age>=15&&!myB(x).length).length+G.s.filter(x=>x.job==='bauhuette').length,helpC=G.s.filter(x=>x.job==='traeger'&&myB(x).length).length;
- if(keep&&pureC+helpC<keep&&!G.s.some(x=>x.pending==='traeger')&&G.time-(G.hlpT||-1e9)>20){G.hlpT=G.time;const cand=G.s.filter(x=>!x.fixed&&!x.pending&&x.age>=15&&x.age<60&&myB(x).length),sc=x=>myB(x).reduce((a,b)=>a+(FOOD.includes(b.type)?(low?20:5):0)+(b.type==='foerster'?-2:0),0)+xpOf(x)*2;cand.sort((a,c)=>sc(a)-sc(c));const w=cand[0];if(w){const bs=myB(w).map(b=>B[b.type].n).join(', ');if(w.ri!=null){resv[w.ri]=0;w.ri=null}if(w.carry){G.stock[w.carry]++;w.carry=null}for(const b of myB(w))b.working=false;w.job='traeger';w.multi=false;w.anim=null;w.tx=null;w.ai=aiFor(w);w.act='hilft auf der Baustelle';toast(`${w.name} hilft kurz auf der Baustelle – ${bs} wartet so lange`)}}
+ if(keep&&pureC+helpC<keep&&!G.s.some(x=>x.pending==='traeger')&&G.time-(G.hlpT||-1e9)>20){G.hlpT=G.time;const cand=G.s.filter(x=>!x.fixed&&!x.pending&&x.age>=15&&x.age<60&&myB(x).length&&!myB(x).some(b=>b.type==='bauhuette')),sc=x=>myB(x).reduce((a,b)=>a+(FOOD.includes(b.type)?(low?20:5):0)+(b.type==='foerster'?-2:0),0)+xpOf(x)*2;cand.sort((a,c)=>sc(a)-sc(c));const w=cand[0];if(w){const bs=myB(w).map(b=>B[b.type].n).join(', ');if(w.ri!=null){resv[w.ri]=0;w.ri=null}if(w.carry){G.stock[w.carry]++;w.carry=null}for(const b of myB(w))b.working=false;w.job='traeger';w.multi=false;w.anim=null;w.tx=null;w.ai=aiFor(w);w.act='hilft auf der Baustelle';toast(`${w.name} hilft kurz auf der Baustelle – ${bs} wartet so lange`)}}
  for(const w of G.s){if(w.job!=='traeger'||w.task||w.carry||w.pending)continue;const bs=myB(w);if(!bs.length)continue;if(keep&&pureC+helpC<=keep)continue;if(bs.length>1){w.wb0=bs.includes(w.wb0)?w.wb0:bs[0];startMulti(w)}else{w.job=bs[0].type;w.anim=null;w.tx=null;w.ai=workerAI(w,bs[0])}w.act='geht zurück an die Arbeit';helpC--;toast(`${w.name} arbeitet wieder als ${JOBN[(w.wb0&&bs.includes(w.wb0)?w.wb0:bs[0]).type][w.f?1:0]}`)}
  for(const w of G.s){if(hasTool(w)||w.job==='traeger'||w.job==='rentner'||w.job==='kind')continue;if(G.stock.Werkzeug-G.lres.Werkzeug<=0)break;G.stock.Werkzeug--;w.tools=(w.tools||[]).concat(w.job);toast(`${w.name} bekommt ${TOOLN[w.job]} – jetzt doppelt so schnell`);break}
  const eat=G.s.reduce((a,s)=>a+(s.age<15?.5:1),0)*demF();G.foodAcc+=eat*st/200;
