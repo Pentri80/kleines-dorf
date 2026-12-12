@@ -218,7 +218,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 169</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 170</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -471,8 +471,9 @@ const ctr=i=>[(i%W+.5)*T,((i/W|0)+.5)*T];
 
 const rsv=(s,i)=>{resv[i]=1;s.ri=i},unrsv=(s,i)=>{resv[i]=0;s.ri=null};
 const HANDW={bauer:1,muehle:1,saege:1,stein:1,brauerei:1};
-function* cartDeliver(s,b){let tot=0;const L={};for(const g in b.out){const av=(b.out[g]||0)-(b.outR[g]||0);if(av>0){const k=Math.min(av,6-tot);if(k>0){L[g]=k;tot+=k}}}if(tot<4)return false;for(const g in L)b.out[g]-=L[g];s.cart=L;s.act=`fährt ${tot} ${Object.keys(L).map(gN).join('/')} mit dem Handwagen ins Lager`;yield* enter(s,nearSt(s.x,s.y));for(const g in s.cart||{})G.stock[g]=(G.stock[g]||0)+s.cart[g];s.cart=null;return true}
-function* selfDeliver(s,b,g){const av=(b.out[g]||0)-(b.outR[g]||0);if(av<=0){b.note='Lager voll – Träger kommt';s.act='wartet auf den Träger';return false}const n=Math.min(3,av);b.note='';b.out[g]-=n;s.carry=g;s.act=n>1?`bringt ${n}× ${g} selbst ins Lager`:`bringt ${g} selbst ins Lager`;yield* enter(s,nearSt(s.x,s.y));G.stock[g]+=n;s.carry=null;return true}
+function chainDest(g,from){if(g==='Holz'&&woodLow())return null;if(siteHold(g))return null;let best=null,bd=1e9;const[fx,fy]=doorPx(from);for(const x of G.b){if(x.dead||!x.built||x===from||isSt(x))continue;const d=B[x.type];if(!d.inp||!d.inp.includes(g)||!x.worker)continue;const tg=x.type==='gasthaus'&&g!=='Wasser'?6:4,nd=tg-(x.inp[g]||0)-(x.inb[g]||0);if(nd<=0)continue;const[px,py]=doorPx(x),dd=Math.hypot(px-fx,py-fy);if(dd<bd){bd=dd;best={b:x,nd}}}return best}
+function* cartDeliver(s,b){{let g0=null,m=0;for(const g in b.out){const av=(b.out[g]||0)-(b.outR[g]||0);if(av>m){m=av;g0=g}}const cd=g0&&m>=4?chainDest(g0,b):null;if(cd){const k=Math.min(m,cd.nd+2,6);b.out[g0]-=k;cd.b.inb[g0]=(cd.b.inb[g0]||0)+k;s.cart={[g0]:k};s.act=`fährt ${k} ${gN(g0)} mit dem Handwagen ${zum(cd.b)}`;yield* enter(s,cd.b);cd.b.inb[g0]=Math.max(0,(cd.b.inb[g0]||0)-k);if(!cd.b.dead)cd.b.inp[g0]=(cd.b.inp[g0]||0)+k;else G.stock[g0]=(G.stock[g0]||0)+k;s.cart=null;return true}}let tot=0;const L={};for(const g in b.out){const av=(b.out[g]||0)-(b.outR[g]||0);if(av>0){const k=Math.min(av,6-tot);if(k>0){L[g]=k;tot+=k}}}if(tot<4)return false;for(const g in L)b.out[g]-=L[g];s.cart=L;s.act=`fährt ${tot} ${Object.keys(L).map(gN).join('/')} mit dem Handwagen ins Lager`;yield* enter(s,nearSt(s.x,s.y));for(const g in s.cart||{})G.stock[g]=(G.stock[g]||0)+s.cart[g];s.cart=null;return true}
+function* selfDeliver(s,b,g){const av=(b.out[g]||0)-(b.outR[g]||0);if(av<=0){b.note='Lager voll – Träger kommt';s.act='wartet auf den Träger';return false}{const cd=chainDest(g,b);if(cd){const n=Math.min(3,av,cd.nd);b.note='';b.out[g]-=n;cd.b.inb[g]=(cd.b.inb[g]||0)+n;s.carry=g;s.cn=n;s.act=`bringt ${n>1?n+'× ':''}${gN(g)} selbst ${zum(cd.b)}`;yield* enter(s,cd.b);cd.b.inb[g]=Math.max(0,(cd.b.inb[g]||0)-n);if(!cd.b.dead)cd.b.inp[g]=(cd.b.inp[g]||0)+n;else G.stock[g]+=n;s.carry=null;return true}}const n=Math.min(3,av);b.note='';b.out[g]-=n;s.carry=g;s.act=n>1?`bringt ${n}× ${g} selbst ins Lager`:`bringt ${g} selbst ins Lager`;yield* enter(s,nearSt(s.x,s.y));G.stock[g]+=n;s.carry=null;return true}
 function* gather(s,b,i,t,anim,good,after,acts,face){rsv(s,i);s.act=acts[0];const ok=yield* walkTile(s,i);if(!ok){unrsv(s,i);return false}
  [s.tx,s.ty]=face!=null?ctr(face):ctr(i);s.act=acts[1];
  yield* wait(s,t*hs(s),anim);s.tx=null;unrsv(s,i);const got=after(i);if(got)s.carry=good;s.act=acts[2];
@@ -649,7 +650,7 @@ function pickTask(s,O={}){let best=null,bs=1e18;const L=lager(),CP=O.cap||CAP;
   const so=siteOf(b);if(so){const st=so.o,tot=sum(so.cost),del=sum(st.have);if(st.builder==null&&st.prog<del/tot-1e-4)con(0,{k:'b',site:b},b);
    for(const g in so.cost){const nd=so.cost[g]-(st.have[g]||0)-(st.inb[g]||0);if(nd>0){const src=findSrc(g,b,b.built&&isSt(b));if(src)con(b.type==='bauhuette'&&!b.built?.3:1,{k:'c',g,from:src,to:b,st,n:Math.max(1,Math.min(CP,nd,avS(g,src)))},src)}}if(!b.built)continue}if(O.site)continue;
   if(d.inp)for(const g of d.inp){if(g==='Holz'&&woodLow())continue;if(siteHold(g))continue;const gh=b.type==='gasthaus',tg=gh&&g!=='Wasser'?6:4,nd=tg-(b.inp[g]||0)-(b.inb[g]||0);if(nd>0){const src=findSrc(g,b);if(src)con((gh&&(b.inp[g]||0)+(b.inb[g]||0)<1?.4:1.2)+.8*(1-nd/tg),{k:'c',g,from:src,to:b,n:Math.max(1,Math.min(CAP,nd,avS(g,src)))},src)}}
-  if(!isSt(b)&&b.built)for(const g of new Set([...(d.out||[]),...Object.keys(b.out)])){const av=(b.out[g]||0)-(b.outR[g]||0);if(av>0)con(av>=2||!b.worker?3:3.6,{k:'c',g,from:b,to:nearSt(...doorPx(b)),n:Math.min(CAP,av)},b)}}
+  if(!isSt(b)&&b.built)for(const g of new Set([...(d.out||[]),...Object.keys(b.out)])){const av=(b.out[g]||0)-(b.outR[g]||0);if(av>0){const cd=chainDest(g,b);con(cd?2.2:av>=2||!b.worker?3:3.6,{k:'c',g,from:b,to:cd?cd.b:nearSt(...doorPx(b)),n:Math.min(CAP,av,cd?cd.nd:99)},b)}}}
  if(best&&best.k==='c'){const{g,from,to}=best,n=best.n=best.n||1;if(isSt(from))G.lres[g]+=n;else from.outR[g]=(from.outR[g]||0)+n;if(best.st)best.st.inb[g]=(best.st.inb[g]||0)+n;else if(!isSt(to))to.inb[g]=(to.inb[g]||0)+n}
  if(best&&best.k==='b')siteOf(best.site).o.builder=s;
  return best}
@@ -1426,7 +1427,7 @@ function mkPerson(s,kid){const g=personGeo(s,kid),root=new TH.Group(),hip=new TH
  const tool=new TH.Mesh(TOOLG.axe,vc);tool.castShadow=true;tool.position.set(0,-.16,0);tool.visible=false;aR.add(tool);
  const carry=new TH.Mesh(GOODG.Holz,vc);carry.castShadow=true;carry.visible=false;hip.add(carry);
  people.add(root);return{root,hip,body,head,lL,lR,aL,aR,tool,carry,hit,job:pkey(s),ang:0,fl:null}}
-const cartOf=s=>s.cart||(s.carry&&s.job==='bauhuette'?(s.load||{[s.carry]:s.cn||1}):null);
+const cartOf=s=>s.cart||(s.job==='bauhuette'&&s.age>=15?(s.load||(s.carry?{[s.carry]:s.cn||1}:{})):null);
 function wagonVis(P,s,CG){if(P.cart)P.cart.visible=false;if(!CG){if(P.wag)P.wag.visible=false;return}
  if(!P.wag){const c=new TH.Group(),w='#9a6a38',d='#6b4423',ir='#4a4a4a',L=(col)=>new TH.MeshLambertMaterial({color:col}),m=(geo,col,x,y,z,rx,ry,rz)=>{const o=new TH.Mesh(geo,L(col));o.position.set(x,y,z);o.rotation.set(rx||0,ry||0,rz||0);o.castShadow=true;c.add(o);return o};
   const z0=-.66;m(new TH.BoxGeometry(.3,.025,.62),w,0,.2,z0);
