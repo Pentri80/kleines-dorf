@@ -218,7 +218,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 175</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 176</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -1451,8 +1451,10 @@ function mkWagon(big){const c=new TH.Group(),w='#9a6a38',d='#6b4423',ir='#4a4a4a
  c.userData={it:[],wh,body,IG,BL,BW,z0,big};for(let i=0;i<9;i++){const o=new TH.Mesh(IG.Bretter,L('#e0b878'));o.castShadow=true;o.visible=false;body.add(o);c.userData.it.push(o)}return c}
 const LOADC={Bretter:['#e0b878','#c99a58'],Holz:['#7a4c24','#6b4423'],Stein:['#9a9a94','#83837c']};
 function wagonVis(P,s,CG,big){const K=big?'wag':'cart',O=big?'cart':'wag';if(P[O])P[O].visible=false;if(!CG){if(P[K])P[K].visible=false;return}
- if(!P[K]){P[K]=mkWagon(big);P.root.add(P[K])}const c=P[K],U=c.userData;c.visible=true;
- const x=P.root.position.x,z=P.root.position.z,dd=P.wlx!=null?Math.hypot(x-P.wlx,z-P.wlz):0;P.wlx=x;P.wlz=z;if(dd>0&&dd<1){for(const w of U.wh)w.rotation.x+=dd/(big?.095:.08);P.wph=(P.wph||0)+dd*9;U.body.position.y=Math.abs(Math.sin(P.wph))*.008;U.body.rotation.z=Math.sin(P.wph*.5)*.012}
+ if(!P[K]){P[K]=mkWagon(big);(P.root.parent||people).add(P[K]);P[K].userData.wc=null}const c=P[K],U=c.userData;c.visible=P.root.visible;
+ const hx=P.root.position.x,hz=P.root.position.z,Lc=-U.z0;if(!U.wc||Math.hypot(U.wc[0]-hx,U.wc[1]-hz)>Lc*3){const a=P.ang||0;U.wc=[hx-Math.sin(a)*Lc,hz-Math.cos(a)*Lc]}
+ {let vx=hx-U.wc[0],vz=hz-U.wc[1];const d=Math.hypot(vx,vz)||1;vx/=d;vz/=d;U.wc=[hx-vx*Lc,hz-vz*Lc];c.position.set(hx,P.root.position.y,hz);c.rotation.y=Math.atan2(vx,vz)}
+ const x=U.wc[0],z=U.wc[1],dd=P.wlx!=null?Math.hypot(x-P.wlx,z-P.wlz):0;P.wlx=x;P.wlz=z;if(dd>0&&dd<1){for(const w of U.wh)w.rotation.x+=dd/(big?.095:.08);P.wph=(P.wph||0)+dd*9;U.body.position.y=Math.abs(Math.sin(P.wph))*.008;U.body.rotation.z=Math.sin(P.wph*.5)*.012}
  const items=[];for(const g of['Bretter','Holz','Stein'].concat(Object.keys(CG).filter(g=>!['Bretter','Holz','Stein'].includes(g))))for(let k=0;k<Math.min(9,CG[g]||0)&&items.length<9;k++)items.push(g);
  let nb=0,ns=0;const lw=U.BW/3.3;U.it.forEach((o,i)=>{const g=items[i];o.visible=!!g;if(!g)return;const geo=U.IG[g]||GOODG[g]||U.IG.Stein;if(o.geometry!==geo)o.geometry=geo;o.material.color.set(U.IG[g]?(LOADC[g]||['#b08850'])[i%2]:'#ffffff');if(!U.IG[g])o.material.color.set(0xffffff);
   if(g==='Bretter'||g==='Holz'){const k=nb++;o.scale.setScalar(1);o.position.set((k%3-1)*lw,.225+Math.floor(k/3)*(g==='Holz'?.075:.03),U.z0);o.rotation.set(0,0,0)}else{const k=ns++,top=.235+Math.ceil(nb/3)*.03,sc=U.IG[g]?1:.75;o.scale.setScalar(sc);o.position.set((k%3-1)*lw,top+.05,U.z0-U.BL/2+.1+Math.floor(k/3)*.14);o.rotation.set(0,k*1.7,0)}})}
@@ -1628,8 +1630,8 @@ function builtB(b){PLOTD=true;const m=bm.get(b);if(!m)return;if(m.sc){bG.remove(
 function delB(b){const m=bm.get(b);if(!m)return;bG.remove(m.g);if(m.boats)for(const bt of m.boats)bG.remove(bt);if(b.type==='badestelle')V.terrDirty=true;if(m.plot)bG.remove(m.plot);PLOTD=true;if(m.ss)bG.remove(m.ss);if(m.sc)bG.remove(m.sc,m.pile);if(m.usc)bG.remove(m.usc);bm.delete(b);chips(bcx(b),m.y+.4,bcy(b),'#9a8a6a',24);syncAnimals();decoDirty=true;V.terrDirty=true}
 const pm=new Map();
 function addS(s){pm.set(s,mkPerson(s))}
-function delS(s){const p=pm.get(s);if(!p)return;people.remove(p.root);if(p.fl)scene.remove(p.fl,p.bob);pm.delete(s)}
-function clear(){for(const[,m]of bm){bG.remove(m.g);if(m.plot)bG.remove(m.plot);if(m.ss)bG.remove(m.ss);if(m.sc)bG.remove(m.sc,m.pile);if(m.usc)bG.remove(m.usc)}bm.clear();for(const[,p]of pm){people.remove(p.root);if(p.fl)scene.remove(p.fl,p.bob)}pm.clear();chick=[];falling.clear();fallG.clear();stumpT.fill(0)}
+function delS(s){const p=pm.get(s);if(!p)return;people.remove(p.root);if(p.wag)p.wag.parent&&p.wag.parent.remove(p.wag);if(p.cart)p.cart.parent&&p.cart.parent.remove(p.cart);if(p.fl)scene.remove(p.fl,p.bob);pm.delete(s)}
+function clear(){for(const[,m]of bm){bG.remove(m.g);if(m.plot)bG.remove(m.plot);if(m.ss)bG.remove(m.ss);if(m.sc)bG.remove(m.sc,m.pile);if(m.usc)bG.remove(m.usc)}bm.clear();for(const[,p]of pm){people.remove(p.root);if(p.wag)people.remove(p.wag);if(p.cart)people.remove(p.cart);if(p.fl)scene.remove(p.fl,p.bob)}pm.clear();chick=[];falling.clear();fallG.clear();stumpT.fill(0)}
 
 /* ---------- Auswahl, Geist, Reichweite ---------- */
 const selRing=new TH.Mesh(new TH.RingGeometry(1.3,1.42,48),new TH.MeshBasicMaterial({color:0xffd36b,transparent:true,opacity:.9,depthWrite:false}));selRing.rotation.x=-Math.PI/2;selRing.visible=false;scene.add(selRing);
