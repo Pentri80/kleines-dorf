@@ -218,7 +218,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 174</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 175</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -1395,8 +1395,8 @@ const scaffoldGeo=merge((()=>{const a=[bx(2.05,.02,2.05,'#8a7356',0,.01,0)],P1='
 const pileGeo={Bretter:merge([0,1,2].map(k=>bx(.4,.03,.12,k%2?'#c99a58':'#e0b878',0,.02+k*.035,0))),Stein:merge([bx(.14,.12,.14,'#9aa0a5',0,.06,0),bx(.12,.1,.12,'#b9bec2',.15,.05,.03)])};
 
 /* ---------- Menschen ---------- */
-const GOODG={Holz:merge([P(cyl(.06,.06,.34,8),'#7a4c24',0,0,0,1,1,1,0,0,Math.PI/2)].concat([P(cyl(.055,.055,.01,8),'#d9b07a',.172,0,0,1,1,1,0,0,Math.PI/2),P(cyl(.055,.055,.01,8),'#d9b07a',-.172,0,0,1,1,1,0,0,Math.PI/2)])),
- Bretter:merge([0,1,2].map(k=>bx(.34,.022,.08,k%2?'#c99a58':'#e0b878',0,k*.026,0))),Stein:merge([P(dod(.08),'#9aa0a5',0,0,0)]),
+const GOODG={Holz:merge([P(cyl(.07,.07,.5,8),'#7a4c24',0,0,0,1,1,1,0,0,Math.PI/2)].concat([P(cyl(.065,.065,.01,8),'#d9b07a',.252,0,0,1,1,1,0,0,Math.PI/2),P(cyl(.065,.065,.01,8),'#d9b07a',-.252,0,0,1,1,1,0,0,Math.PI/2)])),
+ Bretter:merge([0,1,2].map(k=>bx(.56,.026,.1,k%2?'#c99a58':'#e0b878',0,k*.03,0))),Stein:merge([P(dod(.08),'#9aa0a5',0,0,0)]),
  Fisch:merge([P(sph(.06,8,5),'#6aa6d8',0,0,0,2,.8,.6),P(cone(.04,.06,4),'#4a86b8',-.14,0,0,1,1,.4,0,0,Math.PI/2)]),Getreide:merge([P(cyl(.045,.07,.26,7),'#e2bc45',0,0,0),bx(.1,.025,.1,'#9a7a2a',0,-.02,0)]),
  Mehl:merge([P(sph(.075,8,6),'#f4efe2',0,0,0,1,1.15,.9),bx(.05,.04,.05,'#c9b48a',0,.09,0)]),Wasser:merge([P(cyl(.06,.045,.1,8),'#7a5230',0,0,0),P(cyl(.055,.055,.01,8),'#5cc8e6',0,.047,0)]),Brot:merge([P(sph(.07,8,5),'#b86e27',0,0,0,1.3,.65,.95)]),
  Wurst:merge([0,1,2].map(k=>P(sph(.035,8,6),'#9a3e22',(k-1)*.07,Math.abs(k-1)*-.015,0,1.2,.9,.9))),Bier:merge([P(cyl(.06,.06,.12,10),'#8a5a2b',0,0,0),P(cyl(.064,.064,.014,10),'#3a3a3a',0,.035,0),P(cyl(.064,.064,.014,10),'#3a3a3a',0,-.035,0)]),
@@ -1441,26 +1441,22 @@ function mkPerson(s,kid){const g=personGeo(s,kid),root=new TH.Group(),hip=new TH
  const carry=new TH.Mesh(GOODG.Holz,vc);carry.castShadow=true;carry.visible=false;hip.add(carry);
  people.add(root);return{root,hip,body,head,lL,lR,aL,aR,tool,carry,hit,job:pkey(s),ang:0,fl:null}}
 const cartOf=s=>s.cart||(s.job==='bauhuette'&&s.age>=15?(s.load||(s.carry?{[s.carry]:s.cn||1}:{})):null);
-function wagonVis(P,s,CG){if(P.cart)P.cart.visible=false;if(!CG){if(P.wag)P.wag.visible=false;return}
- if(!P.wag){const c=new TH.Group(),w='#9a6a38',d='#6b4423',ir='#4a4a4a',L=(col)=>new TH.MeshLambertMaterial({color:col}),m=(geo,col,x,y,z,rx,ry,rz)=>{const o=new TH.Mesh(geo,L(col));o.position.set(x,y,z);o.rotation.set(rx||0,ry||0,rz||0);o.castShadow=true;c.add(o);return o};
-  const z0=-.66;m(new TH.BoxGeometry(.3,.025,.62),w,0,.2,z0);
-  for(const x of[-.16,.16]){m(new TH.BoxGeometry(.015,.015,.64),d,x,.32,z0);m(new TH.BoxGeometry(.015,.015,.64),d,x,.21,z0);for(let k=0;k<6;k++)m(new TH.BoxGeometry(.012,.11,.012),d,x,.265,z0-.29+k*.116)}
-  m(new TH.BoxGeometry(.3,.09,.015),d,0,.25,z0-.31);m(new TH.BoxGeometry(.3,.09,.015),d,0,.25,z0+.31);
-  for(const az of[z0-.2,z0+.2]){m(new TH.CylinderGeometry(.012,.012,.38,6),ir,0,.1,az,0,0,Math.PI/2);for(const x of[-.18,.18]){m(new TH.CylinderGeometry(.095,.095,.025,14),'#5a3a22',x,.1,az,0,0,Math.PI/2);m(new TH.TorusGeometry(.092,.008,4,16),ir,x,.1,az,0,Math.PI/2,0);for(let sp=0;sp<4;sp++)m(new TH.BoxGeometry(.006,.17,.012),d,x*1.06,.1,az,sp*Math.PI/4,0,0)}}
-  m(new TH.BoxGeometry(.03,.03,.24),d,0,.15,z0+.2,0,0,0);const db=m(new TH.CylinderGeometry(.012,.012,.42,6),d,0,.26,z0+.5,1.05,0,0);m(new TH.BoxGeometry(.14,.015,.015),d,0,.36,-.15);
-  const PL=new TH.BoxGeometry(.075,.02,.5),ST=new TH.DodecahedronGeometry(.05),LG=new TH.CylinderGeometry(.03,.03,.5,7);LG.rotateX(Math.PI/2);
-  c.userData.it=[];for(let i=0;i<9;i++){const o=new TH.Mesh(PL,L('#e0b878'));o.castShadow=true;o.visible=false;c.add(o);c.userData.it.push(o)}c.userData.geo={Bretter:PL,Stein:ST,Holz:LG};
-  P.root.add(c);P.wag=c}
- const c=P.wag;c.visible=true;const items=[];for(const g of['Bretter','Holz','Stein'].concat(Object.keys(CG).filter(g=>!['Bretter','Holz','Stein'].includes(g))))for(let k=0;k<Math.min(9,CG[g]||0);k++)items.push(g);
- const z0=-.66,col={Bretter:['#e0b878','#c99a58'],Holz:['#7a4c24','#6b4423'],Stein:['#9a9a94','#83837c']};let nb=0,ns=0;c.userData.it.forEach((o,i)=>{const g=items[i];o.visible=!!g;if(!g)return;const geo=c.userData.geo[g]||c.userData.geo.Stein;if(o.geometry!==geo)o.geometry=geo;const cc=(col[g]||['#b08850','#b08850'])[i%2];o.material.color.set(cc);
-  if(g==='Bretter'||g==='Holz'){const k=nb++;o.position.set((k%3-1)*.085,.225+Math.floor(k/3)*(g==='Holz'?.06:.022),z0);o.rotation.set(0,0,0)}else{const k=ns++,top=.225+Math.ceil(nb/3)*.022;o.position.set((k%2?.06:-.06),top+.04,z0-.18+Math.floor(k/2)*.13);o.rotation.set(k,k*1.7,0)}})}
-function cartVis(P,s){const CG=cartOf(s);if(s.job==='bauhuette'){wagonVis(P,s,CG);return}if(P.wag)P.wag.visible=false;if(!CG){if(P.cart)P.cart.visible=false;return}
- if(!P.cart){const c=new TH.Group(),w='#8a5a2b',d='#6b4423',m=(geo,col,x,y,z,rx)=>{const o=new TH.Mesh(geo,new TH.MeshLambertMaterial({color:col}));o.position.set(x,y,z);if(rx)o.rotation.z=rx;o.castShadow=true;c.add(o);return o};
-  m(new TH.BoxGeometry(.34,.04,.38),w,0,.2,.48);m(new TH.BoxGeometry(.02,.08,.38),d,.17,.25,.48);m(new TH.BoxGeometry(.02,.08,.38),d,-.17,.25,.48);m(new TH.BoxGeometry(.34,.08,.02),d,0,.25,.67);m(new TH.BoxGeometry(.34,.08,.02),d,0,.25,.29);
-  for(const x of[-.19,.19])m(new TH.CylinderGeometry(.11,.11,.03,12),'#5a3a22',x,.11,.5,Math.PI/2);m(new TH.CylinderGeometry(.012,.012,.42,6),d,0,.11,.5,Math.PI/2);
-  for(const x of[-.1,.1]){const h=m(new TH.BoxGeometry(.02,.02,.26),d,x,.27,.18);h.rotation.x=-.35}
-  c.userData.g=[...Array(9).keys()].map(i=>{const o=new TH.Mesh(GOODG.Holz,vc);o.position.set((i%3-1)*.1,.27+Math.floor(i/9)*.06,.38+Math.floor(i/3)*.1);o.scale.setScalar(.42);c.add(o);return o});P.root.add(c);P.cart=c}
- P.cart.visible=true;const its=[];for(const g of Object.keys(CG))for(let k=0;k<(CG[g]||0)&&its.length<9;k++)its.push(g);P.cart.userData.g.forEach((o,i)=>{const g=its[i];o.visible=!!g;if(g){const gg=GOODG[g]||GOODG.Holz;if(o.geometry!==gg)o.geometry=gg;o.rotation.y=(i*1.3)%0.6-.3}})}
+function mkWagon(big){const c=new TH.Group(),w='#9a6a38',d='#6b4423',ir='#4a4a4a',L=col=>new TH.MeshLambertMaterial({color:col}),BL=big?.82:.56,BW=big?.36:.32,z0=-(BL/2+.3),m=(par,geo,col,x,y,z,rx,ry,rz)=>{const o=new TH.Mesh(geo,L(col));o.position.set(x,y,z);o.rotation.set(rx||0,ry||0,rz||0);o.castShadow=true;par.add(o);return o};
+ const body=new TH.Group();c.add(body);m(body,new TH.BoxGeometry(BW,.025,BL),w,0,.2,z0);
+ for(const x of[-BW/2-.01,BW/2+.01]){m(body,new TH.BoxGeometry(.015,.015,BL+.02),d,x,big?.33:.29,z0);m(body,new TH.BoxGeometry(.015,.015,BL+.02),d,x,.21,z0);const n=big?7:5;for(let k=0;k<n;k++)m(body,new TH.BoxGeometry(.012,big?.12:.08,.012),d,x,big?.27:.25,z0-BL/2+.03+k*(BL-.06)/(n-1))}
+ m(body,new TH.BoxGeometry(BW,big?.1:.07,.015),d,0,big?.26:.245,z0-BL/2);m(body,new TH.BoxGeometry(BW,big?.1:.07,.015),d,0,big?.26:.245,z0+BL/2);
+ const R=big?.095:.08,wh=[];for(const az of[z0-BL*.32,z0+BL*.32]){m(body,new TH.CylinderGeometry(.012,.012,BW+.08,6),ir,0,R+.005,az,0,0,Math.PI/2);for(const x of[-(BW/2+.03),BW/2+.03]){const g=new TH.Group();g.position.set(x,R+.005,az);c.add(g);m(g,new TH.CylinderGeometry(R,R,.025,14),'#5a3a22',0,0,0,0,0,Math.PI/2);m(g,new TH.TorusGeometry(R-.003,.008,4,16),ir,0,0,0,0,Math.PI/2,0);for(let sp=0;sp<4;sp++)m(g,new TH.BoxGeometry(.03,R*1.8,.012),d,0,0,0,sp*Math.PI/4,0,0);wh.push(g)}}
+ const db=new TH.Group();db.position.set(0,.16,z0+BL/2);c.add(db);m(db,new TH.CylinderGeometry(.012,.012,.36,6),d,0,.07,.17,1.15,0,0);m(db,new TH.BoxGeometry(.14,.015,.015),d,0,.15,.33);
+ const IG={Bretter:new TH.BoxGeometry(.1,.026,BL-.04),Holz:(()=>{const g=new TH.CylinderGeometry(.04,.04,BL-.04,7);g.rotateX(Math.PI/2);return g})(),Stein:new TH.DodecahedronGeometry(.065)};
+ c.userData={it:[],wh,body,IG,BL,BW,z0,big};for(let i=0;i<9;i++){const o=new TH.Mesh(IG.Bretter,L('#e0b878'));o.castShadow=true;o.visible=false;body.add(o);c.userData.it.push(o)}return c}
+const LOADC={Bretter:['#e0b878','#c99a58'],Holz:['#7a4c24','#6b4423'],Stein:['#9a9a94','#83837c']};
+function wagonVis(P,s,CG,big){const K=big?'wag':'cart',O=big?'cart':'wag';if(P[O])P[O].visible=false;if(!CG){if(P[K])P[K].visible=false;return}
+ if(!P[K]){P[K]=mkWagon(big);P.root.add(P[K])}const c=P[K],U=c.userData;c.visible=true;
+ const x=P.root.position.x,z=P.root.position.z,dd=P.wlx!=null?Math.hypot(x-P.wlx,z-P.wlz):0;P.wlx=x;P.wlz=z;if(dd>0&&dd<1){for(const w of U.wh)w.rotation.x+=dd/(big?.095:.08);P.wph=(P.wph||0)+dd*9;U.body.position.y=Math.abs(Math.sin(P.wph))*.008;U.body.rotation.z=Math.sin(P.wph*.5)*.012}
+ const items=[];for(const g of['Bretter','Holz','Stein'].concat(Object.keys(CG).filter(g=>!['Bretter','Holz','Stein'].includes(g))))for(let k=0;k<Math.min(9,CG[g]||0)&&items.length<9;k++)items.push(g);
+ let nb=0,ns=0;const lw=U.BW/3.3;U.it.forEach((o,i)=>{const g=items[i];o.visible=!!g;if(!g)return;const geo=U.IG[g]||GOODG[g]||U.IG.Stein;if(o.geometry!==geo)o.geometry=geo;o.material.color.set(U.IG[g]?(LOADC[g]||['#b08850'])[i%2]:'#ffffff');if(!U.IG[g])o.material.color.set(0xffffff);
+  if(g==='Bretter'||g==='Holz'){const k=nb++;o.scale.setScalar(1);o.position.set((k%3-1)*lw,.225+Math.floor(k/3)*(g==='Holz'?.075:.03),U.z0);o.rotation.set(0,0,0)}else{const k=ns++,top=.235+Math.ceil(nb/3)*.03,sc=U.IG[g]?1:.75;o.scale.setScalar(sc);o.position.set((k%3-1)*lw,top+.05,U.z0-U.BL/2+.1+Math.floor(k/3)*.14);o.rotation.set(0,k*1.7,0)}})}
+function cartVis(P,s){const CG=cartOf(s);wagonVis(P,s,CG,s.job==='bauhuette')}
 const pkey=s=>s.job+(s.role||'')+(s.age<15?'k':s.age<60?'a':s.age<70?'s':'o');
 const TOOLFOR={chop:'axe',pick:'pick',hammer:'hammer',dig:'shovel',fish:'rod',scythe:'scythe'};
 let line=null;
@@ -1473,7 +1469,7 @@ function animPerson(P,s,t,dt,kid){const R=P.root;
  if(moving){lL=Math.sin(ph)*.65;lR=-lL;aL=-Math.sin(ph)*.5;aR=-aL;bob=Math.abs(Math.cos(ph))*.018}
  else if(!A){aL=Math.sin(t*1.7+s.ph)*.04;aR=-aL;headY=Math.sin(t*.6+s.ph)*.5;bob=Math.sin(t*2+s.ph)*.003}
  const CGv=cartOf(s);if(s.carry&&!CGv){aL=aR=-1.15;aLz=.18;aRz=-.18}
- if(CGv&&!A){if(s.job==='bauhuette'){aR=.55;aRz=-.08;lean+=.12}else{aL=aR=-.75;aLz=.05;aRz=-.05;lean+=.1}}
+ if(CGv&&!A){if(true){aR=.55;aRz=-.08;lean+=.12}else{aL=aR=-.75;aLz=.05;aRz=-.05;lean+=.1}}
  const sw=(t*1.3+s.ph)%1;
  if(A==='chop'||A==='pick'){const up=sw<.62?sw/.62:sw<.74?1-(sw-.62)/.12:0;aR=-0.5-up*2.5;aL=aR*.85;aLz=.35;aRz=-.15;lean=(1-up)*.25;
   if(sw>.72&&P.lc<=.72)V.chips(s.tx/T,hAt(s.tx/T,s.ty/T)+.3,s.ty/T,A==='chop'?'#d9b07a':'#c4c8cc',6);}
@@ -1492,7 +1488,7 @@ function animPerson(P,s,t,dt,kid){const R=P.root;
  P.hip.position.y=bob;P.hip.rotation.x=lean;P.hip.rotation.y=twist;P.lL.rotation.x=lL;P.lR.rotation.x=lR;P.aL.rotation.x=aL;P.aR.rotation.x=aR;P.aL.rotation.z=-aLz;P.aR.rotation.z=-aRz;P.head.rotation.y=headY;
  const tk=TOOLFOR[A];P.tool.visible=!!tk&&!s.carry;if(tk&&TOOLG[tk]&&P.tool.geometry!==TOOLG[tk])P.tool.geometry=TOOLG[tk];
  P.tool.rotation.x=A==='fish'?-1.0:A==='dig'?.9:A==='scythe'?.7:Math.PI/2*.0;
- cartVis(P,s);P.carry.visible=!!s.carry&&!cartOf(s);if(s.carry){{const gg=GOODG[s.carry]||GOODG.Holz;if(P.carry.geometry!==gg)P.carry.geometry=gg}P.carry.position.set(0,.3,.14)}
+ cartVis(P,s);P.carry.visible=!!s.carry&&!cartOf(s);if(s.carry){{const gg=GOODG[s.carry]||GOODG.Holz;if(P.carry.geometry!==gg)P.carry.geometry=gg}if(s.carry==='Bretter'||s.carry==='Holz'){P.carry.position.set(.09,.43,.02);P.carry.rotation.set(0,Math.PI/2,0)}else{P.carry.position.set(0,.3,.14);P.carry.rotation.set(0,0,0)}}
  if(A==='fish'){if(!P.fl){P.fl=new TH.Line(new TH.BufferGeometry().setFromPoints([new TH.Vector3(),new TH.Vector3()]),new TH.LineBasicMaterial({color:0xeeeeee}));P.bob=new TH.Mesh(sph(.03,6,4),new TH.MeshLambertMaterial({color:0xdd3333}));scene.add(P.fl,P.bob)}
   P.tool.updateWorldMatrix(true,false);const tip=new TH.Vector3(0,0,.84).applyMatrix4(P.tool.matrixWorld),bx2=x+Math.sin(P.ang)*1.1,bz=z+Math.cos(P.ang)*1.1,by=-.09+Math.sin(t*3+s.ph)*.012;
   P.bob.position.set(bx2,by,bz);P.fl.geometry.setFromPoints([tip,P.bob.position]);P.fl.visible=P.bob.visible=true;if(Math.random()<dt*.4)V.chips(bx2,-.08,bz,'#cfe8f5',4)}
