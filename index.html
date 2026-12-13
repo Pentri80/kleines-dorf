@@ -219,7 +219,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 182</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 183</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -375,14 +375,14 @@ const FRC=new Map();function farmRoom(x,y,r=0){const k=x+','+y+','+r,c=FRC.get(k
 function canPlace(x,y,r=0){
  const q={x,y,r,t:G.place},R=fpR(q);if(x<0||y<0||x+R[0]-1>=W||y+R[1]-1>=H)return false;const d=doorT(q),f=frontT(q),mv=G.mv?G.mv.ix+1:0;if(d<0||f<0)return false;
  for(let dy=-1;dy<=R[1];dy++)for(let dx=-1;dx<=R[0];dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<W&&yy<H&&(!seen[yy*W+xx]||poiAt(xx,yy)))return false}
- for(let dy=0;dy<R[1];dy++)for(let dx=0;dx<R[0];dx++){const i=(y+dy)*W+x+dx;if(water[i]||occ[i]||door[i]&&door[i]!==mv||tree[i]>0||rock[i]||ore[i]||isMt(i)||(yard[i]&&yard[i]!==mv&&!YX[i])||dfront[i]&&dfront[i]!==mv||PLZ[i]&&!PLZOK[G.place])return false}
+ for(let dy=0;dy<R[1];dy++)for(let dx=0;dx<R[0];dx++){const i=(y+dy)*W+x+dx;if(water[i]||occ[i]||pave[i]&&!PLZOK[G.place]||door[i]&&door[i]!==mv||tree[i]>0||rock[i]||ore[i]||isMt(i)||(yard[i]&&yard[i]!==mv&&!YX[i])||dfront[i]&&dfront[i]!==mv||PLZ[i]&&!PLZOK[G.place])return false}
  if(water[d]||occ[d]&&occ[d]!==mv||isMt(d)||(yard[d]&&yard[d]!==mv&&!YX[d])||door[d]&&door[d]!==mv)return false;
  if(occ[f]&&occ[f]!==mv||yard[f]&&yard[f]!==mv&&!YX[f]&&G.b[yard[f]-1]&&ysOf(G.b[yard[f]-1].type)>0)return false;
  if(!NOYARD[G.place])for(let dy=-1;dy<=R[1];dy++)for(let dx=-1;dx<=R[0];dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;const i=yy*W+xx;if(dfront[i]&&dfront[i]!==mv||(occ[i]&&occ[i]!==mv)||(door[i]&&door[i]!==mv))return false}
  if(G.place==='erzmine'&&!mineOk(x,y))return false;if(WATERB[G.place]&&!waterFront(x,y,r))return false;if(G.place==='bauer'&&farmRoom(x,y,r)<2)return false;
  return true;
 }
-function canWhy(x,y,r=0){const q={x,y,r,t:G.place},R=fpR(q),mv=G.mv?G.mv.ix+1:0;if(x<0||y<0||x+R[0]-1>=W||y+R[1]-1>=H)return'zu nah am Kartenrand.';if(!PLZOK[G.place]){for(let dy=0;dy<R[1];dy++)for(let dx=0;dx<R[0];dx++){const i=(y+dy)*W+x+dx;if(i>=0&&i<N&&PLZ[i])return'das ist der Rathausplatz – der bleibt frei (Zierbrunnen, Denkmal und Brunnen dürfen hin).'}}const d=doorT(q),f=frontT(q);if(d<0||f<0)return'der Eingang zeigt aus der Karte – drehen.';
+function canWhy(x,y,r=0){const q={x,y,r,t:G.place},R=fpR(q),mv=G.mv?G.mv.ix+1:0;if(x<0||y<0||x+R[0]-1>=W||y+R[1]-1>=H)return'zu nah am Kartenrand.';if(!PLZOK[G.place]){for(let dy=0;dy<R[1];dy++)for(let dx=0;dx<R[0];dx++){const i=(y+dy)*W+x+dx;if(i>=0&&i<N&&PLZ[i])return'das ist der Rathausplatz – der bleibt frei (Zierbrunnen, Denkmal und Brunnen dürfen hin).'}}const d=doorT(q),f=frontT(q);if(d<0||f<0)return'der Eingang zeigt aus der Karte – drehen.';if(!PLZOK[G.place])for(let dy=0;dy<R[1];dy++)for(let dx=0;dx<R[0];dx++){const i=(y+dy)*W+x+dx;if(i>=0&&i<N&&pave[i])return'da verläuft ein Weg – Häuser kommen neben die Straße, nicht drauf.'}
  for(let dy=-1;dy<=R[1];dy++)for(let dx=-1;dx<=R[0];dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<W&&yy<H){if(!seen[yy*W+xx])return'das Gelände ist noch nicht erkundet.';if(poiAt(xx,yy))return'hier liegt eine Fundstelle.'}}
  const c={w:0,t:0,r:0,f:0,m:0,o:0};for(let dy=0;dy<R[1];dy++)for(let dx=0;dx<R[0];dx++){const i=(y+dy)*W+x+dx;if(water[i])c.w++;if(tree[i]>0)c.t++;if(rock[i]||ore[i])c.r++;if(field[i]>=0)c.f++;if(isMt(i))c.m++;if(occ[i]&&occ[i]!==mv||door[i]&&door[i]!==mv||yard[i]&&yard[i]!==mv&&!YX[i]||dfront[i]&&dfront[i]!==mv)c.o++}
  if(c.w)return'da ist Wasser.';if(c.t)return`${c.t>1?'Bäume stehen':'ein Baum steht'} im Weg – etwas daneben probieren.`;if(c.r)return'Felsen liegen im Weg.';if(c.m)return'das ist Gebirge.';if(c.o)return'zu nah an einem anderen Gebäude oder Garten.';
@@ -1143,7 +1143,7 @@ function paveUpd(){let n=0,sg=0;for(let i=0;i<N;i++)if(pave[i]){n++;sg=(sg*31+i)
  const nbp=(x,z)=>x>=0&&z>=0&&x<W&&z<H&&pave[z*W+x]===1,FD=.4,RW=.58;
  const segOf=(x,z)=>{const L=[];for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){const ax=x+dx,az=z+dz;if(!nbp(ax,az))continue;let any=false;for(const[ex,ez]of[[1,0],[0,1],[1,1],[-1,1]]){if(nbp(ax+ex,az+ez)){L.push([ax+.5,az+.5,ax+ex+.5,az+ez+.5]);any=true}}if(!any&&!nbp(ax-1,az)&&!nbp(ax,az-1)&&!nbp(ax-1,az-1)&&!nbp(ax+1,az-1))L.push([ax+.5,az+.5,ax+.5,az+.5])}return L};
  const dseg=(px,pz,q)=>{const vx=q[2]-q[0],vz=q[3]-q[1],l2=vx*vx+vz*vz;let t=l2?((px-q[0])*vx+(pz-q[1])*vz)/l2:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-q[0]-vx*t,pz-q[1]-vz*t)};
- const cand=new Set();for(let i=0;i<N;i++)if(pave[i]){const x=i%W,z=i/W|0;for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const ax=x+dx,az=z+dz;if(ax<0||az<0||ax>=W||az>=H)continue;const j=az*W+ax;if(pave[j]||(!occ[j]&&!water[j]&&!yard[j]&&field[j]<0&&!door[j]))cand.add(j)}}
+ const cand=new Set();for(let i=0;i<N;i++)if(pave[i]){const x=i%W,z=i/W|0;for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const ax=x+dx,az=z+dz;if(ax<0||az<0||ax>=W||az>=H)continue;const j=az*W+ax;if(pave[j]||!water[j])cand.add(j)}}
  const SEG=new Map();for(const i of cand)SEG.set(i,segOf(i%W,i/W|0));
  const fade=(i,u,w)=>{const x=i%W,z=i/W|0,px=x+u,pz=z+w;let d=9;for(const q of SEG.get(i)){const e=dseg(px,pz,q);if(e<d)d=e}return Math.max(0,Math.min(1,(RW-d)/FD))};
  const P=[],C=[],I=[];let v=0;const S=4;
