@@ -218,7 +218,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 177</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 178</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -234,42 +234,42 @@ const FOODS=['Brot','Fisch','Wurst','Wild','Beeren','Honig'],TOOLJ=new Set(['hol
 const foodSum=()=>FOODS.reduce((a,g)=>a+G.stock[g],0);
 const B={
  lager:{n:'Lagerhaus',cost:{},cap:4,d:'Hier lagern alle Waren. Träger holen und bringen. Im Notfall finden hier bis zu 4 Leute ein Bett.'},
- wohnhaus:{n:'Wohnhaus',cost:{Bretter:3,Stein:1},cap:6,d:'Zuhause für Familien – bis 6 Personen, ausgebaut mehr. Handwerker wohnen hier und gehen morgens zur Arbeit. Nur auf Höfen (Bauernhof, Schweinezucht, Mühle, Schäferei, Forsthaus, Gasthaus, Schule, Kirche) wohnt das Paar mit kleinen Kindern direkt.'},
- holz:{n:'Holzfäller',cost:{Bretter:2},w:1,out:['Holz'],d:'Läuft zum nächsten großen Baum und fällt ihn.'},
- foerster:{n:'Förster',cost:{Bretter:2},w:1,r:11,d:'Pflanzt bei jedem Gang 3 junge Bäume im großen Kreis – reicht für 2–3 Holzfäller.'},
- saege:{n:'Sägewerk',cost:{Bretter:2,Stein:2},w:1,inp:['Holz'],out:['Bretter'],d:'Holz → Bretter'},
- bauhuette:{n:'Bauhütte',cost:{Bretter:4,Stein:3},w:1,d:'Der Bauarbeiter kümmert sich nur ums Bauen: holt selbst Material, baut Baustellen, Umzüge und Ausbauten, bessert Schäden aus und pflastert Wege. Ausbau: schneller und trägt mehr.'},
- stein:{n:'Steinmetz',cost:{Bretter:2},w:1,out:['Stein'],d:'Läuft zum nächsten Fels und bricht Steine.'},
- fischer:{n:'Fischer',cost:{Bretter:2},w:1,out:['Fisch'],d:'Läuft ans nächste Ufer und angelt.'},
- bauer:{n:'Bauernhof',cost:{Bretter:3,Stein:1},w:1,out:['Getreide'],d:'Bestellt bis zu 6 große Äcker (je 3×3) rund um den Hof – wird es eng, sucht er weiter draußen.'},
- muehle:{n:'Mühle',f:1,cost:{Bretter:3,Stein:2},w:1,inp:['Getreide'],out:['Mehl'],d:'Getreide → Mehl'},
- bootssteg:{n:'Bootssteg',cost:{Bretter:8,Stein:1},d:'Bootsverleih am Ufer – freie Leute rudern über den See. Muss am Wasser stehen, die Tür zeigt zum See.'},badestelle:{n:'Badestelle',cost:{Bretter:4,Stein:2},d:'Im Sommer wird gebadet, im Winter läuft man auf dem See Schlittschuh. Muss am Wasser stehen.'},
-kegelbahn:{n:'Kegelbahn',cost:{Bretter:8,Stein:4},d:'Überdachte Kegelbahn – hier kegeln die Leute, wenn sie frei haben.'},tanzboden:{n:'Tanzboden',cost:{Bretter:10,Stein:2},d:'Abends spielen Musikanten, und bei Festen wird hier getanzt.'},
-jahrmarkt:{n:'Jahrmarkt',cost:{Bretter:14,Stein:6},d:'Karussell und Buden. Jeden Frühling ist Jahrmarkt – das bringt Dorfstolz und lockt Zuzug.'},angelplatz:{n:'Angelplatz',cost:{Bretter:4,Stein:1},d:'Steg mit Bänken – hier sitzen vor allem die Alten und angeln zum Vergnügen. Muss am Wasser stehen.'},
+ wohnhaus:{n:'Wohnhaus',cost:{Bretter:6,Stein:1},cap:6,d:'Zuhause für Familien – bis 6 Personen, ausgebaut mehr. Handwerker wohnen hier und gehen morgens zur Arbeit. Nur auf Höfen (Bauernhof, Schweinezucht, Mühle, Schäferei, Forsthaus, Gasthaus, Schule, Kirche) wohnt das Paar mit kleinen Kindern direkt.'},
+ holz:{n:'Holzfäller',cost:{Bretter:4},w:1,out:['Holz'],d:'Läuft zum nächsten großen Baum und fällt ihn.'},
+ foerster:{n:'Förster',cost:{Bretter:4},w:1,r:11,d:'Pflanzt bei jedem Gang 3 junge Bäume im großen Kreis – reicht für 2–3 Holzfäller.'},
+ saege:{n:'Sägewerk',cost:{Bretter:4,Stein:2},w:1,inp:['Holz'],out:['Bretter'],d:'Holz → Bretter'},
+ bauhuette:{n:'Bauhütte',cost:{Bretter:8,Stein:3},w:1,d:'Der Bauarbeiter kümmert sich nur ums Bauen: holt selbst Material, baut Baustellen, Umzüge und Ausbauten, bessert Schäden aus und pflastert Wege. Ausbau: schneller und trägt mehr.'},
+ stein:{n:'Steinmetz',cost:{Bretter:4},w:1,out:['Stein'],d:'Läuft zum nächsten Fels und bricht Steine.'},
+ fischer:{n:'Fischer',cost:{Bretter:4},w:1,out:['Fisch'],d:'Läuft ans nächste Ufer und angelt.'},
+ bauer:{n:'Bauernhof',cost:{Bretter:6,Stein:1},w:1,out:['Getreide'],d:'Bestellt bis zu 6 große Äcker (je 3×3) rund um den Hof – wird es eng, sucht er weiter draußen.'},
+ muehle:{n:'Mühle',f:1,cost:{Bretter:6,Stein:2},w:1,inp:['Getreide'],out:['Mehl'],d:'Getreide → Mehl'},
+ bootssteg:{n:'Bootssteg',cost:{Bretter:16,Stein:1},d:'Bootsverleih am Ufer – freie Leute rudern über den See. Muss am Wasser stehen, die Tür zeigt zum See.'},badestelle:{n:'Badestelle',cost:{Bretter:8,Stein:2},d:'Im Sommer wird gebadet, im Winter läuft man auf dem See Schlittschuh. Muss am Wasser stehen.'},
+kegelbahn:{n:'Kegelbahn',cost:{Bretter:16,Stein:4},d:'Überdachte Kegelbahn – hier kegeln die Leute, wenn sie frei haben.'},tanzboden:{n:'Tanzboden',cost:{Bretter:20,Stein:2},d:'Abends spielen Musikanten, und bei Festen wird hier getanzt.'},
+jahrmarkt:{n:'Jahrmarkt',cost:{Bretter:28,Stein:6},d:'Karussell und Buden. Jeden Frühling ist Jahrmarkt – das bringt Dorfstolz und lockt Zuzug.'},angelplatz:{n:'Angelplatz',cost:{Bretter:8,Stein:1},d:'Steg mit Bänken – hier sitzen vor allem die Alten und angeln zum Vergnügen. Muss am Wasser stehen.'},
 zierbrunnen:{n:'Zierbrunnen',cost:{Stein:14,Bretter:2},rk:4,d:'Schmuckbau für den Dorfplatz – schön anzusehen. Hebt die Stimmung und den Dorfstolz.'},denkmal:{n:'Denkmal',cost:{Stein:22,Bretter:3},rk:5,d:'Ein Denkmal für die Gründerfamilien – Zeichen eines berühmten Dorfes. Hebt Stimmung und Dorfstolz.'},
 brunnen:{n:'Brunnen',cost:{Stein:2},out:['Wasser'],d:'Die Leute schöpfen hier selbst Wasser – braucht keinen Arbeiter.'},
- scheune:{n:'Scheune',f:1,cost:{Bretter:4,Stein:1},d:'Zweites Lager. Träger bringen Waren ins nächstgelegene Lager – kurze Wege im großen Dorf.'},
- erzmine:{n:'Erzmine',f:1,cost:{Bretter:3,Stein:2},w:1,out:['Erz'],d:'Steht am Gebirge oder an einer Erzader (rostrote Steine). Der Bergmann fördert das Erz über den Förderturm.'},
- geologe:{n:'Geologe',f:1,cost:{Bretter:3,Stein:1},w:1,d:'Durchstreift das Gebirge – oder die Felsen in der Nähe – und findet neue Erzadern. So geht das Erz nie ganz aus.'},
- schmied:{n:'Schmiede',f:1,cost:{Bretter:2,Stein:4},w:1,inp:['Erz','Holz'],out:['Eisen'],d:'Erz + Holz → Eisen'},
- werkzeug:{n:'Werkzeugmacher',cost:{Bretter:3,Stein:2},w:1,inp:['Eisen','Bretter'],out:['Werkzeug'],d:'Eisen + Bretter → Werkzeug. Jeder neue Handwerker braucht eins.'},
- brauerei:{n:'Brauerei',f:1,cost:{Bretter:4,Stein:3},w:1,inp:['Getreide','Wasser'],out:['Bier'],d:'Getreide + Wasser → 2 Bier fürs Gasthaus'},
- schweine:{n:'Schweinezucht',f:1,cost:{Bretter:3,Stein:1},w:1,inp:['Getreide','Wasser'],out:['Schwein'],d:'Getreide + Wasser → Schwein'},
- metzger:{n:'Metzgerei',f:1,cost:{Bretter:2,Stein:2},w:1,inp:['Schwein'],out:['Wurst'],d:'Schwein → 3 Wurst'},
- rathaus:{n:'Rathaus',cost:{Bretter:10,Stein:12},w:1,d:'Sitz des Bürgermeisters (am liebsten ein erfahrener Senior oder Meister): +4 Stimmung, 3 statt 2 Aufträge mit mehr Lohn, Feste auf dem Dorfplatz. Markt, Zierbrunnen und Denkmal in der Nähe bringen jede Jahreszeit Stolz. Für den Marktort nötig.'},
- kirche:{n:'Kirche',f:1,cost:{Bretter:5,Stein:6},w:1,d:'Mit Pfarrer: Hochzeiten in der Kirche, mehr Paare, bessere Stimmung.'},
+ scheune:{n:'Scheune',f:1,cost:{Bretter:8,Stein:1},d:'Zweites Lager. Träger bringen Waren ins nächstgelegene Lager – kurze Wege im großen Dorf.'},
+ erzmine:{n:'Erzmine',f:1,cost:{Bretter:6,Stein:2},w:1,out:['Erz'],d:'Steht am Gebirge oder an einer Erzader (rostrote Steine). Der Bergmann fördert das Erz über den Förderturm.'},
+ geologe:{n:'Geologe',f:1,cost:{Bretter:6,Stein:1},w:1,d:'Durchstreift das Gebirge – oder die Felsen in der Nähe – und findet neue Erzadern. So geht das Erz nie ganz aus.'},
+ schmied:{n:'Schmiede',f:1,cost:{Bretter:4,Stein:4},w:1,inp:['Erz','Holz'],out:['Eisen'],d:'Erz + Holz → Eisen'},
+ werkzeug:{n:'Werkzeugmacher',cost:{Bretter:6,Stein:2},w:1,inp:['Eisen','Bretter'],out:['Werkzeug'],d:'Eisen + Bretter → Werkzeug. Jeder neue Handwerker braucht eins.'},
+ brauerei:{n:'Brauerei',f:1,cost:{Bretter:8,Stein:3},w:1,inp:['Getreide','Wasser'],out:['Bier'],d:'Getreide + Wasser → 2 Bier fürs Gasthaus'},
+ schweine:{n:'Schweinezucht',f:1,cost:{Bretter:6,Stein:1},w:1,inp:['Getreide','Wasser'],out:['Schwein'],d:'Getreide + Wasser → Schwein'},
+ metzger:{n:'Metzgerei',f:1,cost:{Bretter:4,Stein:2},w:1,inp:['Schwein'],out:['Wurst'],d:'Schwein → 3 Wurst'},
+ rathaus:{n:'Rathaus',cost:{Bretter:20,Stein:12},w:1,d:'Sitz des Bürgermeisters (am liebsten ein erfahrener Senior oder Meister): +4 Stimmung, 3 statt 2 Aufträge mit mehr Lohn, Feste auf dem Dorfplatz. Markt, Zierbrunnen und Denkmal in der Nähe bringen jede Jahreszeit Stolz. Für den Marktort nötig.'},
+ kirche:{n:'Kirche',f:1,cost:{Bretter:10,Stein:6},w:1,d:'Mit Pfarrer: Hochzeiten in der Kirche, mehr Paare, bessere Stimmung.'},
  friedhof:{n:'Friedhof',cost:{Stein:2},d:'Verstorbene finden hier ihre letzte Ruhe. Gibt etwas Stimmung.'},
- schule:{n:'Schule',f:1,cost:{Bretter:4,Stein:3},w:1,d:'Kinder ab 6 lernen vormittags. Wer zur Schule ging, arbeitet später schneller. 8 Plätze, ausgebaut 14 und 20. Lehrer am liebsten ein Senior.'},
- gasthaus:{n:'Gasthaus',cost:{Bretter:4,Stein:2},w:1,inp:['Wasser','Bier','Brot','Fisch','Wurst'],d:'Der Wirt kocht aus Brot, Fisch und Wurst warme Mahlzeiten – je mehr Zutaten, desto besser. Abends gibt es Bier. Gaststube mit 10 Plätzen, ausgebaut 18 und 28.'},
- spaeher:{n:'Späherhütte',cost:{Bretter:3,Stein:1},w:1,d:'Ein Späher erkundet das Land im Nebel – neue Wälder, Seen, Gebirge und Funde.'},
- jaeger:{n:'Jäger',cost:{Bretter:2},w:1,out:['Wild'],d:'Pirscht im Wald und bringt Wildbret – Fleisch für die ersten Jahre.'},
- sammler:{n:'Sammlerin',cost:{Bretter:1},w:1,out:['Beeren'],d:'Sammelt am Waldrand Beeren und Pilze. Im Herbst am meisten, im Winter nichts.'},
- imker:{n:'Imkerei',f:1,cost:{Bretter:2,Stein:1},w:1,out:['Honig'],d:'Bienenkörbe geben Honig – außer im Winter.'},
- schaefer:{n:'Schäferei',f:1,cost:{Bretter:3,Stein:1},w:1,inp:['Wasser'],out:['Wolle'],d:'Wasser → Wolle. Die Schafe werden geschoren.'},
- weber:{n:'Weberei',f:1,cost:{Bretter:3,Stein:2},w:1,inp:['Wolle'],out:['Kleidung'],d:'Wolle → Kleidung. Gekleidete Siedler sind zufriedener.'},
- heiler:{n:'Kräuterfrau',f:1,cost:{Bretter:2,Stein:1},w:1,out:['Kraeuter'],d:'Sammelt Heilkräuter und pflegt Kranke gesund.'},
- markt:{n:'Markt',f:1,cost:{Bretter:5,Stein:3},w:1,d:'Alle 3 Tage kommt der fahrende Händler und tauscht Überschüsse gegen das, was fehlt.'},
- baecker:{n:'Bäckerei',f:1,cost:{Bretter:2,Stein:3},w:1,inp:['Mehl','Wasser'],out:['Brot'],d:'Mehl + Wasser → Brot'},
+ schule:{n:'Schule',f:1,cost:{Bretter:8,Stein:3},w:1,d:'Kinder ab 6 lernen vormittags. Wer zur Schule ging, arbeitet später schneller. 8 Plätze, ausgebaut 14 und 20. Lehrer am liebsten ein Senior.'},
+ gasthaus:{n:'Gasthaus',cost:{Bretter:8,Stein:2},w:1,inp:['Wasser','Bier','Brot','Fisch','Wurst'],d:'Der Wirt kocht aus Brot, Fisch und Wurst warme Mahlzeiten – je mehr Zutaten, desto besser. Abends gibt es Bier. Gaststube mit 10 Plätzen, ausgebaut 18 und 28.'},
+ spaeher:{n:'Späherhütte',cost:{Bretter:6,Stein:1},w:1,d:'Ein Späher erkundet das Land im Nebel – neue Wälder, Seen, Gebirge und Funde.'},
+ jaeger:{n:'Jäger',cost:{Bretter:4},w:1,out:['Wild'],d:'Pirscht im Wald und bringt Wildbret – Fleisch für die ersten Jahre.'},
+ sammler:{n:'Sammlerin',cost:{Bretter:2},w:1,out:['Beeren'],d:'Sammelt am Waldrand Beeren und Pilze. Im Herbst am meisten, im Winter nichts.'},
+ imker:{n:'Imkerei',f:1,cost:{Bretter:4,Stein:1},w:1,out:['Honig'],d:'Bienenkörbe geben Honig – außer im Winter.'},
+ schaefer:{n:'Schäferei',f:1,cost:{Bretter:6,Stein:1},w:1,inp:['Wasser'],out:['Wolle'],d:'Wasser → Wolle. Die Schafe werden geschoren.'},
+ weber:{n:'Weberei',f:1,cost:{Bretter:6,Stein:2},w:1,inp:['Wolle'],out:['Kleidung'],d:'Wolle → Kleidung. Gekleidete Siedler sind zufriedener.'},
+ heiler:{n:'Kräuterfrau',f:1,cost:{Bretter:4,Stein:1},w:1,out:['Kraeuter'],d:'Sammelt Heilkräuter und pflegt Kranke gesund.'},
+ markt:{n:'Markt',f:1,cost:{Bretter:10,Stein:3},w:1,d:'Alle 3 Tage kommt der fahrende Händler und tauscht Überschüsse gegen das, was fehlt.'},
+ baecker:{n:'Bäckerei',f:1,cost:{Bretter:4,Stein:3},w:1,inp:['Mehl','Wasser'],out:['Brot'],d:'Mehl + Wasser → Brot'},
 };
 const JOBN={spaeher:['Späher','Späherin'],rathaus:['Bürgermeister','Bürgermeisterin'],bauhuette:['Bauarbeiter','Bauarbeiterin'],traeger:['Träger','Trägerin'],holz:['Holzfäller','Holzfällerin'],foerster:['Förster','Försterin'],saege:['Säger','Sägerin'],stein:['Steinmetz','Steinmetzin'],fischer:['Fischer','Fischerin'],bauer:['Bauer','Bäuerin'],muehle:['Müller','Müllerin'],brunnen:['Brunnenknecht','Brunnenmagd'],baecker:['Bäcker','Bäckerin'],schule:['Lehrer','Lehrerin'],erzmine:['Bergmann','Bergfrau'],schmied:['Schmied','Schmiedin'],werkzeug:['Werkzeugmacher','Werkzeugmacherin'],jaeger:['Jäger','Jägerin'],sammler:['Sammler','Sammlerin'],imker:['Imker','Imkerin'],schaefer:['Schäfer','Schäferin'],weber:['Weber','Weberin'],heiler:['Kräutermann','Kräuterfrau'],markt:['Marktmeister','Marktmeisterin'],geologe:['Geologe','Geologin'],brauerei:['Brauer','Brauerin'],schweine:['Schweinehirt','Schweinehirtin'],metzger:['Metzger','Metzgerin'],kirche:['Pfarrer','Pfarrerin'],gasthaus:['Wirt','Wirtin'],rentner:['Rentner','Rentnerin'],kind:['Kind','Kind']};
 const NM=['Hans','Konrad','Sepp','Michl','Lorenz','Georg','Xaver','Anton','Korbinian','Wastl','Jakob','Benedikt','Florian','Leonhard','Quirin','Vitus','Kaspar','Lenz'],NF=['Anna','Resi','Vroni','Kathi','Marei','Leni','Burgl','Gretl','Rosl','Zenzi','Agnes','Afra','Cilli','Liesl','Franzi','Wally','Monika','Theres'];
@@ -509,9 +509,9 @@ const JOBS={
   b.note='';return yield* gather(s,b,i,6,'pick','Erz',i=>{if(ore[i]>0){ore[i]--;return true}},['geht zur Erzader','schlägt Erz','trägt Erz heim'])},
  *schmied(s,b){return yield* craft(s,b,['Erz','Holz'],'Eisen',1,6,'schmiedet Eisen am Amboss')},
  *werkzeug(s,b){return yield* craft(s,b,['Eisen','Bretter'],'Werkzeug',1,7,'fertigt Werkzeug')},
- *brauerei(s,b){return yield* craft(s,b,['Getreide','Wasser'],'Bier',2,8,'braut Bier')},
- *schweine(s,b){return yield* craft(s,b,['Getreide','Wasser'],'Schwein',1,10,'füttert und mästet die Schweine')},
- *metzger(s,b){return yield* craft(s,b,['Schwein'],'Wurst',3,6,'macht Würste')},
+ *brauerei(s,b){return yield* craft(s,b,['Getreide','Wasser'],'Bier',3,11,'braut Bier')},
+ *schweine(s,b){return yield* craft(s,b,['Getreide','Wasser'],'Schwein',1,18,'füttert und mästet die Schweine')},
+ *metzger(s,b){return yield* craft(s,b,['Schwein'],'Wurst',6,12,'macht Würste')},
  *kirche(s,b){yield* enter(s,b);const h=hour();s.act=h>11.8&&h<12.4?'läutet die Mittagsglocke':rnd(['hält eine Andacht','liest in der Bibel','besucht die Alten']);b.working=true;yield* wait(s,5);b.working=false;return true},
  *rathaus(s,b){yield* enter(s,b);const h=hour();s.act=rnd(['hält Sprechstunde im Rathaus','unterschreibt Urkunden','berät sich mit dem Gemeinderat','plant das nächste Fest']);b.working=true;yield* wait(s,6);b.working=false;return true},
  *bauhuette(s,b){const lv=b.lvl||1,cap=[0,4,6,8][lv]||4,open=G.b.filter(x=>!x.dead&&siteOf(x)).length,nh=G.b.filter(x=>!x.dead&&x.built&&x.type==='bauhuette').length;b.note=open>3*nh+1?`${open} Baustellen offen – eine weitere Bauhütte hilft`:'';
@@ -583,9 +583,9 @@ const JOBS={
   if(!evening()&&b.meals<mCap(b)&&ing.length){b.working=true;s.act=ing.length===3?'kocht ein Festessen':ing.length===2?'kocht '+(ing.includes('Wurst')?'Brotzeit mit Wurst':'Fischsuppe mit Brot'):ing[0]==='Fisch'?'brät Fisch':ing[0]==='Wurst'?'brät Würstl':'macht Brotzeit';yield* wait(s,6*hs(s));b.working=false;if(b.dead)return true;
    const ok=ing.filter(g=>b.inp[g]>0);for(const g of ok){b.inp[g]--;flow(g,"c",1)}b.meals+=[0,1,2,4][ok.length];b.mlvl=ok.length;b.note='';return true}
   b.note=!(b.inp.Wasser>0||b.inp.Bier>0)&&G.stock.Wasser<1&&G.stock.Bier<1?'Nichts zum Ausschenken – im Dorf fehlen Wasser und Bier (noch ein Brunnen oder eine Brauerei hilft)':!ing.length&&!b.meals?'Keine Zutaten – Brot, Fisch oder Wurst':'';s.act=evening()?'zapft und bewirtet die Gäste':b.meals>=mCap(b)?'hat genug vorgekocht':'wartet auf Zutaten';yield* wait(s,4);return true},
- *muehle(s,b){return yield* craft(s,b,['Getreide'],'Mehl',1,5.5,'mahlt Getreide')},
- *saege(s,b){return yield* craft(s,b,['Holz'],'Bretter',1,4.5,'sägt Bretter')},
- *baecker(s,b){return yield* craft(s,b,['Mehl','Wasser'],'Brot',3,7,'knetet Teig und backt Brot')},
+ *muehle(s,b){return yield* craft(s,b,['Getreide'],'Mehl',1,7,'mahlt Getreide')},
+ *saege(s,b){return yield* craft(s,b,['Holz'],'Bretter',3,12,'sägt Bretter')},
+ *baecker(s,b){return yield* craft(s,b,['Mehl','Wasser'],'Brot',4,9,'knetet Teig und backt Brot')},
  *brunnen(s,b){yield* enter(s,b);if((b.out.Wasser||0)>=3)return yield* selfDeliver(s,b,'Wasser');b.note='';
   s.inside=false;s.at=null;s.x=(bcx(b)+.42)*T;s.y=(bcy(b)+.25)*T;s.tx=(bcx(b))*T;s.ty=(bcy(b))*T;b.working=true;s.act='kurbelt den Eimer hoch';yield* wait(s,4.5*hs(s),'crank');b.working=false;s.tx=null;
   if(!b.dead)b.out.Wasser=(b.out.Wasser||0)+1;return true},
@@ -1790,7 +1790,7 @@ function showPlace(){if($('place').style.display!=='block')G.plAt=performance.no
  if($('pBest'))$('pBest').onclick=()=>{const b=bestStore();if(!b){toast('Kein passender freier Platz am Rand der Lager-Kreise gefunden');return}G.ghost={x:b.x,y:b.y};V.cam.tx=bcx(b);V.cam.tz=bcy(b)+.6;showPlace();toast(`Vorschlag: deckt ${b.nl} neue Felder ab${b.n?` und erreicht ${b.n} ${b.n>1?'Betriebe':'Betrieb'} mit weitem Weg`:''} – überlappt nur am Rand mit den anderen Lagern`)};
  $('pOk').onclick=()=>{if(performance.now()-(G.plAt||0)<500||!G.ghost||!canPlace(G.ghost.x,G.ghost.y,G.ghost.r|0))return;const rw=resWarn(G.place,costFor(G.place));if(rw){toast(rw);return}mkB(G.place,G.ghost.x,G.ghost.y,false,1,G.ghost.r|0);toast(d.n+': Baustelle angelegt');cancelPlace()};$('pNo').onclick=cancelPlace}
 let demoArm=false,choose=null,infoH='';
-const UPC=[null,{Bretter:6,Stein:4},{Bretter:8,Stein:6},{Eisen:3,Werkzeug:2,Bretter:5,Stein:4}];const upLock=b=>(b.lvl||1)===2&&!unlocked('schmied');const canUp0=b=>b.built&&!b.upg&&(b.type==='lager'?(b.lvl??1)<3:(B[b.type].w||b.type==='wohnhaus'||b.type==='scheune')&&(b.lvl||1)<3);const canUp=b=>canUp0(b)&&!upLock(b);
+const UPC=[null,{Bretter:12,Stein:4},{Bretter:16,Stein:6},{Eisen:3,Werkzeug:2,Bretter:10,Stein:4}];const upLock=b=>(b.lvl||1)===2&&!unlocked('schmied');const canUp0=b=>b.built&&!b.upg&&(b.type==='lager'?(b.lvl??1)<3:(B[b.type].w||b.type==='wohnhaus'||b.type==='scheune')&&(b.lvl||1)<3);const canUp=b=>canUp0(b)&&!upLock(b);
 const ESS=['holz','saege','stein'];
 function committed(){const c={};const add=(cost,have,inb)=>{for(const g in cost)c[g]=(c[g]||0)+Math.max(0,cost[g]-((have||{})[g]||0)-((inb||{})[g]||0))};for(const b of G.b){if(b.dead)continue;if(!b.built)add(bCost(b),b.have,b.inb);if(b.upg)add(b.upg.cost,b.upg.have,b.upg.inb)}return c}
 function resWarn(t,cost){const L=lager(),need={};const add=c=>{for(const g in c)need[g]=(need[g]||0)+c[g]};
