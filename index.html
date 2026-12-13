@@ -218,7 +218,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 173</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 174</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -612,7 +612,7 @@ function* multiAI(s){for(;;){yield* guard(s);const bs=myB(s);if(!bs.length){s.mu
 const cartBack=s=>{if(s.cart){for(const g in s.cart)G.stock[g]=(G.stock[g]||0)+s.cart[g];s.cart=null}};
 function startMulti(w){cartBack(w);if(w.ri!=null){resv[w.ri]=0;w.ri=null}if(w.carry){G.stock[w.carry]++;w.carry=null}for(const b of G.b)if(b.worker===w)b.working=false;w.anim=null;w.tx=null;w.multi=true;w.ai=multiAI(w)}
 function sharePartner(b){let best=null,bn=9;for(const w of G.s){if(w.age<15||w.age>=65||w.job==='traeger'||w.job==='rentner'||w.job==='kind'||w.pending)continue;const mb=myB(w);if(!mb.length||mb.length>=4||!mb.some(x=>sameChain(x.type,b.type)))continue;if(mb.length<bn){bn=mb.length;best=w}}if(best)return best;
- if(!CHAINS.some(([,c])=>c.includes(b.type)&&c.some(x=>x!==b.type&&G.b.some(y=>!y.dead&&y.built&&y.type===x&&y.worker))))for(const w of G.s){if(w.age<15||w.age>=65||w.job==='traeger'||w.job==='rentner'||w.job==='kind'||w.pending)continue;const mb=myB(w);if(mb.length===1&&!['fischer','baecker','bauer'].includes(mb[0].type))return w}return null}
+ return null}
 function shareInto(b,w){b.worker=w;b.note='';if(!w.wb0||w.wb0.dead||w.wb0.worker!==w)w.wb0=myB(w).find(x=>x!==b);startMulti(w)}
 const SCAP={Wild:20,Beeren:20,Honig:15,Wolle:15,Kleidung:15,Kraeuter:10,Holz:40,Bretter:40,Stein:30,Fisch:30,Getreide:30,Mehl:20,Wasser:25,Brot:30,Wurst:30,Bier:20,Erz:15,Eisen:12,Werkzeug:10,Schwein:10};
 const LAGF=[1,2,3,4.5];let sfT=-1,sfV=1;
@@ -636,9 +636,9 @@ function* paveTry(s,b){if(G.pvNo>G.time)return false;if(avG('Stein')<20&&G.b.som
   if(pi<0||Math.random()<.45){const okT=i=>!pave[i]&&!occ[i]&&!yard[i]&&!water[i]&&field[i]<0,val=()=>{const q=G.pplan&&G.pplan.filter(i=>!pave[i]);return q&&q.length&&q.every(okT)&&con(q[0])?q:null};plan=val();if(!plan){G.pplan=roadPlan();plan=val()}if(plan&&!resv[plan[0]])pi=plan[0];else plan=null}G.pvWhy=pi<0?(G.b.some(b=>!b.dead&&b.built&&b.noRoad>G.time)?'nr':'none'):'ok';if(pi<0)G.pvNo=G.time+40;G.pvTry=(G.pvTry||0)+1;if(pi>=0){G.stock.Stein--;s.carry='Stein';rsv(s,pi);s.act='bringt Pflastersteine';const w=yield* walkTile(s,pi);unrsv(s,pi);if(!w){if(s.carry){G.stock.Stein++;s.carry=null}return false}
    [s.tx,s.ty]=ctr(pi);s.act='pflastert den Weg';yield* wait(s,5*hs(s),'hammer');s.tx=null;s.carry=null;pave[pi]=1;G.st.pvN=(G.st.pvN||0)+1;{const dI=Math.floor(G.time/DAY);if(!G.pvD||G.pvD.d!==dI)G.pvD={d:dI,n:0,p:G.pvD&&G.pvD.d===dI-1?G.pvD.n:(G.pvD?G.pvD.p:0)};G.pvD.n+=1+(plan?Math.min(2,plan.length-1):0)}if(G.st.pvN%12===0)G.pride+=1;if(plan){for(const j of plan.slice(1,3))if(!occ[j]&&!yard[j]&&!water[j])pave[j]=1}else{let c=pi;for(let t=0;t<2;t++){let nb=-1,bw=0;for(const j of[c-1,c+1,c-W,c+W])if(j>=0&&j<N&&ok(j)&&wear[j]>bw){bw=wear[j];nb=j}if(nb<0)break;pave[nb]=1;c=nb}}V.terrDirty=true;if(!G.st.pav){G.st.pav=1;chron(`${s.name} pflastert die erste Gasse`,pi);toast(`${s.name} pflastert die erste Gasse – auf Pflaster laufen alle schneller`)}return true}return false}
 function* helpOut(s,b){if(b.type==='stein'&&avG('Stein')>=8&&(yield* paveTry(s,b)))return;
- {const vac=G.b.filter(x=>!x.dead&&x.built&&B[x.type].w&&x.worker==null&&!isFull(x)&&x.type!=='schule'&&x.type!=='kirche'&&s.age<60);if(vac.length&&myB(s).length<3){const v=vac.reduce((a,c)=>Math.hypot(c.x-b.x,c.y-b.y)<Math.hypot(a.x-b.x,a.y-b.y)?c:a);shareInto(v,s);toast(`${B[b.type].out.map(gN).join('/')} reicht – ${s.name} hilft solange in: ${B[v.type].n}`);return}}
+ {const vac=G.b.filter(x=>!x.dead&&x.built&&B[x.type].w&&x.worker==null&&!isFull(x)&&sameChain(x.type,b.type)&&s.age<60);if(vac.length&&myB(s).length<3){const v=vac.reduce((a,c)=>Math.hypot(c.x-b.x,c.y-b.y)<Math.hypot(a.x-b.x,a.y-b.y)?c:a);shareInto(v,s);toast(`${B[b.type].out.map(gN).join('/')} reicht – ${s.name} hilft solange in: ${B[v.type].n}`);return}}
  if(b.type!=='stein'&&avG('Stein')>=10&&Math.random()<.4&&G.b.some(x=>!x.dead&&x.built&&x.type==='stein')&&(yield* paveTry(s,b)))return;
- if(yield* leisure(s,.55))return;const g=B[b.type].out.join('/');b.note=`Vorrat reicht (${g}) – ${s.name} hilft solange beim Tragen und Bauen`;const t=pickTask(s);
+ if(yield* leisure(s,.55))return;const g=B[b.type].out.join('/');b.note=`Vorrat reicht (${g}) – ${s.name} hilft solange beim Tragen und Bauen`;const t=pickTask(s,{site:1})||pickTask(s);
  if(t){s.act=`${gN(g)} reicht – hilft beim ${t.k==='b'?'Bauen':'Tragen'}`;s.task=t;s.tAi=s.ai;if(t.k==='b')yield* doBuild(s,t.site);else yield* doCarry(s,t);s.task=null}else{s.act=`${gN(g)} reicht – ruht sich aus`;yield* enter(s,b);yield* wait(s,4)}}
 function* offSeason(s,b,why){
  const hz=(G.amt&&G.amt.Holz)||G.stock.Holz;
@@ -950,6 +950,7 @@ function life(st){const dy=(G.time-G.lastT)/YEAR;G.lastT=G.time;
  seasonal(st);checkTier();if(G.cold)Hh-=10;if(G.clothed)Hh+=5;if(festOn())Hh+=12;Hh-=Math.min(10,2*G.s.filter(x=>x.sick>0).length);
  checkGoals();if(dayN()!==G.warnD&&hour()>8){G.warnD=dayN();if(G.s.length&&famInfo().warn)toast('Achtung: Das Dorf vergreist – siehe Dorf → Ziele')}}
 
+function unchainFix(){for(const w of G.s){const mb=myB(w);if(mb.length<2)continue;const m=w.wb0&&mb.includes(w.wb0)?w.wb0:mb[0];let ch=false;for(const x of mb){if(x===m||sameChain(x.type,m.type))continue;x.worker=null;x.working=false;ch=true}if(ch){const r=myB(w);if(r.length>1)startMulti(w);else{w.multi=false;w.job=m.type;w.anim=null;w.tx=null;w.ai=workerAI(w,m)}}}}
 function bestSwap(){const ok=x=>x&&x.age>=15&&x.age<65&&!x.fixed&&!x.pending&&!x.task&&!x.carry&&!x.multi&&x.job!=='kind'&&x.job!=='rentner'&&!(x.swT>G.time);
  let best=null,bg=.2;
  for(const b of G.b){if(b.dead||!b.built||!B[b.type].w||!b.worker)continue;const w=b.worker,t=b.type;if(!ok(w)||w.job!==t||myB(w).length!==1)continue;
@@ -972,7 +973,7 @@ function update(dt){G.tk=(G.tk||0)+1;
  for(const s of G.s){const j=s.job;if(j!=='kind'&&j!=='rentner'){s.xp=s.xp||{};const act=j==='traeger'?(s.task||s.carry||s.role==='bau'):!nightNow()&&s.act!=='schläft'&&!/Gasthaus|schlafen/.test(s.act);if(act){const o=s.xp[j]||0,n=Math.min(1,o+dt*(1+.5*(s.edu||0))/(j==='traeger'?9500:7800));s.xp[j]=n;if(LVL(o)!==LVL(n))toast(`${s.name} ist jetzt ${LVL(n)==='Meister'?(s.f?'Meisterin':'Meister'):LVL(n)==='Geselle'?(s.f?'Gesellin':'Geselle'):'Lehrling'} – ${JOBN[j][s.f?1:0]}`)}for(const k in s.xp)if(k!==j&&s.xp[k]>0&&!(s.multi&&G.b.some(b=>b.worker===s&&b.type===k))&&G.b.some(b=>!b.dead&&b.built&&b.type===k))s.xp[k]=Math.max(0,s.xp[k]-dt/60000)}
   if(s.pending&&!s.task)applyJob(s,s.pending);const ox=s.x,oy=s.y;const r=s.ai.next(dt);if(s.x!==ox||s.y!==oy){s.vx=s.x-ox;s.vy=s.y-oy}if(r.done){s.job=jobFor(s);s.inside=false;s.ai=aiFor(s)}}
  G.acc+=dt;if(G.acc<.5)return;const st=G.acc;G.acc=0;updFull();{const r=spoilR();if(r>0){G.spA=G.spA||{};for(const g of SPOIL){const n=G.stock[g]||0;if(n<=0)continue;G.spA[g]=(G.spA[g]||0)+n*r/100*st/SEASON;const k=Math.min(n,Math.floor(G.spA[g]));if(k>0){G.spA[g]-=k;G.stock[g]-=k;G.spS=(G.spS||0)+k;flow(g,'c',k)}}}}
- for(const b of G.b){if(b.dead||b.type!=='brunnen')continue;if(b.worker){const w=b.worker;relWorker(w);w.multi=false;w.job=jobFor(w);w.ai=aiFor(w);w.act='wartet auf Arbeit'}if(!b.built)continue;b.wa=(b.wa||0)+st;b.working=false;while(b.wa>=8){b.wa-=8;if((G.stock.Wasser||0)<(G.goal&&G.goal.Wasser||capG('Wasser'))){G.stock.Wasser=(G.stock.Wasser||0)+1;flow('Wasser','p',1)}}}G.swT=(G.swT||0)+st;if(G.swT>30){G.swT=0;bestSwap()}G.gateT=(G.gateT||0)+st;if(G.gateT>40){G.gateT=0;const g0=[...GATE].join();fenceRebuild();if([...GATE].join()!==g0)PLOTD=true}
+ for(const b of G.b){if(b.dead||b.type!=='brunnen')continue;if(b.worker){const w=b.worker;relWorker(w);w.multi=false;w.job=jobFor(w);w.ai=aiFor(w);w.act='wartet auf Arbeit'}if(!b.built)continue;b.wa=(b.wa||0)+st;b.working=false;while(b.wa>=8){b.wa-=8;if((G.stock.Wasser||0)<(G.goal&&G.goal.Wasser||capG('Wasser'))){G.stock.Wasser=(G.stock.Wasser||0)+1;flow('Wasser','p',1)}}}G.swT=(G.swT||0)+st;if(G.swT>30){G.swT=0;unchainFix()}G.gateT=(G.gateT||0)+st;if(G.gateT>40){G.gateT=0;const g0=[...GATE].join();fenceRebuild();if([...GATE].join()!==g0)PLOTD=true}
  for(let i=0;i<N;i++)if(wear[i]>0)wear[i]=Math.max(0,wear[i]*.9994-.015);
  life(st);
  const car=G.s.filter(s=>s.job==='traeger'&&!s.fixed&&!s.pending&&!myB(s).length),free=car.filter(s=>!s.task&&!s.carry),ret=G.s.filter(s=>s.job==='rentner'&&s.age<75),keep=Math.min(3,G.b.filter(b=>!b.dead&&(!b.built||b.upg)).length);
@@ -1458,8 +1459,8 @@ function cartVis(P,s){const CG=cartOf(s);if(s.job==='bauhuette'){wagonVis(P,s,CG
   m(new TH.BoxGeometry(.34,.04,.38),w,0,.2,.48);m(new TH.BoxGeometry(.02,.08,.38),d,.17,.25,.48);m(new TH.BoxGeometry(.02,.08,.38),d,-.17,.25,.48);m(new TH.BoxGeometry(.34,.08,.02),d,0,.25,.67);m(new TH.BoxGeometry(.34,.08,.02),d,0,.25,.29);
   for(const x of[-.19,.19])m(new TH.CylinderGeometry(.11,.11,.03,12),'#5a3a22',x,.11,.5,Math.PI/2);m(new TH.CylinderGeometry(.012,.012,.42,6),d,0,.11,.5,Math.PI/2);
   for(const x of[-.1,.1]){const h=m(new TH.BoxGeometry(.02,.02,.26),d,x,.27,.18);h.rotation.x=-.35}
-  c.userData.g=[0,1,2].map(i=>{const o=new TH.Mesh(GOODG.Holz,vc);o.position.set(0,.3,.38+i*.11);o.scale.setScalar(.75);c.add(o);return o});P.root.add(c);P.cart=c}
- P.cart.visible=true;const ks=Object.keys(CG);P.cart.userData.g.forEach((o,i)=>{const g=ks[i];o.visible=!!g;if(g){const gg=GOODG[g]||GOODG.Holz;if(o.geometry!==gg)o.geometry=gg}})}
+  c.userData.g=[...Array(9).keys()].map(i=>{const o=new TH.Mesh(GOODG.Holz,vc);o.position.set((i%3-1)*.1,.27+Math.floor(i/9)*.06,.38+Math.floor(i/3)*.1);o.scale.setScalar(.42);c.add(o);return o});P.root.add(c);P.cart=c}
+ P.cart.visible=true;const its=[];for(const g of Object.keys(CG))for(let k=0;k<(CG[g]||0)&&its.length<9;k++)its.push(g);P.cart.userData.g.forEach((o,i)=>{const g=its[i];o.visible=!!g;if(g){const gg=GOODG[g]||GOODG.Holz;if(o.geometry!==gg)o.geometry=gg;o.rotation.y=(i*1.3)%0.6-.3}})}
 const pkey=s=>s.job+(s.role||'')+(s.age<15?'k':s.age<60?'a':s.age<70?'s':'o');
 const TOOLFOR={chop:'axe',pick:'pick',hammer:'hammer',dig:'shovel',fish:'rod',scythe:'scythe'};
 let line=null;
@@ -1696,7 +1697,7 @@ function frame(t,dt){applySeason(t,dt);{slotT-=dt;if(slotT<=0){slotT=.4;SLOTS=G&
  if(G.sel&&!G.sel.dead){const m=bm.get(G.sel);selRing.visible=!!m;if(m)selRing.position.set(bcx(G.sel),m.y+.06,bcy(G.sel))}else selRing.visible=false;
  if(G.selS&&!G.selS.inside){sSel.visible=true;sSel.position.set(G.selS.x/T,hAt(G.selS.x/T,G.selS.y/T)+.03,G.selS.y/T)}else sSel.visible=false;
  const rb=G.place&&G.ghost?{type:G.place,x:G.ghost.x,y:G.ghost.y,r:G.ghost.r|0}:G.sel&&!G.sel.dead?G.sel:null;
- if(rb&&B[rb.type].r){const r=B[rb.type].r;radRing.scale.set(r,r,1);radRing.position.set(bcx(rb),.35,bcy(rb));radRing.visible=true}else radRing.visible=false;
+ const rr=rb?(B[rb.type].r||(G.place&&(rb.type==='scheune'||rb.type==='lager')?12:0)):0;if(rr){radRing.scale.set(rr,rr,1);radRing.position.set(bcx(rb),hAt(bcx(rb),bcy(rb))+.3,bcy(rb));radRing.material.color.set(rr===12&&!B[rb.type].r?0xffd36b:0xfff2c8);radRing.visible=true}else radRing.visible=false;
  updGhost();updAnimals(t,dt);updFall(sd);updParticles(dt);
  R.render(scene,camera)}
 
