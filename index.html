@@ -124,6 +124,7 @@ h3{font-size:18px;color:var(--gold)}
 .intro{margin:2px 0 10px;padding:8px 10px;border-radius:10px;background:rgba(226,182,100,.1);border:1px solid rgba(226,182,100,.3);font-size:14px;line-height:1.35}
 </style>
 <div id="tut"></div>
+<div id="awy" style="position:fixed;inset:0;z-index:11;background:rgba(10,7,4,.72);display:none;align-items:center;justify-content:center;padding:16px"><div style="background:var(--glass2);border:1px solid var(--gold);border-radius:16px;max-width:380px;width:100%;padding:20px 18px;text-align:center"><div style="font-size:40px">⏳</div><p id="awyt" style="font-size:15.5px;margin:8px 0 14px"></p><div style="height:10px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden"><div id="awyb" style="height:100%;width:0;background:var(--gold);transition:width .15s"></div></div></div></div>
 <div id="dlg" role="dialog" aria-modal="true"><div class="box" id="dlgb"></div></div>
 
 <style>
@@ -203,6 +204,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <dt>Rohstoffe</dt><dd>Holzfäller, Steinmetz und Fischer gehen selbst zur nächsten Quelle. Ein Förster versorgt 2–3 Holzfäller.</dd>
     <dt>Nahrung</dt><dd>Bauernhof → Mühle → Bäckerei (+ Brunnen) = Brot. Fischer liefern Fisch.</dd>
     <dt>Familien</dt><dd>Siedler werden Paare, bekommen Kinder, gehen mit 60 in Rente und sterben irgendwann. Eine Jahreszeit dauert drei Tage, ein Jahr also zwölf. Meister arbeiten bis 65.</dd><dt>Ankunft</dt><dd>Zwei Familien ziehen los: 4 Erwachsene, 4 Kinder, Zelte und ein Karren voller Vorräte. Das Dorf wächst vor allem durch eigene Kinder, Zuzug ist selten. Erst das Lagerhaus bauen (Lagerplatz antippen), dann Stück für Stück das Dorf.</dd><dt>Werkzeug</dt><dd>Alle Betriebe laufen auch mit bloßen Händen. Mit Werkzeug geht die Arbeit doppelt so schnell. Erste Werkzeuge gibt es in Truhen, ab Stufe 4 macht der Werkzeugmacher (Erzmine → Schmiede → Werkzeugmacher) sie selbst.</dd><dt>Ausbau</dt><dd>Gebäude antippen → Ausbauen. Material wird geliefert und Stück für Stück verbaut. Stufe 2 braucht Bretter und Stein, Stufe 3 zusätzlich Eisen und Werkzeug (ab Dorfstufe 4). Betriebe arbeiten schneller, Wohnhäuser fassen mehr.</dd><dt>Gemeinschaft</dt><dd>Schule macht Kinder schneller, Gasthaus und Kirche heben die Stimmung, Bier und Wurst machen die Mahlzeiten besser.</dd>
+    <dt>Wenn du weg bist</dt><dd>Dein Dorf lebt weiter, während die App zu ist – höchstens eine Jahreszeit lang, danach ruht es, bis du zurück bist. Dabei passiert nichts Schlimmes: Niemand stirbt oder hungert, Aufträge verfallen nicht. Beim Zurückkommen liegt ein Brief vom Schulzen bereit. Im Menü lässt sich das abschalten.</dd>
     <dt>Leiste unten</dt><dd>Karte, Wirtschaft (Vorräte und Betriebe), Bauen, Leute und Fortschritt (Ziele und Chronik). Im Querformat steht sie rechts. Das (i) blendet Erklärungen ein.</dd>
     <dt>Kamera</dt><dd>iPhone: wischen verschiebt, zwei Finger zoomen und drehen. Computer: linke Maustaste verschiebt, rechte dreht und neigt, Mausrad zoomt; WASD/Pfeile, Q/E drehen, Leertaste Tempo, B Baumenü, Esc schließt. Siedler antippen, um ihnen zu folgen.</dd>
   </dl>
@@ -211,6 +213,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="neu">Neues Dorf</button>
     <button class="btn" id="sgn">Schilder: an</button>
     <button class="btn" id="ngt">Nacht: sanft</button>
+    <button class="btn" id="awb">Wenn du weg bist: Dorf lebt weiter</button>
     <button class="btn" id="tgl">Tipps: an</button>
     <button class="btn" id="trs">Tutorial von vorn</button>
   </div>
@@ -218,7 +221,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 186</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 187</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -226,6 +229,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
 {
 /* =================== SIMULATION =================== */
 let SIGNS_ON=true;try{SIGNS_ON=localStorage.getItem('kd_signs')!=='0'}catch(e){}
+var AWAY=false,AWAY_ON=true;try{AWAY_ON=localStorage.getItem('kd_away')!=='0'}catch(e){}
 let NIGHT_ON=true;try{NIGHT_ON=localStorage.getItem('kd_night')!=='0'}catch(e){}
 const T=32,W=96,H=96,N=W*H,DAY=600,SD=3,SEASON=DAY*SD,YEAR=SEASON*4,SPEED=34,TS=.5;
 const GOODS=['Holz','Bretter','Stein','Fisch','Wild','Beeren','Getreide','Mehl','Wasser','Brot','Wurst','Honig','Bier','Erz','Eisen','Werkzeug','Schwein','Wolle','Kleidung','Kraeuter'];
@@ -760,13 +764,13 @@ function newGame(hard){
  const kn=mkS(...P(),{f:false,age:19+Math.random()*2}),mg=mkS(...P(),{f:true,age:18+Math.random()*2}),gs=mkS(...P(),{f:false,age:22+Math.random()*2});
  chron(`Ankunft: zwei Familien schlagen ihr Zeltlager auf – ${G.s.filter(x=>x!==kn&&x!==mg&&x!==gs).map(s=>s.name).join(", ")}. Mit ihnen kommen Knecht ${kn.name}, Magd ${mg.name} und der junge Geselle ${gs.name}`,lager());V.center(lager());setTimeout(save,0);
 }
-let noSave=false;function save(){if(noSave)return;try{const bl=G.b.filter(b=>!b.dead),hi=s=>bl.indexOf(G.b[s.home]),si=s=>s?G.s.indexOf(s):-1;
+let noSave=false;function save(){if(noSave||AWAY)return;try{const bl=G.b.filter(b=>!b.dead),hi=s=>bl.indexOf(G.b[s.home]),si=s=>s?G.s.indexOf(s):-1;
  const js=JSON.stringify({v:5,tv:2,ts:Date.now(),prio:G.prio,seed:G.seed,time:G.time,stock:G.stock,hungry:G.hungry,happy:G.happy,mt:G.mt,ti:G.tier,td:G.tradeD,gs:G.st,go:G.goals,pr:G.pride,xp2:1,lf:G.lastFestT??null,rk:G.rk??null,iq:G.immQ,ch:G.chron,wv2:1,poi:G.poi,sn:Array.from(seen).join(''),md:G.medals||[],bk:G.baseOK?1:0,ev:G.evT??null,fy:G.frostY??null,od:G.ord||[],oT:G.ordT||0,ua:G.upA||null,ok2:G.ordOk||0,ws:G.wst||null,tu:G.tut,tid:(TUT[G.tut]||{}).id||null,tsk:G.tskip||[],tf:G.tf,hn:G.hn,
  tree:Array.from(tree,v=>Math.round(v*100)/100),rock:Array.from(rock),ore:Array.from(ore),field:Array.from(field),fieldG:Array.from(fieldG,v=>Math.round(v*100)/100),wear:Array.from(wear,v=>Math.round(v)),pv:(()=>{const a=[];for(let i=0;i<N;i++)if(pave[i])a.push(i);return a})(),
  b:bl.map(b=>({t:b.type,x:b.x,y:b.y,r:b.r|0,built:b.built,prog:b.prog,have:b.have,inp:b.inp,out:b.out,me:b.meals||0,gr:b.graves||0,gn:b.gn||[],lv:b.lvl??1,fp:b.fp,yc:b.yc&&b.yc.length?b.yc:undefined,yx:b.yx||undefined,ga:b.ga||undefined,dm:b.dmg?1:undefined,co:b.cost||null,rl:b.reloc&&!b.reloc.dead?bl.indexOf(b.reloc):-1,up:b.upg?{L:b.upg.L,cost:b.upg.cost,have:b.upg.have,prog:b.upg.prog}:null})),
  people:G.s.map(s=>({n:s.name,f:s.f,a:+s.age.toFixed(3),d:+s.death.toFixed(1),sk:s.skin,h:s.hair,tr:s.trou,tu:s.tun,e:+(s.edu||0).toFixed(3),fu:+(s.fun||0).toFixed(2),fx:s.fixed?1:0,tl:s.tools||[],jb:s.job==='traeger'?(s.fixed?'t':-1):G.b.filter(b=>!b.dead).indexOf(G.b.find(b=>b.worker===s)),x:Object.fromEntries(Object.entries(s.xp||{}).map(([k,v])=>[k,+v.toFixed(3)])),xm:s.xpm||undefined,tw:s.tw||undefined,px:Math.round(s.x),py:Math.round(s.y),ins:s.inside&&!s.inside.dead?bl.indexOf(s.inside):-1,ca:s.carry?(s.load?Object.entries(s.load).flat():[s.carry,s.cn||1]):undefined,cw:s.cart&&Object.keys(s.cart).length?s.cart:undefined,ho:hi(s),p:si(s.partner),m:si(s.mom),da:si(s.dad),bv:s.bv?1:0,fj:s.fj?1:0}))});const old=localStorage.getItem('kleinesdorf1');if(old&&G.s.length)localStorage.setItem('kleinesdorf1_bak',old);if(G.s.length)localStorage.setItem('kleinesdorf1',js);save.err=0}catch(e){console.error('save',e);if(!save.err){save.err=1;setTimeout(()=>{if(save.err)toast('Speichern hat gerade nicht geklappt – ich versuche es weiter')},3000)}}}
 function load(key='kleinesdorf1'){let d;try{d=JSON.parse(localStorage.getItem(key))}catch(e){}if(!d||!d.b)return false;if((d.v||0)<5){try{localStorage.removeItem(key)}catch(e){}G_OLD=true;return false}
- V.clear();freshG(d.seed,convT(d),d.stock);if(d.stock.Werkzeug==null)G.stock.Werkzeug=8;G.prio=d.prio||{};G.hungry=d.hungry;G.happy=d.happy??55;if(d.gs)G.st=d.gs;G.tier=d.ti||0;G.tradeD=d.td||0;G.goals=d.go||[];G.pride=d.pr||0;G.lastFestT=d.lf??null;G.rk=d.rk??null;G.immQ=d.iq||[];G.chron=d.ch||[];G.medals=d.md||[];G.baseOK=d.bk!=null?!!d.bk:true;G.evT=d.ev??null;G.frostY=d.fy??null;G.ord=(d.od||[]).map(o=>Object.assign(o,{dl:o.dl}));G.ordT=d.oT||0;G.upA=d.ua||{Bretter:0,Stein:0};G.ordOk=d.ok2||0;G.wst=d.ws||(season()===3?{}:null);G.tut=d.tu??-1;if(G.tut>=0){const OLD=['lg','wh','hz','sg','st','es','ps','ov','sp','t2','ex','br','fo','t3','sc','gh','t4','wz','ki','t5','mk'],id=d.tid||OLD[G.tut];G.tutId=id||null}G.tf=d.tf||{};G.hn=d.hn||[];G.tskip=d.tsk||[];
+ V.clear();freshG(d.seed,convT(d),d.stock);G.svTs=d.ts||null;if(d.stock.Werkzeug==null)G.stock.Werkzeug=8;G.prio=d.prio||{};G.hungry=d.hungry;G.happy=d.happy??55;if(d.gs)G.st=d.gs;G.tier=d.ti||0;G.tradeD=d.td||0;G.goals=d.go||[];G.pride=d.pr||0;G.lastFestT=d.lf??null;G.rk=d.rk??null;G.immQ=d.iq||[];G.chron=d.ch||[];G.medals=d.md||[];G.baseOK=d.bk!=null?!!d.bk:true;G.evT=d.ev??null;G.frostY=d.fy??null;G.ord=(d.od||[]).map(o=>Object.assign(o,{dl:o.dl}));G.ordT=d.oT||0;G.upA=d.ua||{Bretter:0,Stein:0};G.ordOk=d.ok2||0;G.wst=d.ws||(season()===3?{}:null);G.tut=d.tu??-1;if(G.tut>=0){const OLD=['lg','wh','hz','sg','st','es','ps','ov','sp','t2','ex','br','fo','t3','sc','gh','t4','wz','ki','t5','mk'],id=d.tid||OLD[G.tut];G.tutId=id||null}G.tf=d.tf||{};G.hn=d.hn||[];G.tskip=d.tsk||[];
  genWorld(d.seed);tree.set(d.tree);rock.set(d.rock);if(d.ore)ore.set(d.ore);field.set(d.field);fieldG.set(d.fieldG);wear.set(d.wear);pave.fill(0);if(d.pv)for(const i of d.pv)pave[i]=1;seen.fill(0);if(d.sn)for(let i=0;i<N&&i<d.sn.length;i++)seen[i]=d.sn.charCodeAt(i)===49?1:0;G.poi=d.poi||[];FOGD=true;if(!d.wv2)for(let i=0;i<N;i++)wear[i]=Math.min(wear[i],140)*.8;G.mt=d.mt||pickMt(d.b);applyMtn(!d.mt);V.world(d.seed);
  for(const o of d.b){const b=mkB(o.t,o.x,o.y,o.built,1,o.r|0,o.fp||[2,2]);if(o.co)b.cost=o.co;b._rl=o.rl;Object.assign(b,{prog:o.prog,have:o.have||{},inp:o.inp||{},out:o.out||{},meals:o.me||0,graves:o.gr||0,gn:o.gn||[],lvl:o.lv??1,dmg:!!o.dm,yc:o.yc||[],yx:o.yx||0,ga:o.ga||0,upg:o.up?Object.assign(o.up,{inb:{},builder:null}):null});if((o.lv??1)!==1)V.rebuild(b);if(o.gr)V.graves(b)}
  {const bl=G.b.filter(b=>!b.dead&&b.built&&b.dmg);if(bl.length>3&&bl.length>G.b.filter(b=>!b.dead&&b.built).length*.4){bl.sort(()=>Math.random()-.5);for(const b of bl.slice(3))b.dmg=false}}
@@ -880,7 +884,7 @@ function newSeason(sn){gardenAdjust();doorTurn();jamCheck();{const rh=G.b.find(b
  const sp=G.spS||0;G.spS=0;if(sp>=6)toast(`Im Lager sind in der letzten Jahreszeit ${sp} Lebensmittel verdorben – ein ausgebautes Lagerhaus und Scheunen halten länger frisch`)}
 const ORDW=['Händler Anselm','das Kloster St. Ulrich','der Burgvogt','das Nachbardorf Birkenau','die Fuhrleute aus dem Tal','die Müllerin vom Mühlbach'];
 function orderTick(){if((G.tier||1)<2)return;G.ord=G.ord||[];
- for(const o of G.ord.slice())if(G.time>o.dl){G.ord=G.ord.filter(x=>x!==o);toast(`Auftrag verfallen: ${o.n} ${gN(o.g)} für ${o.w}`);chron(`Auftrag verfallen: ${o.n} ${gN(o.g)} für ${o.w}`)}
+ for(const o of G.ord.slice())if(G.time>o.dl&&!AWAY){G.ord=G.ord.filter(x=>x!==o);toast(`Auftrag verfallen: ${o.n} ${gN(o.g)} für ${o.w}`);chron(`Auftrag verfallen: ${o.n} ${gN(o.g)} für ${o.w}`)}
  if(G.ord.length>=(hasW('rathaus')?3:2)||G.time<(G.ordT||0))return;G.ordT=G.time+DAY*(.6+Math.random()*.6);
  const cand=GOODS.filter(g=>!['Wasser','Schwein','Kraeuter'].includes(g)&&G.b.some(b=>!b.dead&&b.built&&(B[b.type].out||[]).includes(g))&&!G.ord.some(o=>o.g===g));if(!cand.length)return;const g=rnd(cand);
  const F=G.flL||G.fl,pd=F?(F.p[g]||0):0,n=Math.max(10,Math.round(Math.max(pd*3,((G.goal&&G.goal[g])||20)*.8)*(1+.15*(G.ordOk||0)/3)/5)*5),T=G.tier||1;
@@ -911,7 +915,7 @@ function seasonal(st){baseCheck();const sn=season(),dn=Math.floor(G.time/SEASON)
  // Notlösung gegen Stillstand: ohne Sägewerk/Steinmetz entstehen Bretter/Steine mühsam von Hand
  for(const[g,t]of[['Bretter','saege'],['Stein','stein']]){if(G.stock[g]<2&&!G.b.some(b=>!b.dead&&b.built&&b.type===t)){G['hd'+g]=(G['hd'+g]||0)+st;if(G['hd'+g]>=40){G['hd'+g]=0;G.stock[g]++;if(!G['hdT'+g]){G['hdT'+g]=1;toast(`Ohne ${B[t].n} machen die Siedler ${gN(g)} mühsam von Hand – bau eins!`)}}}}
  // Brennholz im Winter
- if(sn===3){G.fwA=(G.fwA||0)+st*G.s.length/(DAY*2)*(G.frostY===yearN()?1.3:1);while(G.fwA>=1){G.fwA--;if(G.stock.Holz>0){G.stock.Holz--;flow('Holz','c',1);if(G.cold){G.cold=false}}else{if(!G.cold){G.cold=true;toast('Es ist kalt – es fehlt Brennholz')}}}}else G.cold=false;
+ if(sn===3){G.fwA=(G.fwA||0)+st*G.s.length/(DAY*2)*(G.frostY===yearN()?1.3:1);while(G.fwA>=1){G.fwA--;if(G.stock.Holz>0){G.stock.Holz--;flow('Holz','c',1);if(G.cold){G.cold=false}}else{if(AWAY){G.awC=(G.awC||0)+1;if(G.wst)G.wst.c=1}else if(!G.cold){G.cold=true;toast('Es ist kalt – es fehlt Brennholz')}}}}else G.cold=false;
  // Kleidung
  if(G.b.some(b=>!b.dead&&b.built&&b.type==='weber')){G.clA=(G.clA||0)+st*G.s.length/YEAR;while(G.clA>=1){G.clA--;if(G.stock.Kleidung>0){G.stock.Kleidung--;G.clothed=true}else G.clothed=false}}
  // Krankheit
@@ -928,7 +932,7 @@ const AGEF=7.5;
 function life(st){const dy=(G.time-G.lastT)/YEAR;G.lastT=G.time;
  for(const s of [...G.s]){s.age+=dy*AGEF;s.fun=Math.max(0,(s.fun||0)-dy*.22);
   if(!(nightNow()&&s.inside))continue;
-  if(s.age>=s.death){die(s);continue}
+  if(s.age>=s.death){if(AWAY){s.death=s.age+.5;continue}die(s);continue}
   const sg=stage(s);if(sg!==s.stg){const old=s.stg;s.stg=sg;
    if(old==='k'){s.job='traeger';s.ai=carrierAI(s);toast(`${s.name} ist erwachsen und packt jetzt mit an`)}
    else if(sg==='s'){if(s.job!=='traeger'&&s.job!=='schule'&&xpOf(s)>=.6&&s.age<65){s.stg='a'}else if(s.job!=='schule'&&s.job!=='kirche'&&s.job!=='rathaus'){for(const b of G.b)if(b.worker===s)b.worker=null;s.job='rentner';s.ai=seniorAI(s);toast(`${s.name} geht mit ${Math.floor(s.age)} in Rente`);chron(`${s.name} geht mit ${Math.floor(s.age)} in Rente`,s)}}}}
@@ -1004,7 +1008,7 @@ function update(dt){G.tk=(G.tk||0)+1;
  for(const w of G.s){if(w.job!=='traeger'||w.task||w.carry||w.pending)continue;const bs=myB(w);if(!bs.length)continue;if(keep&&pureC+helpC<=keep)continue;if(bs.length>1){w.wb0=bs.includes(w.wb0)?w.wb0:bs[0];startMulti(w)}else{w.job=bs[0].type;w.anim=null;w.tx=null;w.ai=workerAI(w,bs[0])}w.act='geht zurück an die Arbeit';helpC--;toast(`${w.name} arbeitet wieder als ${JOBN[(w.wb0&&bs.includes(w.wb0)?w.wb0:bs[0]).type][w.f?1:0]}`)}
  for(const w of G.s){if(hasTool(w)||w.job==='traeger'||w.job==='rentner'||w.job==='kind')continue;if(G.stock.Werkzeug-G.lres.Werkzeug<=0)break;G.stock.Werkzeug--;w.tools=(w.tools||[]).concat(w.job);toast(`${w.name} bekommt ${TOOLN[w.job]} – jetzt doppelt so schnell`);break}
  const eat=G.s.reduce((a,s)=>a+(s.age<15?.5:1),0)*demF();G.foodAcc+=eat*st/200;
- while(G.foodAcc>=1){G.foodAcc--;const was=G.hungry;const gh=G.b.find(b=>!b.dead&&b.built&&b.type==='gasthaus'&&b.meals>0);G.mealQ=(G.mealQ||0)*.96+(gh?.04*(gh.mlvl||1)/2:0);if(gh){gh.meals--;G.foodAcc-=1;G.hungry=false;continue}const fb=G.b.find(b=>!b.dead&&b.built&&b.type!=='gasthaus'&&FOODS.some(g=>(b.out[g]||0)-(b.outR[g]||0)>0)),sg=FOODS.filter(g=>G.stock[g]>G.lres[g]).sort((a,b)=>(G.stock[b]-G.lres[b])-(G.stock[a]-G.lres[a]))[0];if(sg){G.stock[sg]--;flow(sg,'c',1);G.hungry=false}else if(fb){const g=FOODS.find(g=>(fb.out[g]||0)-(fb.outR[g]||0)>0);fb.out[g]--;flow(g,'c',1);G.hungry=false}else{G.hungry=true;if(!G.st.aid&&season()===3&&G.time<YEAR*1.3){G.st.aid=1;if(G.wst)G.wst.aid=1;G.stock.Fisch+=12;G.stock.Wild=(G.stock.Wild||0)+10;G.hungry=false;toast('Ein Jäger aus dem Nachbartal teilt seine Wintervorräte: 12 Fisch und 10 Wild');chron('Im ersten Winter hilft ein Jäger aus dem Nachbartal mit Vorräten aus');continue}if(!was&&G.time-(G.hT??-1e9)>DAY*.3){G.hT=G.time;toast('Die Siedler hungern – Fischer oder Jäger bauen')}}}
+ while(G.foodAcc>=1){G.foodAcc--;const was=G.hungry;const gh=G.b.find(b=>!b.dead&&b.built&&b.type==='gasthaus'&&b.meals>0);G.mealQ=(G.mealQ||0)*.96+(gh?.04*(gh.mlvl||1)/2:0);if(gh){gh.meals--;G.foodAcc-=1;G.hungry=false;continue}const fb=G.b.find(b=>!b.dead&&b.built&&b.type!=='gasthaus'&&FOODS.some(g=>(b.out[g]||0)-(b.outR[g]||0)>0)),sg=FOODS.filter(g=>G.stock[g]>G.lres[g]).sort((a,b)=>(G.stock[b]-G.lres[b])-(G.stock[a]-G.lres[a]))[0];if(sg){G.stock[sg]--;flow(sg,'c',1);G.hungry=false}else if(fb){const g=FOODS.find(g=>(fb.out[g]||0)-(fb.outR[g]||0)>0);fb.out[g]--;flow(g,'c',1);G.hungry=false}else{if(AWAY){G.awH=(G.awH||0)+1;G.hungry=false;if(G.wst&&season()===3)G.wst.h=1;continue}G.hungry=true;if(!G.st.aid&&season()===3&&G.time<YEAR*1.3){G.st.aid=1;if(G.wst)G.wst.aid=1;G.stock.Fisch+=12;G.stock.Wild=(G.stock.Wild||0)+10;G.hungry=false;toast('Ein Jäger aus dem Nachbartal teilt seine Wintervorräte: 12 Fisch und 10 Wild');chron('Im ersten Winter hilft ein Jäger aus dem Nachbartal mit Vorräten aus');continue}if(!was&&G.time-(G.hT??-1e9)>DAY*.3){G.hT=G.time;toast('Die Siedler hungern – Fischer oder Jäger bauen')}}}
 }
 
 /* =================== 3D-ANSICHT =================== */
@@ -1771,7 +1775,7 @@ function tap(px,py){const h=V.pick(px,py);
  G.sel=null;G.selS=null;demoArm=false;choose=null;
  G.selP=null;if(h.s)G.selS=h.s;else if(h.b)G.sel=h.b;else if(h.p){const i=tileAt(h.p.x*T,h.p.z*T);if(occ[i])G.sel=G.b[occ[i]-1];else G.selP=(G.poi||[]).find(q=>!q.gone&&q.f&&seen[q.y*W+q.x]&&Math.hypot(q.x+.5-h.p.x,q.y+.5-h.p.z)<1.8)||null}
  showInfo()}
-let toastT=0;function toast(m){const e=$('toast'),tu=$('tut');const tr=tu&&tu.style.display==='block'?tu.getBoundingClientRect():null;e.style.top=tr&&tr.top<innerHeight/2?Math.round(tr.bottom+8)+'px':'';e.textContent=m;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,2600)}
+let toastT=0;function toast(m){if(AWAY)return;const e=$('toast'),tu=$('tut');const tr=tu&&tu.style.display==='block'?tu.getBoundingClientRect():null;e.style.top=tr&&tr.top<innerHeight/2?Math.round(tr.bottom+8)+'px':'';e.textContent=m;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,2600)}
 const isLand=()=>matchMedia('(orientation:landscape) and (max-height:600px)').matches;
 function placePanels(){const R=document.documentElement.style,dk=$('dock'),vis=dk.style.display!=='none',land=isLand();R.setProperty('--hudH',$('hud').offsetHeight+'px');R.setProperty('--dockH',(vis&&!land?dk.offsetHeight:0)+'px');R.setProperty('--dockW',(vis&&land?dk.offsetWidth:0)+'px');const d=land||!vis?12:dk.offsetHeight+10;$('info').style.bottom=$('place').style.bottom=land||!vis?`calc(env(safe-area-inset-bottom) + ${d}px)`:`${d}px`}
 function ell(c,x,y,rx,ry,col){c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill()}
@@ -2135,7 +2139,7 @@ function hintTick(){if(dlgOn||!tutOn()||!G.tf.w||G.place)return;for(const H of H
 function y1Tick(){const el=$('y1'),sn=season(),show=G.time<YEAR||sn>=2;if(!show){if(el.style.display!=='none'){el.style.display='none';placePanels()}return}
  const f=foodSum(),fn=winterNeed(),w=G.stock.Holz,wn=woodNeed(),bar=(ic,v,n)=>`<span class="yb${v>=n?' ok':''}">${ic}<i><b style="width:${Math.min(100,Math.round(v/Math.max(1,n)*100))}%"></b></i>${v}/${n}</span>`;
  const h=`<span>${sn===3?'❄️ Durchhalten':'❄️ Wintervorrat'}</span>`+bar(`<img src="${gicons.Korb}" alt="Essen">`,f,fn)+bar(`<img src="${gicons.Holz}" alt="Holz">`,w,wn);if(el.__h!==h){el.__h=h;el.innerHTML=h}if(el.style.display!=='flex'){el.style.display='flex';placePanels()}}
-function uiTick(){try{if(!G)return;y1Tick();if(G.medQ&&!dlgOn){const m=G.medQ;G.medQ=0;const first=(G.medals||[]).length===1;dlg(`<div class="big">${MEDN[m].split(' ')[0]}</div><h2>Winter überstanden!</h2><p>Medaille: <b>${MEDN[m]}</b> – ${MEDD[m]}.</p>${m<3?`<p>${m===1?'Nächstes Mal mehr Essen einlagern – dann gibt es Silber.':'Für Gold: genug Brennholz und am Ende noch Vorrat übrig.'}</p>`:''}${first?'<p>Das ganze Dorf feiert das <b>Frühlingsfest</b> – und es hat sich herumgesprochen: Eine neue Familie zieht zu! Jetzt beginnt der Ausbau.</p>':''}`,'Weiter')}if(!G.tf)G.tf={};if(!G.hn)G.hn=[];if(G.tut==null)G.tut=-1;
+function uiTick(){try{if(!G||AWAY)return;y1Tick();if(G.medQ&&!dlgOn){const m=G.medQ;G.medQ=0;const first=(G.medals||[]).length===1;dlg(`<div class="big">${MEDN[m].split(' ')[0]}</div><h2>Winter überstanden!</h2><p>Medaille: <b>${MEDN[m]}</b> – ${MEDD[m]}.</p>${m<3?`<p>${m===1?'Nächstes Mal mehr Essen einlagern – dann gibt es Silber.':'Für Gold: genug Brennholz und am Ende noch Vorrat übrig.'}</p>`:''}${first?'<p>Das ganze Dorf feiert das <b>Frühlingsfest</b> – und es hat sich herumgesprochen: Eine neue Familie zieht zu! Jetzt beginnt der Ausbau.</p>':''}`,'Weiter')}if(!G.tf)G.tf={};if(!G.hn)G.hn=[];if(G.tut==null)G.tut=-1;
  if(G.tut>=0&&!G.tf.w&&!dlgOn&&tutOn())welcome();else if(!G.tf.w&&!tutOn())G.tf.w=1;
  if(G.lvQ){const t=G.lvQ;G.lvQ=0;levelUp(t)}
  if(G.selS)G.tf.s=1;if($('ov').style.display==='flex'&&ovTab==='z')G.tf.z=1;if(G.speed>1||G.paused)G.tf.p=1;
@@ -2146,8 +2150,35 @@ let bc=0;setInterval(()=>{hud();refreshBar();navSync();if($('ov').style.display=
 setInterval(save,10000);
 if(canSync){if(SY.get().id)syncPull().catch(e=>{syncErr=e.message});setInterval(()=>{if(!SY.get().id)return;if(!pulled)syncPull().catch(e=>{syncErr=e.message});else syncPush()},60000)}
 try{if(sessionStorage.getItem('kd_pulled')){sessionStorage.removeItem('kd_pulled');setTimeout(()=>toast('Neuester Spielstand aus der Cloud geladen'),1200)}}catch(e){}
+
+// ===== Abwesenheit: Dorf lebt weiter (v187) =====
+const AWMIN=300,AWCAP=SEASON,AWSTEP=.2;let awHid=null;
+{const b=$('awb'),u=()=>b.textContent='Wenn du weg bist: '+(AWAY_ON?'Dorf lebt weiter':'Dorf ruht');u();b.onclick=()=>{AWAY_ON=!AWAY_ON;try{localStorage.setItem('kd_away',AWAY_ON?'1':'0')}catch(e){}u()}}
+function awDur(sec){const m=sec/60,h=m/60;return m<90?`${Math.max(5,Math.round(m/5)*5)} Minuten`:h<36?`${Math.round(h)} Stunden`:`${Math.round(h/24)} Tage`}
+function awSnap(){const bs=new Set(G.b.filter(b=>!b.dead&&b.built).map(b=>b));return{time:G.time,stock:{...G.stock},names:new Set(G.s.map(s=>s.name+'|'+s.ix)),births:G.st.births||0,wed:G.st.wed||0,built:bs,cl:(G.chron||[]).length,pride:G.pride||0,pop:G.s.length}}
+function awayRun(sec){if(AWAY||!G||!AWAY_ON||!G.baseOK||!(sec>=AWMIN))return;const gt=sec*TS;if(gt<1)return;
+ const S0=awSnap();G.awH=0;G.awC=0;AWAY=true;try{cancelPlace()}catch(e){}const ov=$('awy');ov.style.display='flex';$('awyb').style.width='0%';$('awyt').textContent=`Du warst ${awDur(sec)} weg – dein Dorf holt die Zeit nach …`;let done=0;
+ const t0=G.time,fin=()=>done>=gt||G.time-t0>=AWCAP,chunk=()=>{const e=performance.now()+45;try{while(!fin()&&performance.now()<e){const d=Math.min(AWSTEP,gt-done);update(d);done+=d}}catch(err){console.error(err);done=gt}$('awyb').style.width=Math.round(Math.min(1,Math.max(done/gt,(G.time-t0)/AWCAP))*100)+'%';if(!fin()){requestAnimationFrame(chunk);return}
+  AWAY=false;ov.style.display='none';for(const o of G.ord||[])o.dl=Math.max(o.dl,G.time+DAY*.5);try{awLetter(S0,sec,gt)}catch(err){console.error(err)}try{V.syncAnimals()}catch(e){}save()};requestAnimationFrame(chunk)}
+function awLetter(S0,sec,gt){const L=[],li=(i,t)=>L.push(`<p>${i} ${t}</p>`),days=Math.round((G.time-S0.time)/DAY*10)/10,dT=t=>`${SEAS[Math.floor(t/SEASON)%4]} im Jahr ${Math.floor(t/YEAR)+1}`;
+ const born=(G.st.births||0)-S0.births,wed=(G.st.wed||0)-S0.wed,newP=G.s.filter(s=>!S0.names.has(s.name+'|'+s.ix)).length,imm=Math.max(0,newP-born);
+ const pp=[];if(born)pp.push(born===1?'ein Kind wurde geboren':`${born} Kinder wurden geboren`);if(wed)pp.push(wed===1?'es gab eine Hochzeit':`es gab ${wed} Hochzeiten`);if(imm)pp.push(imm===1?'jemand ist zugezogen':`${imm} Leute sind zugezogen`);
+ if(pp.length)li('👪',pp.join(', ').replace(/^./,c=>c.toUpperCase())+`. Jetzt leben <b>${G.s.length}</b> Leute im Dorf.`);
+ const nb=G.b.filter(b=>!b.dead&&b.built&&!S0.built.has(b));if(nb.length){const c={};for(const b of nb)c[nm(b.type)]=(c[nm(b.type)]||0)+1;li('🔨',`Fertig geworden: ${Object.entries(c).map(([n,k])=>k>1?`${k}× ${n}`:n).join(', ')}.`)}
+ const dl=GOODS.map(g=>[g,Math.round((G.stock[g]||0)-(S0.stock[g]||0))]).filter(([,v])=>Math.abs(v)>=3),up=dl.filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,4),dn=dl.filter(x=>x[1]<0).sort((a,b)=>a[1]-b[1]).slice(0,3);
+ if(up.length)li('📦',`Ins Lager kam: ${up.map(([g,v])=>`+${v} ${gN(g)}`).join(', ')}.`);if(dn.length)li('📉',`Verbraucht wurde: ${dn.map(([g,v])=>`${v} ${gN(g)}`).join(', ').replace(/-/g,'−')}.`);
+ if(G.awH)li('🫐','Das Essen wurde knapp – die Leute haben sich mit Wurzeln und Beeren aus dem Wald beholfen. <b>Sorg für mehr Essen</b>, sonst wird gehungert, wenn du wieder da bist.');
+ if(G.awC)li('🪵','Das Brennholz ging aus – man ist in den Stuben zusammengerückt. <b>Mehr Holz einlagern!</b>');
+ const ev=(G.chron||[]).slice(S0.cl).map(e=>e.t).filter(t=>!/^Neuer Auftrag/.test(t)),evs=ev.slice(-5);if(evs.length)L.push(`<h4>Aus der Chronik</h4>${evs.map(t=>`<p style="font-size:14.5px">· ${t}</p>`).join('')}${ev.length>5?`<p class="sub">… und ${ev.length-5} weitere Einträge in der Chronik</p>`:''}`);
+ const nx=[],od=(G.ord||[]).length,dm=G.b.filter(b=>!b.dead&&b.built&&b.dmg).length,si=G.b.filter(b=>!b.dead&&!b.built).length;
+ if(od)nx.push(od===1?'Ein <b>Auftrag</b> wartet auf dich (Fortschritt → Ziele).':`<b>${od} Aufträge</b> warten auf dich (Fortschritt → Ziele).`);if(dm)nx.push(dm===1?'Ein Gebäude braucht <b>Ausbesserung</b>.':`<b>${dm} Gebäude</b> brauchen Ausbesserung.`);if(si)nx.push(si===1?'Eine Baustelle ist noch offen.':`${si} Baustellen sind noch offen.`);
+ if(nx.length)L.push(`<h4>Was jetzt ansteht</h4>${nx.map(t=>`<p>${t}</p>`).join('')}`);
+ const cap=G.time-S0.time>=AWCAP-1;dlg(`<div class="big">📜</div><h2>Während du weg warst</h2><p class="sub">Ein Brief vom Schulzen · du warst ${awDur(sec)} weg, im Dorf vergingen ${String(days).replace('.',',')} Tage (bis ${dT(G.time)})</p>${L.join('')||'<p>Es war ruhig im Dorf. Alle haben ihre Arbeit getan.</p>'}${cap?'<p class="sub">Dein Dorf lebt höchstens eine Jahreszeit ohne dich weiter – danach ruht es, bis du zurück bist.</p>':''}`,'Ins Dorf')}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!AWAY)awHid=Date.now()}else if(awHid){const s=(Date.now()-awHid)/1000;awHid=null;awayRun(s)}});
+if(ok&&G.svTs)setTimeout(()=>awayRun((Date.now()-G.svTs)/1000),900);
+window.__away={run:awayRun,get on(){return AWAY}};
 let last=performance.now();
-function loop(now){requestAnimationFrame(loop);const rdt=Math.min(.1,(now-last)/1000);last=now;try{if(!G.paused&&!dlgOn){let g=rdt*G.speed*TS;while(g>0){const d=Math.min(.05,g);update(d);g-=d}}}catch(e){console.error(e);if(!loop.err){loop.err=1;toast('Kleiner Fehler im Spiel – läuft weiter')}}try{V.frame(now/1000,rdt)}catch(e){console.error(e)}}
+function loop(now){requestAnimationFrame(loop);const rdt=Math.min(.1,(now-last)/1000);last=now;try{if(!G.paused&&!dlgOn&&!AWAY){let g=rdt*G.speed*TS;while(g>0){const d=Math.min(.05,g);update(d);g-=d}}}catch(e){console.error(e);if(!loop.err){loop.err=1;toast('Kleiner Fehler im Spiel – läuft weiter')}}try{V.frame(now/1000,rdt)}catch(e){console.error(e)}}
 requestAnimationFrame(loop);
 window.__wear=wear;window.__pave=pave;window.__reveal=(x,y,r)=>{revealAt(x+.5,y+.5,r);FOGD=true;poiCheck()};window.__seenCount=()=>seen.reduce((a,v)=>a+v,0);window.__dorf={CATS,FP,doorTurn,churchGround,jamCheck,leisure,marketGround,bestStore,stSave,gardenAdjust,farmRoom,canWhy,YX,get G(){return G},showInfo:()=>showInfo(),slots:()=>SLOTS,calcSlots:(x,y)=>calcSlots(x,y),fp:(a,b)=>findPath(a,b),fenceE,FEDGE,yard,occ,resWarn,mkS,die,kin,capOf,update,B,mkB,canPlace,V,field,fOwn,tree,rock,startMove,showPlace,clearOre:()=>{for(let i=0;i<N;i++)ore[i]=0},oreSum:()=>ore.reduce((a,v)=>a+v,0)};
 }
