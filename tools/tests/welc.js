@@ -1,0 +1,12 @@
+const {open}=require('./lib');(async()=>{const o=await open();const pg=o.pg;
+await pg.evaluate(()=>{const G=window.__dorf.G;G.baseOK=true;document.querySelectorAll('#tut,.tip').forEach(e=>e.style.display='none')});
+await pg.click('#bbtn');await pg.waitForTimeout(300);
+console.log(await pg.evaluate(()=>({locked:document.querySelectorAll('#bsc .card.lock').length,cards:document.querySelectorAll('#bsc .card').length,tease:(document.getElementById('bsc').innerText.match(/Mit Stufe.*?Ziele\./s)||[''])[0]})));
+await pg.click('#bbtn');
+await pg.evaluate(()=>{window.__dorf.G.tier=4;levelUp(4)});await pg.waitForTimeout(500);await pg.screenshot({path:'/home/claude/t/welc1.png'});
+await pg.evaluate(()=>{const d=document.querySelector('#dlg .box')||document.getElementById('dlgb');d.scrollTop=600;(document.getElementById('dlgb').parentElement||{}).scrollTop=600});await pg.waitForTimeout(300);await pg.screenshot({path:'/home/claude/t/welc2.png'});
+await pg.click('[data-nk="stadthaus"]');await pg.waitForTimeout(900);await pg.screenshot({path:'/home/claude/t/welc3.png'});
+console.log(await pg.evaluate(()=>({hl:[...document.querySelectorAll('#bsc .card.hl')].map(c=>c.innerText.split('\n')[0]),dlg:document.getElementById('dlg').style.display,road:!!document.querySelector('#bsc [data-rd="1"]')})));
+await pg.click('#bbtn');await pg.click('#nf');await pg.waitForTimeout(300);await pg.click('[data-ti]');await pg.waitForTimeout(300);
+console.log((await pg.evaluate(()=>document.getElementById('dlgb').innerText)).slice(0,160).replace(/\n/g,' | '));
+console.log('errs',o.errs.filter(e=>!/404/.test(e)));await o.close()})();
