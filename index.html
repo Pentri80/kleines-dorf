@@ -224,7 +224,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 199</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 200</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -1199,12 +1199,12 @@ function applySeason(t,dt){const v=seasonV();if(!v)return;if(leafMat){leafMat.co
  const fo=G.fest&&G.time<G.fest.until;if(fo&&!festG&&lager()){const L=lager(),x=L.x+2.7,z=L.y+3.4,h=hAt(x,z),pa=[P(cyl(.05,.06,2.6,8),'#f4f1ea',0,1.3,0)];for(let k=0;k<8;k++)pa.push(bx(.11,.04,.11,'#3f5f9a',0,.25+k*.3,0,0,k*.4,0));pa.push(P(cyl(.36,.36,.07,12),'#3f7a3a',0,2.2,0),P(cone(.15,.35,8),'#3f7a3a',0,2.75,0));for(let k=0;k<6;k++){const an=k/6*Math.PI*2;pa.push(bx(.03,1.6,.03,k%2?'#b83a2e':'#e0a020',Math.cos(an)*.55,1.4,Math.sin(an)*.55,Math.sin(an)*.35,0,-Math.cos(an)*.35))}festG=mesh(merge(pa));festG.position.set(x,h,z);world.add(festG)}
  if(festG)festG.visible=!!fo}
 let paveM=null,paveS=null,paveSig='';const stoneGeo=(()=>{const g=new TH.CylinderGeometry(.096,.099,.014,6);g.translate(0,.007,0);return g})();
-function paveUpd(){let n=0,sg=0;for(let i=0;i<N;i++)if(pave[i]){n++;sg=(sg*31+i)%1000003}const tO=i=>occ[i]&&isTB(G.b[occ[i]-1])&&G.b[occ[i]-1].built;let tc=0;for(const b of G.b)if(!b.dead&&isTB(b)&&b.built)tc=(tc*17+b.ix+1)%1000003;const sig=n+':'+sg+':'+tc;if(sig===paveSig)return;paveSig=sig;WLD=true;decoDirty=true;
+function paveUpd(){let n=0,sg=0;for(let i=0;i<N;i++)if(pave[i]){n++;sg=(sg*31+i)%1000003}const pv4=i=>{const x=i%W;return x>0&&pave[i-1]===1||x<W-1&&pave[i+1]===1||i>=W&&pave[i-W]===1||i<N-W&&pave[i+W]===1},tO=i=>{if(!occ[i])return false;const b=G.b[occ[i]-1];return !!b&&!b.dead&&b.built&&(isTB(b)||pv4(i))};let tc=0;for(const b of G.b)if(!b.dead&&b.built)tc=(tc*17+b.ix+1+(isTB(b)?7:0))%1000003;const sig=n+':'+sg+':'+tc;if(sig===paveSig)return;paveSig=sig;WLD=true;decoDirty=true;
  for(const m of[paveM,paveS])if(m){world.remove(m);if(m.isInstancedMesh)m.dispose();else m.geometry.dispose()}paveM=paveS=null;if(!n)return;
  const nbp=(x,z)=>x>=0&&z>=0&&x<W&&z<H&&(pave[z*W+x]===1||tO(z*W+x)),FD=.4,RW=.58;
  const segOf=(x,z)=>{const L=[];for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){const ax=x+dx,az=z+dz;if(!nbp(ax,az))continue;let any=false;for(const[ex,ez]of[[1,0],[0,1],[1,1],[-1,1]]){if(nbp(ax+ex,az+ez)){L.push([ax+.5,az+.5,ax+ex+.5,az+ez+.5]);any=true}}if(!any&&!nbp(ax-1,az)&&!nbp(ax,az-1)&&!nbp(ax-1,az-1)&&!nbp(ax+1,az-1))L.push([ax+.5,az+.5,ax+.5,az+.5])}return L};
  const dseg=(px,pz,q)=>{const vx=q[2]-q[0],vz=q[3]-q[1],l2=vx*vx+vz*vz;let t=l2?((px-q[0])*vx+(pz-q[1])*vz)/l2:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-q[0]-vx*t,pz-q[1]-vz*t)};
- const cand=new Set();for(let i=0;i<N;i++)if(pave[i]){const x=i%W,z=i/W|0;for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const ax=x+dx,az=z+dz;if(ax<0||az<0||ax>=W||az>=H)continue;const j=az*W+ax;if((pave[j]||!water[j])&&!tO(j))cand.add(j)}}
+ const cand=new Set();for(let i=0;i<N;i++)if(pave[i]){const x=i%W,z=i/W|0;for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const ax=x+dx,az=z+dz;if(ax<0||az<0||ax>=W||az>=H)continue;const j=az*W+ax;if(pave[j]||!water[j])cand.add(j)}}
  const SEG=new Map();for(const i of cand)SEG.set(i,segOf(i%W,i/W|0));
  const fade=(i,u,w)=>{const x=i%W,z=i/W|0,px=x+u,pz=z+w;let d=9;for(const q of SEG.get(i)){const e=dseg(px,pz,q);if(e<d)d=e}return Math.max(0,Math.min(1,(RW-d)/FD))};
  const P=[],C=[],I=[];let v=0;const S=4;
