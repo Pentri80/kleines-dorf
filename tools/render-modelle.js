@@ -14,7 +14,7 @@ const list=await p.evaluate(()=>{const D=window.__dorf,TH=THREE,{CATS,B,FP}=D,{m
  const cam=new TH.PerspectiveCamera(30,1200/900,.1,100);const c2=document.createElement('canvas'),x2=c2.getContext('2d'),c3=document.createElement('canvas');c3.width=720;c3.height=540;const x3=c3.getContext('2d');x3.imageSmoothingQuality='high';
  const crop=()=>{c2.width=cv.width;c2.height=cv.height;x2.clearRect(0,0,c2.width,c2.height);x2.drawImage(cv,0,0);const D=x2.getImageData(0,0,c2.width,c2.height).data;let x0=1e9,y0=1e9,x1=-1,y1=-1;for(let y=0;y<c2.height;y++)for(let x=0;x<c2.width;x++)if(D[(y*c2.width+x)*4+3]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
   let w=x1-x0+1,h=y1-y0+1;const pad=.06;let W2=w*(1+2*pad),H2=h*(1+2*pad);if(W2/H2<4/3)W2=H2*4/3;else H2=W2*3/4;const cx=(x0+x1)/2,cy=(y0+y1)/2;x3.clearRect(0,0,720,540);x3.drawImage(c2,cx-W2/2,cy-H2/2,W2,H2,0,0,720,540);return c3.toDataURL('image/webp',.86)};const out=[];
- const lvls=t=>t==='lager'?[0,1,2,3]:(B[t].w||t==='wohnhaus'||t==='stadthaus'||t==='buergerhaus'||t==='scheune')?[1,2,3]:[1];
+ const lvls=t=>t==='lager'?[0,1,2,3]:(B[t].w||t==='wohnhaus'||t==='stadthaus'||t==='buergerhaus'||t==='patrizier'||t==='scheune')?[1,2,3]:[1];
  const types=[['Lager',['lager']],...CATS];
  for(const[cat,ts]of types)for(const t of ts){if(!B[t])continue;const F=FP[t]||[2,2],big=bigF(F);const e={t,n:B[t].n,cat,fp:F,img:[]};
   for(const L of lvls(t)){const m=model(t,L,big);m.g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});if(m.sign)m.sign.visible=false;sc.add(m.g);m.g.updateMatrixWorld(true);
