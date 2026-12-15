@@ -224,7 +224,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 198</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 199</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -985,8 +985,14 @@ function trade(){const TR=GOODS.filter(g=>!['Schwein','Wasser','Getreide','Mehl'
  if(!give.length||!want.length){toast('Der fahrende Händler war da – heute gab es nichts zu tauschen');return}
  let tot=0;const gv=[];for(const g of give){const n=Math.min(12,G.stock[g]-6);if(n>0){G.stock[g]-=n;tot+=n;gv.push(n+' '+gN(g))}}const per=Math.max(1,Math.floor(tot/(rankOf()>=3?1.5:2)/want.length)),gt=[];for(const g of want){G.stock[g]+=per;gt.push(per+' '+gN(g))}
  toast(`Händler: ${gv.join(', ')} gegen ${gt.join(', ')}`);chron(`Der Händler tauscht ${gv.join(', ')} gegen ${gt.join(', ')}`)}
-function* maybeFest(s){if(!festOn()||s.festD===dayN()||s.age<4)return false;const h=hour();if(h<15.5||h>=20)return false;s.festD=dayN();const L=(G.fest.at!=null&&G.b[G.fest.at]&&!G.b[G.fest.at].dead?G.b[G.fest.at]:null)||G.b.find(b=>!b.dead&&b.built&&b.type==='tanzboden')||G.b.find(b=>!b.dead&&b.built&&b.type==='rathaus')||lager(),T2=tilesNear(L,5,i=>pass(i)&&!occ[i]&&!water[i]);if(!T2.length)return false;const i=T2[(Math.random()*T2.length)|0];s.act=`geht zum ${G.fest.n}`;const ok=yield* walkTile(s,i);if(!ok)return true;
- while(festOn()&&hour()<20&&hour()>=15){s.act=L.type==='tanzboden'&&Math.random()<.5?`tanzt beim ${G.fest.n}`:`feiert beim ${G.fest.n}`;L.useT=Math.max(L.useT||0,G.time+3);s.fun=Math.min(1,(s.fun||0)+.02);yield* wait(s,2.5,Math.random()<.3?'wave':null)}return true}
+function* maybeFest(s){if(!festOn()||s.festD===dayN()||s.age<4)return false;const h=hour();if(h<15.5||h>=20)return false;s.festD=dayN();const L=(G.fest.at!=null&&G.b[G.fest.at]&&!G.b[G.fest.at].dead?G.b[G.fest.at]:null)||G.b.find(b=>!b.dead&&b.built&&b.type==='tanzboden')||G.b.find(b=>!b.dead&&b.built&&b.type==='rathaus')||lager(),F=fpR(L),cx=bcx(L)*T,cy=bcy(L)*T,ri=(Math.max(F[0],F[1])/2+.7)*T,ro=ri+3.4*T,dn=dayN(),free=(px,py)=>{const i=tileAt(px,py);return i>=0&&pass(i)&&!water[i]&&!yard[i]&&!door[i]&&!G.s.some(o=>o!==s&&o.fsp&&o.festD===dn&&Math.hypot(o.fsp[0]-px,o.fsp[1]-py)<.45*T)};
+ let pt=null;for(let k=0;k<50&&!pt;k++){const a=Math.random()*6.283,r=ri+Math.sqrt(Math.random())*(ro-ri),px=cx+Math.cos(a)*r,py=cy+Math.sin(a)*r;if(free(px,py))pt=[px,py]}if(!pt)return false;
+ s.fsp=pt;s.act=`geht zum ${G.fest.n}`;const ok=yield* walkPx(s,pt[0],pt[1]);if(!ok){s.fsp=null;return true}
+ while(festOn()&&hour()<20&&hour()>=15){L.useT=Math.max(L.useT||0,G.time+3);s.fun=Math.min(1,(s.fun||0)+.02);
+  if(Math.random()<.18){const a=Math.random()*6.283,px=s.fsp[0]+Math.cos(a)*.6*T,py=s.fsp[1]+Math.sin(a)*.6*T,d=Math.hypot(px-cx,py-cy);if(d>ri*.9&&d<ro+.5*T&&free(px,py)){s.fsp=[px,py];s.tx=null;s.act=`feiert beim ${G.fest.n}`;yield* stepTo(s,px,py)}}
+  s.tx=cx+(Math.random()-.5)*T;s.ty=cy+(Math.random()-.5)*T;const r=Math.random();
+  if(L.type==='tanzboden'&&r<.45){s.act=`tanzt beim ${G.fest.n}`;yield* wait(s,3+Math.random()*2,'dance')}else{s.act=`feiert beim ${G.fest.n}`;yield* wait(s,2.5+Math.random()*2,r<.6?'chat':r<.75?'wave':'cheer')}}
+ s.tx=null;s.fsp=null;return true}
 function checkGoals(){for(const g of GOALS){if(G.goals.includes(g.id))continue;const[a,b]=g.p();if(a>=b){G.goals.push(g.id);g.f();toast(`Ziel erreicht: ${g.n} – ${g.r}`);chron(`Ziel erreicht: ${g.n} (${g.r})`)}}}
 const AGEF=7.5;
 function life(st){const dy=(G.time-G.lastT)/YEAR;G.lastT=G.time;
@@ -1697,6 +1703,8 @@ function animPerson(P,s,t,dt,kid){const R=P.root;
  else if(A==='scythe'){aR=-.9;aL=-.8;aLz=.4;twist=Math.sin(t*3.5+s.ph)*.7;lean=.2}
  else if(A==='crank'){aR=-1.2+Math.sin(t*5)*.35;aRz=Math.cos(t*5)*.25;aL=-.3}
  else if(A==='chat'){aR=-.4+Math.sin(t*3+s.ph)*.25;headY=Math.sin(t*.9+s.ph)*.3}
+ else if(A==='dance'){const d2=Math.sin(t*6+s.ph);lL=d2*.45;lR=-lL;aL=-1.5+d2*.6;aR=-1.5-d2*.6;aLz=.25;aRz=-.25;twist=Math.sin(t*3+s.ph)*.55;bob=Math.abs(d2)*.04}
+ else if(A==='cheer'){aR=-2.3+Math.sin(t*4+s.ph)*.2;aL=-.3;headY=Math.sin(t*.8+s.ph)*.2}
  P.lc=sw;
  if(A==='play'){bob+=Math.abs(Math.sin(t*7+s.ph))*.1;aL=aR=-2.6+Math.sin(t*7)*.3}
  else if(A==='sit'){lL=lR=-1.45;aL=aR=-.35;bob=-.13;headY=Math.sin(t*.4+s.ph)*.4}
