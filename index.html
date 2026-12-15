@@ -222,7 +222,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 189</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 190</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -1144,12 +1144,12 @@ function applySeason(t,dt){const v=seasonV();if(!v)return;if(leafMat){leafMat.co
  const fo=G.fest&&G.time<G.fest.until;if(fo&&!festG&&lager()){const L=lager(),x=L.x+2.7,z=L.y+3.4,h=hAt(x,z),pa=[P(cyl(.05,.06,2.6,8),'#f4f1ea',0,1.3,0)];for(let k=0;k<8;k++)pa.push(bx(.11,.04,.11,'#3f5f9a',0,.25+k*.3,0,0,k*.4,0));pa.push(P(cyl(.36,.36,.07,12),'#3f7a3a',0,2.2,0),P(cone(.15,.35,8),'#3f7a3a',0,2.75,0));for(let k=0;k<6;k++){const an=k/6*Math.PI*2;pa.push(bx(.03,1.6,.03,k%2?'#b83a2e':'#e0a020',Math.cos(an)*.55,1.4,Math.sin(an)*.55,Math.sin(an)*.35,0,-Math.cos(an)*.35))}festG=mesh(merge(pa));festG.position.set(x,h,z);world.add(festG)}
  if(festG)festG.visible=!!fo}
 let paveM=null,paveS=null,paveSig='';const stoneGeo=(()=>{const g=new TH.CylinderGeometry(.096,.099,.014,6);g.translate(0,.007,0);return g})();
-function paveUpd(){let n=0,sg=0;for(let i=0;i<N;i++)if(pave[i]){n++;sg=(sg*31+i)%1000003}const sig=n+':'+sg;if(sig===paveSig)return;paveSig=sig;decoDirty=true;
+function paveUpd(){let n=0,sg=0;for(let i=0;i<N;i++)if(pave[i]){n++;sg=(sg*31+i)%1000003}const tO=i=>occ[i]&&G.b[occ[i]-1]&&TOWN[G.b[occ[i]-1].type]&&G.b[occ[i]-1].built;let tc=0;for(const b of G.b)if(!b.dead&&TOWN[b.type]&&b.built)tc=(tc*17+b.ix+1)%1000003;const sig=n+':'+sg+':'+tc;if(sig===paveSig)return;paveSig=sig;decoDirty=true;
  for(const m of[paveM,paveS])if(m){world.remove(m);if(m.isInstancedMesh)m.dispose();else m.geometry.dispose()}paveM=paveS=null;if(!n)return;
- const nbp=(x,z)=>x>=0&&z>=0&&x<W&&z<H&&pave[z*W+x]===1,FD=.4,RW=.58;
+ const nbp=(x,z)=>x>=0&&z>=0&&x<W&&z<H&&(pave[z*W+x]===1||tO(z*W+x)),FD=.4,RW=.58;
  const segOf=(x,z)=>{const L=[];for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){const ax=x+dx,az=z+dz;if(!nbp(ax,az))continue;let any=false;for(const[ex,ez]of[[1,0],[0,1],[1,1],[-1,1]]){if(nbp(ax+ex,az+ez)){L.push([ax+.5,az+.5,ax+ex+.5,az+ez+.5]);any=true}}if(!any&&!nbp(ax-1,az)&&!nbp(ax,az-1)&&!nbp(ax-1,az-1)&&!nbp(ax+1,az-1))L.push([ax+.5,az+.5,ax+.5,az+.5])}return L};
  const dseg=(px,pz,q)=>{const vx=q[2]-q[0],vz=q[3]-q[1],l2=vx*vx+vz*vz;let t=l2?((px-q[0])*vx+(pz-q[1])*vz)/l2:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-q[0]-vx*t,pz-q[1]-vz*t)};
- const cand=new Set();for(let i=0;i<N;i++)if(pave[i]){const x=i%W,z=i/W|0;for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const ax=x+dx,az=z+dz;if(ax<0||az<0||ax>=W||az>=H)continue;const j=az*W+ax;if(pave[j]||!water[j])cand.add(j)}}
+ const cand=new Set();for(let i=0;i<N;i++)if(pave[i]){const x=i%W,z=i/W|0;for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const ax=x+dx,az=z+dz;if(ax<0||az<0||ax>=W||az>=H)continue;const j=az*W+ax;if((pave[j]||!water[j])&&!tO(j))cand.add(j)}}
  const SEG=new Map();for(const i of cand)SEG.set(i,segOf(i%W,i/W|0));
  const fade=(i,u,w)=>{const x=i%W,z=i/W|0,px=x+u,pz=z+w;let d=9;for(const q of SEG.get(i)){const e=dseg(px,pz,q);if(e<d)d=e}return Math.max(0,Math.min(1,(RW-d)/FD))};
  const P=[],C=[],I=[];let v=0;const S=4;
@@ -1159,9 +1159,9 @@ function paveUpd(){let n=0,sg=0;for(let i=0;i<N;i++)if(pave[i]){n++;sg=(sg*31+i)
   for(let a=0;a<S;a++)for(let b=0;b<S;b++){const q=b0+a*(S+1)+b;I.push(q,q+S+1,q+S+2,q,q+S+2,q+1)}}
  const g=new TH.BufferGeometry();g.setAttribute('position',new TH.Float32BufferAttribute(P,3));g.setAttribute('color',new TH.Float32BufferAttribute(C,4));g.setIndex(I);g.computeVertexNormals();
  paveM=new TH.Mesh(g,new TH.MeshLambertMaterial({vertexColors:true,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));paveM.renderOrder=1;paveM.receiveShadow=true;paveM.raycast=()=>{};world.add(paveM);
- const ST=new TH.InstancedMesh(stoneGeo,new TH.MeshLambertMaterial({color:0xffffff,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),cand.size*25),m4=new TH.Matrix4(),q=new TH.Quaternion(),e=new TH.Euler(),vp=new TH.Vector3(),sc=new TH.Vector3(),col=new TH.Color();let k=0;
+ const ST=new TH.InstancedMesh(stoneGeo,new TH.MeshLambertMaterial({color:0xffffff,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),cand.size*64),m4=new TH.Matrix4(),q=new TH.Quaternion(),e=new TH.Euler(),vp=new TH.Vector3(),sc=new TH.Vector3(),col=new TH.Color();let k=0;
  for(const i of cand){const x=i%W,z=i/W|0,r=rngF(i*7+3);
-  for(let a=0;a<5;a++)for(let b=0;b<5;b++){const u=(b+.5+(a%2?.25:-.25))/5,w=(a+.5)/5;if(u<0||u>1)continue;const f=fade(i,u,w),rv=r();if(f<=0||rv>f*1.15-.08)continue;const s=(.68+.32*Math.min(1,f))*(.97+r()*.03),px=x+u,pz=z+w;
+  for(let a=0;a<8;a++)for(let b=0;b<8;b++){const u=(b+.5+(a%2?.25:-.25))/8,w=(a+.5)/8;if(u<0||u>1)continue;const f=fade(i,u,w),rv=r();if(f<=0||rv>f*1.15-.08)continue;const s=(.68+.32*Math.min(1,f))*(.6+r()*.04),px=x+u,pz=z+w;
    m4.compose(vp.set(px,hAt(px,pz)+.012,pz),q.setFromEuler(e.set(0,Math.PI/6,0)),sc.set(s,1,s));ST.setMatrixAt(k,m4);ST.setColorAt(k,col.setHSL(.07+r()*.05,.1+r()*.08,.4+r()*.13));k++}}
  ST.count=k;ST.castShadow=false;ST.receiveShadow=true;ST.raycast=()=>{};ST.instanceMatrix.needsUpdate=true;world.add(ST);paveS=ST}
 let planM=null;const planGeo=(()=>{const g=new TH.PlaneGeometry(.84,.84);g.rotateX(-Math.PI/2);return g})(),PLC=[new TH.Color('#d8b46a'),new TH.Color('#ffd54a'),new TH.Color('#ff4b3a')];
@@ -1734,7 +1734,7 @@ function plots(){PLOTD=false;for(const[b,m]of bm){if(m.plot){bG.remove(m.plot);m
  m.pa=anl.map(q=>{const A=ANI[q.key],o=new TH.Group(),pv=new TH.Group(),mm=mesh(merge(A.p(rngF(q.sd))),vc,true,.008);mm.raycast=()=>{};o.position.set(q.x,q.y,q.z);o.rotation.y=-q.ry;pv.position.set(...A.pv);pv.add(mm);o.add(pv);pm.add(o);return{o,pv,A,ph:(q.sd%97)/15}});if(m.pg==null)m.pg=b.bt!=null&&G.time-b.bt<60?0:1;if(m.pg<1)pm.scale.set(1,.02+.98*(1-Math.pow(1-m.pg,3)),1)}}
 function graves(b){const m=bm.get(b);if(!m)return;if(!m.gr){m.gr=new TH.Group();m.g.add(m.gr)}m.gr.clear();for(let k=0;k<Math.min(b.graves||0,12);k++){const g=mesh(graveGeo,vc,true,.01);g.position.set(-.6+(k%4)*.4,0,-.35+Math.floor(k/4)*.42);m.gr.add(g)}}
 function rebuild(b){const m=bm.get(b);if(!m)return;bG.remove(m.g);if(m.boats)for(const bt of m.boats)bG.remove(bt);if(m.plot)bG.remove(m.plot);PLOTD=true;if(m.ss)bG.remove(m.ss);if(m.sc)bG.remove(m.sc,m.pile);if(m.usc)bG.remove(m.usc);bm.delete(b);addB(b);if(b.graves)graves(b)}
-function addB(b){const m=model(b.type,b.lvl??1,bigF(fpOf(b)),(b.x*7919+b.y*104729)%99991+1),y=hAt(bcx(b),bcy(b));m.g.position.set(bcx(b),y,bcy(b));if(b.type==='badestelle')V.terrDirty=true;if(b.type==='bootssteg'||b.type==='badestelle'){const jp=jettyParts(b,y);if(jp.length)m.g.add(mesh(merge(jp)))}if(m.anim&&m.anim.boat){m.boats=['boat','boat1','boat2'].map(k=>m.anim[k]).filter(Boolean);for(const bt of m.boats){m.g.remove(bt);bG.add(bt);bt.visible=false;bt.position.set(0,-.12,0);noShadow(bt,.42,.2)}m.bsA=[]}m.g.rotation.y=RTH[b.r|0];m.st.userData.b=b;bG.add(m.g);m.y=y;
+function addB(b){const m=model(b.type,b.lvl??1,bigF(fpOf(b)),(b.x*7919+b.y*104729)%99991+1),y=hAt(bcx(b),bcy(b));m.g.position.set(bcx(b),y,bcy(b));if(b.type==='badestelle'||TOWN[b.type])V.terrDirty=true;if(b.type==='bootssteg'||b.type==='badestelle'){const jp=jettyParts(b,y);if(jp.length)m.g.add(mesh(merge(jp)))}if(m.anim&&m.anim.boat){m.boats=['boat','boat1','boat2'].map(k=>m.anim[k]).filter(Boolean);for(const bt of m.boats){m.g.remove(bt);bG.add(bt);bt.visible=false;bt.position.set(0,-.12,0);noShadow(bt,.42,.2)}m.bsA=[]}m.g.rotation.y=RTH[b.r|0];m.st.userData.b=b;bG.add(m.g);m.y=y;
  if(!b.built){m.sc=mesh(scaffoldGeo);m.sc.position.copy(m.g.position);m.sc.rotation.y=RTH[b.r|0];bG.add(m.sc);m.pile=new TH.Group();{const[a,c]=rxz(b.r|0,.75,.95);m.pile.position.set(bcx(b)+a,y,bcy(b)+c)}bG.add(m.pile);
   m.g.updateMatrixWorld(true);const bb=new TH.Box3();m.g.traverse(o=>{if(o.isMesh&&!o.userData.ol){o.geometry.computeBoundingBox();bb.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld))}});
   const pl=new TH.Plane(new TH.Vector3(0,-1,0),y);m.cut={pl,y0:Math.max(y,bb.min.y),y1:bb.max.y};
@@ -1745,7 +1745,7 @@ function addB(b){const m=model(b.type,b.lvl??1,bigF(fpOf(b)),(b.x*7919+b.y*10472
 function cutUpd(b,m){if(!m.cut)return;const p=Math.min(1,Math.max(0,b.prog)),f=p<.12?p/.12*.12:p;m.cut.pl.constant=m.cut.y0+.04+(m.cut.y1-m.cut.y0)*f+(p>=1?.5:0)}
 function unCut(m){if(!m.cut)return;{const bks=[];m.g.traverse(o=>{if(o.userData.bk)bks.push(o)});for(const o of bks){o.parent.remove(o);o.material.dispose()}}m.g.traverse(o=>{if(o.isMesh&&o.userData.vis0!==undefined){o.visible=o.userData.vis0;delete o.userData.vis0}if(o.isMesh&&o.userData.rs0!==undefined){o.receiveShadow=o.userData.rs0;delete o.userData.rs0}if(o.isMesh&&o.userData.mat0){o.material.dispose();o.material=o.userData.mat0;delete o.userData.mat0}});m.cut=null;if(m.ss){bG.remove(m.ss);m.ss.material.dispose();m.ss=null}if(m.sign)m.sign.visible=SIGNS_ON}
 function builtB(b){PLOTD=true;const m=bm.get(b);if(!m)return;if(m.sc){bG.remove(m.sc,m.pile);m.sc=null}unCut(m);chips(bcx(b),m.y+.4,bcy(b),'#c9a26b',20);syncAnimals()}
-function delB(b){const m=bm.get(b);if(!m)return;bG.remove(m.g);if(m.boats)for(const bt of m.boats)bG.remove(bt);if(b.type==='badestelle')V.terrDirty=true;if(m.plot)bG.remove(m.plot);PLOTD=true;if(m.ss)bG.remove(m.ss);if(m.sc)bG.remove(m.sc,m.pile);if(m.usc)bG.remove(m.usc);bm.delete(b);chips(bcx(b),m.y+.4,bcy(b),'#9a8a6a',24);syncAnimals();decoDirty=true;V.terrDirty=true}
+function delB(b){const m=bm.get(b);if(!m)return;bG.remove(m.g);if(m.boats)for(const bt of m.boats)bG.remove(bt);if(b.type==='badestelle'||TOWN[b.type])V.terrDirty=true;if(m.plot)bG.remove(m.plot);PLOTD=true;if(m.ss)bG.remove(m.ss);if(m.sc)bG.remove(m.sc,m.pile);if(m.usc)bG.remove(m.usc);bm.delete(b);chips(bcx(b),m.y+.4,bcy(b),'#9a8a6a',24);syncAnimals();decoDirty=true;V.terrDirty=true}
 const pm=new Map();
 function addS(s){pm.set(s,mkPerson(s))}
 function delS(s){const p=pm.get(s);if(!p)return;people.remove(p.root);if(p.wag)p.wag.parent&&p.wag.parent.remove(p.wag);if(p.cart)p.cart.parent&&p.cart.parent.remove(p.cart);if(p.fl)scene.remove(p.fl,p.bob);pm.delete(s)}
