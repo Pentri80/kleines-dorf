@@ -227,7 +227,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 212</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 213</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -840,7 +840,7 @@ function load(key='kleinesdorf1'){let d;try{d=JSON.parse(localStorage.getItem(ke
  else for(let k=0;k<(d.pop||10);k++)mkS(...P(),{f:k%2===0});
  for(const b of G.b)if(!b.dead&&b.built&&(b.type==='markt'||b.type==='jahrmarkt')&&fpOf(b)[0]>=4)marketGround(b);for(const b of G.b)if(!b.dead&&b.built&&b.type==='kirche')churchGround(b);pasCheck();
  setTimeout(()=>{try{doorTurn()}catch(e){console.error(e)}try{jamCheck()}catch(e){console.error(e)}try{shoreClear()}catch(e){console.error(e)}},4000);
- V.center(lager());return true}
+ V.center(G.b.find(b=>!b.dead&&b.built&&b.type==='rathaus')||lager());return true}
 function die(s){const i=G.s.indexOf(s);if(i<0)return;if(s.ri!=null)resv[s.ri]=0;G.s.splice(i,1);for(const b of G.b){if(b.worker===s)b.worker=null;if(b.builder===s)b.builder=null}
  if(s.partner&&s.partner.partner===s)s.partner.partner=null;if(G.selS===s){G.selS=null}if(G.follow===s)G.follow=null;G.died=s.name;V.delS(s);const fh=G.b.find(b=>!b.dead&&b.built&&b.type==='friedhof');if(fh){fh.graves=(fh.graves||0)+1;fh.gn=(fh.gn||[]).concat(`${s.name} (${Math.floor(s.age)})`).slice(-40);V.graves(fh)}toast(`${s.name} ist mit ${Math.floor(s.age)} Jahren gestorben`+(fh?' – beigesetzt auf dem Friedhof':''));chron(`${s.name} ist mit ${Math.floor(s.age)} Jahren gestorben`,fh||s)}
 const dayN=()=>Math.floor(G.time/DAY)+1;
