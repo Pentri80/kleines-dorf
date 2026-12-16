@@ -227,7 +227,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 208</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 209</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -530,11 +530,11 @@ const JOBS={
  *holz(s,b){yield* enter(s,b);if((b.out.Holz||0)>=3)return yield* selfDeliver(s,b,'Holz');
   const ic=nearest(b,tilesNear(b,44,i=>clr[i]&&tree[i]>0&&!resv[i])),i=ic>=0?ic:nearest(b,tilesNear(b,26,i=>tree[i]>=1&&!resv[i]));if(i<0){b.note='Keine großen Bäume mehr – Förster bauen';s.act='findet keinen Baum';return false}
   b.note='';return yield* gather(s,b,i,5,'chop','Holz',i=>{if(tree[i]>0){const big=tree[i]>=1;tree[i]=0;clr[i]=0;PLD=true;V.fall(i);return big}clr[i]=0;return false},ic>=0?['geht zur Rodung','rodet für '+(rplan[i]?'die Straße':'die Mauer'),'trägt den Stamm heim']:['geht zum Baum','fällt einen Baum','trägt den Stamm heim'])},
- *foerster(s,b){yield* enter(s,b);let l=tilesNear(b,11,freeT);if(!l.length){b.note='Kein Platz zum Pflanzen im Kreis';s.act='findet keinen Platz';return false}b.note='';
+ *foerster(s,b){yield* enter(s,b);const nbT=j=>{const x=j%W,y=j/W|0;let n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<W&&yy<H&&tree[yy*W+xx]>0)n++}return n},okP=j=>freeT(j)&&nbT(j)<=4&&hR(j,21)<.72;let l=tilesNear(b,11,okP);if(!l.length){b.note='';s.act=rnd(['pflegt den Wald – er ist schon dicht','schneidet junge Bäume frei','sammelt Bruchholz im Wald']);yield* wait(s,8);return true}b.note='';
   let i=l[Math.random()*l.length|0];
   for(let k=0;k<3&&i>=0;k++){rsv(s,i);s.act=k?'geht zum nächsten Pflanzloch':'geht in den Wald';const ok=yield* walkTile(s,i);if(!ok){unrsv(s,i);break}
    [s.tx,s.ty]=ctr(i);s.act='pflanzt einen Baum ('+(k+1)+'/3)';yield* wait(s,2.4*hs(s),'dig');s.tx=null;unrsv(s,i);if(freeT(i))tree[i]=.05;
-   const ix=i%W,iy=i/W|0;l=tilesNear(b,11,j=>freeT(j)&&Math.hypot(j%W-ix,(j/W|0)-iy)<=2.3&&Math.hypot(j%W-ix,(j/W|0)-iy)>=1);i=l.length?l[Math.random()*l.length|0]:-1}
+   const ix=i%W,iy=i/W|0;l=tilesNear(b,11,j=>okP(j)&&Math.hypot(j%W-ix,(j/W|0)-iy)<=2.6&&Math.hypot(j%W-ix,(j/W|0)-iy)>=1.4);i=l.length?l[Math.random()*l.length|0]:-1}
   s.act='geht heim';yield* enter(s,b);s.act='trinkt einen Schluck';yield* wait(s,1.5);return true},
  *erzmine(s,b){yield* enter(s,b);if((b.out.Erz||0)>=3)return yield* selfDeliver(s,b,'Erz');
   const i=nearest(b,tilesNear(b,30,i=>ore[i]>0&&!resv[i]));if(i<0){b.note='Keine Erzader in der Gegend – ein Geologe findet neue';s.act='findet kein Erz';return false}
@@ -910,6 +910,7 @@ function checkTier(){initTier();checkRank();const nx=TIERS[G.tier+1];if(!nx||!nx
 const festOn=()=>G.fest&&G.time<G.fest.until;
 function fieldsUnder(x,y,r,t){const q={x,y,r:r||0,t},R=fpR(q),out=new Set();for(let dy=-1;dy<=R[1];dy++)for(let dx=-1;dx<=R[0];dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;const i=yy*W+xx;if(field[i]>=0){const pl=plotOf(i);if(pl)out.add(pl[0])}}for(const i of[doorT(q),frontT(q)])if(i>=0&&field[i]>=0){const pl=plotOf(i);if(pl)out.add(pl[0])}return[...out]}
 function dropFields(x,y,r,t){const L=fieldsUnder(x,y,r,t);for(const a of L){const pl=plotOf(a);if(pl)for(const j of pl){field[j]=-1;fieldG[j]=0;fOwn[j]=0}}if(L.length){FOGD=true;chron(`${L.length>1?L.length+' Äcker werden':'Ein Acker wird'} für einen Neubau aufgegeben – der Bauer legt anderswo neue an`)}}
+const hR=(i,k)=>{const v=Math.sin(i*12.9898+k*78.233)*43758.5453;return v-Math.floor(v)};
 let PASD=true;const PS=4;
 function pasOk(i){return i>=0&&i<N&&!!seen[i]&&!water[i]&&!isMt(i)&&!occ[i]&&!door[i]&&!dfront[i]&&!yard[i]&&field[i]<0&&!rock[i]&&!ore[i]&&!pave[i]&&!rplan[i]&&!wl[i]&&!wq[i]&&!pas[i]&&!PLZ[i]&&!(tree[i]>0)&&!clr[i]&&wear[i]<120&&!poiAt(i%W,i/W|0)}
 function pasFind(b){const cx=bcx(b),cy=bcy(b),own=b.ix+1;let best=-1,bs=1e9;for(let y=Math.floor(cy-13);y<=cy+10;y++)for(let x=Math.floor(cx-13);x<=cx+10;x++){if(x<1||y<1||x+PS>=W-1||y+PS>=H-1)continue;const d=Math.hypot(x+PS/2-cx,y+PS/2-cy);if(d<3||d>12)continue;let ok=true;for(let dy=0;dy<PS&&ok;dy++)for(let dx=0;dx<PS&&ok;dx++)if(!pasOk((y+dy)*W+x+dx))ok=false;if(!ok)continue;
@@ -1156,12 +1157,12 @@ function buildWorld(seed){
  {const E=14,fw=W+2*E,fh=H+2*E;fogGeo=new TH.PlaneGeometry(fw,fh,fw,fh);fogGeo.rotateX(-Math.PI/2);fogGeo.translate(W/2,0,H/2);const fp=fogGeo.attributes.position,fr2=rngF(seed+55);fogN=new Float32Array(fp.count);for(let k=0;k<fp.count;k++){const x=fp.getX(k),z=fp.getZ(k),inside=x>=0&&x<=W&&z>=0&&z<=H,h=inside?hAt(x,z):V.oh(x,z);fp.setY(k,Math.max(h,-.1)+.42+fr2()*.08);fogN[k]=fr2()}
   fogGeo.setAttribute('color',new TH.BufferAttribute(new Float32Array(fp.count*4),4));fogM=new TH.Mesh(fogGeo,new TH.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false}));fogM.renderOrder=3;fogM.raycast=()=>{};window.__fogM=fogM;world.add(fogM);FOGD=true}
  const mkI=(geo,n,mat,shadow)=>{const m=new TH.InstancedMesh(geo,mat||white,n);m.castShadow=shadow;m.receiveShadow=true;for(let k=0;k<n;k++){m.setMatrixAt(k,m4.makeScale(0,0,0));m.setColorAt(k,col.set(0xffffff))}world.add(m);return m};
- inst={trunk:mkI(cyl(.06,.1,.6,6).clone().translate(0,.3,0),N,0,true),leafA:mkI(ico(.42,2),N,0,true),leafB:mkI(ico(.28,1),N,0,true),conA:mkI(cone(.42,.7,7),N,0,true),conB:mkI(cone(.33,.6,7),N,0,true),conC:mkI(cone(.22,.5,7),N,0,true),
+ inst={trunk:mkI(cyl(.06,.1,.6,6).clone().translate(0,.3,0),N,0,true),leafA:mkI(ico(.42,2),N,0,true),leafB:mkI(ico(.28,1),N,0,true),leafC:mkI(ico(.32,1),N,0,true),conA:mkI(cone(.42,.7,7),N,0,true),conB:mkI(cone(.33,.6,7),N,0,true),conC:mkI(cone(.22,.5,7),N,0,true),
   oreA:mkI(dod(.34),N,0,true),oreB:mkI(sph(.05,6,4),N,0,false),rockA:mkI(dod(.32),N,0,true),rockB:mkI(dod(.18),N,0,true),crop:mkI(merge((()=>{const a=[];for(let i=0;i<5;i++)for(let j=0;j<5;j++){const x=-.4+i*.2,z=-.4+j*.2;a.push(bx(.03,.2,.03,'#fff',x,.1,z));a.push(P(sph(.032,5,4),'#fff',x,.22,z,1,1.7,1))}return a})()),N,0,false),
   tuft:mkI(cone(.05,.16,4),4500,0,false),flower:mkI(sph(.035,5,4),1300,0,false),stump:mkI(cyl(.1,.12,.12,7),N,0,true)};
  for(const k in inst)inst[k].material=white;
- leafMat=new TH.MeshToonMaterial({color:0xffffff,gradientMap:grad});conMat=new TH.MeshToonMaterial({color:0xffffff,gradientMap:grad});inst.leafA.material=inst.leafB.material=leafMat;inst.conA.material=inst.conB.material=inst.conC.material=conMat;
- for(const[k,th]of[['leafA',.03],['leafB',.03],['conA',.03],['conB',.03],['conC',.03],['trunk',.02],['rockA',.025],['oreA',.025],['rockB',.025],['stump',.02]]){const I=inst[k],o=new TH.InstancedMesh(smooth(I.geometry),olMat(th),N);o.instanceMatrix=I.instanceMatrix;o.frustumCulled=false;I.ol=o;world.add(o)}
+ leafMat=new TH.MeshToonMaterial({color:0xffffff,gradientMap:grad});conMat=new TH.MeshToonMaterial({color:0xffffff,gradientMap:grad});inst.leafA.material=inst.leafB.material=inst.leafC.material=leafMat;inst.conA.material=inst.conB.material=inst.conC.material=conMat;
+ for(const[k,th]of[['leafA',.03],['leafB',.03],['leafC',.03],['conA',.03],['conB',.03],['conC',.03],['trunk',.02],['rockA',.025],['oreA',.025],['rockB',.025],['stump',.02]]){const I=inst[k],o=new TH.InstancedMesh(smooth(I.geometry),olMat(th),N);o.instanceMatrix=I.instanceMatrix;o.frustumCulled=false;I.ol=o;world.add(o)}
  for(const k in inst)inst[k].frustumCulled=false;
  const rr=rngF(seed+9);V.tuft=[];for(let k=0;k<4500;k++){const x=rr()*W,z=rr()*H;V.tuft.push([x,z,rr()]);}
  V.flower=[];for(let k=0;k<1300;k++){const x=rr()*W,z=rr()*H;V.flower.push([x,z,rnd(['#fff6d8','#f7d64a','#b48ae0','#f08a8a','#ffffff'])])}
@@ -1192,11 +1193,25 @@ function poiMeshes(){if(poiG){world.remove(poiG)}poiG=new TH.Group();world.add(p
   else if(q.t==='beeren'){for(let k=0;k<6;k++){const x=(r()-.5)*2,z=(r()-.5)*2;a.push(P(sph(.2,6,5),'#3f7a35',x,.15,z));for(let j=0;j<4;j++)a.push(P(sph(.04,4,3),j%2?'#5a2a6a':'#b8263a',x+(r()-.5)*.3,.25,z+(r()-.5)*.3))}}
   else{for(let k=0;k<8;k++){const an=k/8*6.28;a.push(bx(.18,.55+r()*.25,.14,'#8d8a84',Math.cos(an)*.9,.3,Math.sin(an)*.9,0,an,0))}a.push(bx(.5,.12,.3,'#7d7a74',0,.06,0))}
   const m=mesh(merge(a),vc,true,.012);m.position.set(q.x+.5,hAt(q.x+.5,q.y+.5),q.y+.5);m.raycast=()=>{};poiG.add(m)}}
+let conP=null;
+function mkConP(){conP=new Float32Array(N);const C=11,gw=Math.ceil(W/C)+2,gh=Math.ceil(H/C)+2,gv=new Float32Array(gw*gh);for(let k=0;k<gv.length;k++)gv[k]=hR(k+(G.seed||7)*131,1);const sm=t=>t*t*(3-2*t);
+ for(let i=0;i<N;i++){const x=(i%W)/C,y=(i/W|0)/C,x0=Math.floor(x),y0=Math.floor(y),fx=sm(x-x0),fy=sm(y-y0),v=(a,b)=>gv[b*gw+a],n=(v(x0,y0)*(1-fx)+v(x0+1,y0)*fx)*(1-fy)+(v(x0,y0+1)*(1-fx)+v(x0+1,y0+1)*fx)*fy;let mt=0;const xx=i%W,yy=i/W|0;for(let r=1;r<=6&&!mt;r++)for(const[dx,dy]of[[r,0],[-r,0],[0,r],[0,-r]]){const ax=xx+dx,ay=yy+dy;if(ax>=0&&ay>=0&&ax<W&&ay<H&&isMt(ay*W+ax)){mt=1-(r-1)/6;break}}conP[i]=Math.min(1,Math.max(0,(n-.38)*1.9+mt*.6+(isMt(i)?.5:0)))}}
+function treeSp(i){if(!conP)mkConP();const r=hR(i,2);if(r<conP[i]){const q=hR(i,12);return q<.55?2:q<.75?3:4}return hR(i,13)<.28?1:0}
 function updDeco(){const I=inst,K={},put=(k,c)=>{const n=K[k]||0;I[k].setMatrixAt(n,m4);if(c)I[k].setColorAt(n,c);K[k]=n+1};
- for(let i=0;i<N;i++){if(!seen[i])continue;const x=i%W+.5,z=(i/W|0)+.5,[jx,jz]=jit(i),px=x+jx*.35,pz=z+jz*.35,t=tree[i],hid=V.falling.has(i);if(!(t>0&&!hid)&&!stumpT[i]&&!ore[i]&&!rock[i]&&!(field[i]>0))continue;const h=hAt(px,pz),con=i%3===0;
-  if(t>0&&!hid){const s=1.35*(.32+.68*Math.min(1,t)),ry=(i%17)*.37;m4.compose(v3.set(px,h,pz),q4.setFromEuler(eu.set(0,ry,0)),sc3.set(s,s*(1+(i%5)*.06),s));put('trunk',col.set(con?'#5a3a22':'#6b4423'));
-   if(con){for(const[k,y]of[['conA',.55],['conB',.88],['conC',1.15]]){m4.compose(v3.set(px,h+y*s,pz),q4,sc3.set(s,s,s));put(k,col.setHSL(.33+(i%7)*.008,.5,.2+(k==='conC'?.06:k==='conB'?.03:0)))}}
-   else{m4.compose(v3.set(px,h+.82*s,pz),q4,sc3.set(s,s*.9,s));put('leafA',col.setHSL(.27+(i%9)*.012,.5,.27+(i%4)*.02));m4.compose(v3.set(px-.1*s,h+1.12*s,pz+.08*s),q4,sc3.set(s,s,s));put('leafB',col.setHSL(.26,.5,.36))}}
+ for(let i=0;i<N;i++){if(!seen[i])continue;const x=i%W+.5,z=(i/W|0)+.5,[jx,jz]=jit(i),t=tree[i],px=x+jx*(t>0?.8:.35),pz=z+jz*(t>0?.8:.35),hid=V.falling.has(i);if(!(t>0&&!hid)&&!stumpT[i]&&!ore[i]&&!rock[i]&&!(field[i]>0))continue;const h=hAt(px,pz);
+  if(t>0&&!hid){const sp=treeSp(i),g=Math.min(1,t),sv=.82+hR(i,3)*.42,s=1.35*(.32+.68*g)*sv,ry=hR(i,4)*6.283,lean=(hR(i,5)-.5)*.08;q4.setFromEuler(eu.set(lean,ry,lean*.6));
+   if(sp===0){m4.compose(v3.set(px,h,pz),q4,sc3.set(s*1.15,s*(.95+hR(i,6)*.2),s*1.15));put('trunk',col.set(hR(i,7)<.5?'#6b4423':'#5e3d22'));const hu=.25+hR(i,8)*.05,lu=.25+hR(i,9)*.06,cw=1+hR(i,10)*.25;
+    m4.compose(v3.set(px,h+.86*s,pz),q4,sc3.set(s*cw*1.08,s*.92,s*cw*1.08));put('leafA',col.setHSL(hu,.5,lu));const a1=hR(i,11)*6.283;
+    m4.compose(v3.set(px+Math.cos(a1)*.22*s,h+1.05*s,pz+Math.sin(a1)*.22*s),q4,sc3.set(s*1.05,s,s*1.05));put('leafB',col.setHSL(hu+.01,.5,lu+.07));
+    m4.compose(v3.set(px-Math.cos(a1)*.24*s,h+.98*s,pz-Math.sin(a1)*.2*s),q4,sc3.set(s*.95,s*.85,s*.95));put('leafC',col.setHSL(hu-.01,.48,lu+.03))}
+   else if(sp===1){m4.compose(v3.set(px,h,pz),q4,sc3.set(s*.7,s*1.5,s*.7));put('trunk',col.set('#e6e1d3'));const lu=.33+hR(i,9)*.06;
+    m4.compose(v3.set(px,h+1.08*s,pz),q4,sc3.set(s*.62,s*1.2,s*.62));put('leafA',col.setHSL(.22+hR(i,8)*.03,.55,lu));m4.compose(v3.set(px+.08*s,h+1.42*s,pz-.05*s),q4,sc3.set(s*.7,s*.9,s*.7));put('leafC',col.setHSL(.21,.55,lu+.06))}
+   else if(sp===2){const hy=1+hR(i,6)*.3,w=.82+hR(i,10)*.12;m4.compose(v3.set(px,h,pz),q4,sc3.set(s,s*hy,s));put('trunk',col.set('#4e3420'));
+    for(const[k,y,f]of[['conA',.5,1],['conB',.86,.95],['conC',1.18,.9]]){m4.compose(v3.set(px,h+y*s*hy,pz),q4,sc3.set(s*w*f,s*hy*.95,s*w*f));put(k,col.setHSL(.34+hR(i,8)*.03,.48,.19+(k==='conC'?.06:k==='conB'?.03:0)))}}
+   else if(sp===3){const w=1.15+hR(i,10)*.15;m4.compose(v3.set(px,h,pz),q4,sc3.set(s*1.1,s,s*1.1));put('trunk',col.set('#4a3220'));
+    for(const[k,y]of[['conA',.45],['conB',.78],['conC',1.06]]){m4.compose(v3.set(px,h+y*s,pz),q4,sc3.set(s*w,s,s*w));put(k,col.setHSL(.42+hR(i,8)*.03,.38,.16+(k==='conC'?.05:k==='conB'?.025:0)))}}
+   else{const hy=1.7+hR(i,6)*.4;m4.compose(v3.set(px,h,pz),q4,sc3.set(s*.85,s*hy,s*.85));put('trunk',col.set('#8a5634'));const a1=hR(i,11)*6.283;
+    m4.compose(v3.set(px,h+(.6*hy+.38)*s,pz),q4,sc3.set(s*1.25,s*.5,s*1.25));put('conB',col.setHSL(.31+hR(i,8)*.03,.45,.22));m4.compose(v3.set(px+Math.cos(a1)*.18*s,h+(.6*hy+.62)*s,pz+Math.sin(a1)*.18*s),q4,sc3.set(s*1.2,s*.55,s*1.2));put('conC',col.setHSL(.32,.45,.27))}}
   if(stumpT[i]>0){m4.compose(v3.set(px,h+.04,pz),q4,sc3.set(1,1,1));put('stump',col.set('#8a6a44'))}
   if(ore[i]){const s=.6+.5*Math.min(1,ore[i]/20);m4.compose(v3.set(x,h+.08,z),q4.setFromEuler(eu.set(.2,i*.7,.1)),sc3.set(s*1.15,s*.85,s));put('oreA',col.set(i%2?'#7a4a32':'#6b3f2c'));m4.compose(v3.set(x+.12*s,h+.3*s,z+.18*s),q4,sc3.set(1,1,1));put('oreB',col.set('#e2b23a'))}
   if(rock[i]){const s=.55+.5*rock[i]/7;m4.compose(v3.set(x,h+.05,z),q4.setFromEuler(eu.set(.3,i,.2)),sc3.set(s*1.2,s*.8,s));put('rockA',col.setHSL(.58,.04,.48+(i%5)*.03));m4.compose(v3.set(x+.25*s,h+.02,z+.18*s),q4.setFromEuler(eu.set(i,.4,0)),sc3.set(s,s*.7,s));put('rockB',col.setHSL(.6,.05,.56))}
@@ -1871,7 +1886,7 @@ const ANI={schaukel:{pv:[0,.62,0],k:'x',a:.45,f:2.1,p:r=>[bx(.008,.42,.008,'#d8d
  bienen:{pv:[0,.3,0],k:'s',a:0,f:2.2,p:r=>{const a=[];for(let k=0;k<6;k++){const an=k*1.05,rr=.22+(k%3)*.08;a.push(P(sph(.016,4,3),k%2?'#2a2010':'#e2b23a',Math.cos(an)*rr,(k%3)*.06,Math.sin(an)*rr))}return a}}};
 const HOUSEI=['obst','obst','nadel','busch','busch','teich','beet','beet','blumen','blumen','bank','huehner','waesche','holz'],WORKI=['holz','fass','kisten','karren','heu','busch','busch','obst'];
 const POOL={bauhuette:['bretter','saegebock','steine'],schule:['schaukel','sandkasten','wippe','bank','obst','blumen'],fischer:['netz','boot','fischgestell','reuse','fass'],jaeger:['fell','zielscheibe','hackklotz','holz'],sammler:['korb','kraeuter','busch','obst'],holz:['hackklotz','holz','saegebock','karren'],foerster:['setzling','setzling','nadel','holz'],saege:['bretter','saegebock','holz','karren'],stein:['steine','steine','karren','kisten'],bauer:['vogelscheuche','heu','huehner','karren'],muehle:['saecke','karren','heu'],baecker:['saecke','holz','kisten','blumen'],scheune:['heu','karren','kisten','fass'],spaeher:['fahne','kisten','holz'],geologe:['steine','kisten','karren'],schmied:['amboss','trog','holz','kisten'],werkzeug:['werkbank','kisten','holz'],brauerei:['fass','hopfen','karren'],schweine:['suhle','trog','heu','suhle','karren'],metzger:['hackklotz','fass','kisten','holz'],gasthaus:['biergarten','biergarten','fass','blumen'],imker:['bienen','bienen','blumen','blumen'],schaefer:['wolle','trog','heu'],weber:['stoff','wolle','korb'],heiler:['kraeuter','kraeuter','blumen','teich'],kirche:['bank','blumen','obst','nadel']};
-const bigF=F=>F[0]>=4||F[1]>=4,MBB={};window.__mdl={model,bigF,bx,P,PR,merge,mesh,cyl,cone,sph,vc,winMat,outline};function mbb(t,l,big){const k=t+l+(big?'B':'');if(!MBB[k]){const m=model(t,l,big);m.g.updateMatrixWorld(true);const bb=new TH.Box3();m.g.traverseVisible(o=>{if(o.isMesh&&!o.userData.ol){o.geometry.computeBoundingBox();bb.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld))}});MBB[k]=[bb.min.x,bb.min.z,bb.max.x,bb.max.z]}return MBB[k]}
+const bigF=F=>F[0]>=4||F[1]>=4,MBB={};window.__mdl={model,bigF,bx,P,PR,merge,mesh,cyl,cone,sph,vc,winMat,outline,treeSp};function mbb(t,l,big){const k=t+l+(big?'B':'');if(!MBB[k]){const m=model(t,l,big);m.g.updateMatrixWorld(true);const bb=new TH.Box3();m.g.traverseVisible(o=>{if(o.isMesh&&!o.userData.ol){o.geometry.computeBoundingBox();bb.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld))}});MBB[k]=[bb.min.x,bb.min.z,bb.max.x,bb.max.z]}return MBB[k]}
 function bHit(b,x0,z0,x1,z1,m){for(const o of G.b){if(o.dead||Math.abs(o.x-b.x)>6||Math.abs(o.y-b.y)>6)continue;const q0=mbb(o.type,o.lvl??1,bigF(fpOf(o))),p1=rxz(o.r|0,q0[0],q0[1]),p2=rxz(o.r|0,q0[2],q0[3]),q=[Math.min(p1[0],p2[0]),Math.min(p1[1],p2[1]),Math.max(p1[0],p2[0]),Math.max(p1[1],p2[1])],ox=bcx(o),oz=bcy(o);if(x1>ox+q[0]+m&&x0<ox+q[2]-m&&z1>oz+q[1]+m&&z0<oz+q[3]-m)return true}return false}
 function plotGeo(b,anl){const dtt=doorT(b),r=rngF(b.x*7919+b.y*104729+b.type.length*31+7),home=HOME[b.type]||b.type==='schule';
  r();const ft=ftOf(b),parts=[],by=hAt(bcx(b),bcy(b)),tiles=[],EG=FEDGE.get(b.ix);if(EG)for(const[i,k,j]of EG){const x=i%W,y=i/W|0,[ex,ey]=FDIR[k],rot=ex?1:0,cx=x+.5+ex*.5,cz=y+.5+ey*.5;
