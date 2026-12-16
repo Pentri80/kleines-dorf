@@ -227,7 +227,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 210</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 211</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -669,7 +669,7 @@ function goalG(g){const F=G.flL||G.fl,c=F?(F.c[g]||0):0;let t=GBASE[g]||25;if(FO
 function updFull(){G.sn={};for(const x of G.b){if(x.dead)continue;const so=siteOf(x);if(!so)continue;const st=so.o;for(const g in so.cost){const nd=so.cost[g]-((st.have||{})[g]||0)-((st.inb||{})[g]||0);if(nd>0)G.sn[g]=(G.sn[g]||0)+nd}}G.goal={};G.full=G.full||{};for(const g of GOODS){G.goal[g]=goalG(g);let n=G.stock[g];for(const b of G.b)if(!b.dead&&b.built&&!isSt(b))n+=b.out[g]||0;G.amt=G.amt||{};G.amt[g]=n;const c=G.goal[g];if(n>=c)G.full[g]=true;else if(n<c*.75)G.full[g]=false}}
 const siteHold=g=>{const n=G.sn&&G.sn[g];return!!n&&((G.amt?G.amt[g]:G.stock[g])||0)-(G.lres[g]||0)<n};
 const isFull=b=>{const o=B[b.type].out;if(b.type==='holz'&&clrN())return false;if(b.tw&&SHOPG[b.type]&&(b.out[SHOPG[b.type]]||0)<shopK())return false;return!!(o&&o.length&&G.full&&o.every(g=>G.full[g]))},clrN=()=>{const t=G.time|0;if(clrN.t!==t){clrN.t=t;let n=0;for(let i=0;i<N;i++)if(clr[i]&&tree[i]>0){n=1;break}clrN.v=n}return clrN.v};
-const NOROAD={brunnen:1,zierbrunnen:1,denkmal:1};
+const NOROAD={brunnen:1,zierbrunnen:1,denkmal:1,bootssteg:1,badestelle:1,angelplatz:1};
 const beach=new Uint8Array(N);
 function beachUpd(){beach.fill(0);for(const b of G.b){if(b.dead||b.type!=='badestelle')continue;const F=fpOf(b);
   {const cx=bcx(b),cy=bcy(b),r0=Math.max(F[0],F[1])/2+1,R=r0+6,wd=i=>{const x=i%W,y=i/W|0;let m=9;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<W&&yy<H&&water[yy*W+xx])m=Math.min(m,Math.max(Math.abs(dx),Math.abs(dy)))}return m};
