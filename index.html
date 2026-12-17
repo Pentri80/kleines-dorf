@@ -228,7 +228,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 217</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 218</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -1457,12 +1457,63 @@ function tsWin(a,wins,x,y,z,w,h,fr,sh){a.push(bx(w+.04,h+.04,.02,fr,x,y,z),bx(.0
   for(let k=0;k<ns;k++){const wk=w*(1-k/ns),sh=rh/ns;for(const zz of[d/2-.09]){a.push(bx(wk,sh,.18,col,0,y+k*sh+sh/2,zz),bx(wk+.03,.04,.2,st,0,y+(k+1)*sh+.01,zz))}}
   a.push(bx(.05,.02,.02,st,0,y+rh+.1,d/2));tsWin(a,wins,0,y+rh*.3,d/2+.006,.14,.22,st);tsWin(a,wins,0,y+rh*.62,d/2+.006,.1,.14,st);return a}
 
+// Lagerhaus (v218, Entwurf A): Fachwerk-Speicher, Giebel zur Straße, wächst von 1 auf 3 Fachwerk-Geschosse
+const LGtb='#4a2e17';
+function lgStones(a,w,h,d,y0,c1,c2,n,fr=1){for(let k=0;k<n;k++){const side=k%3,u=((k*37)%100)/100-.5,v=((k*53+17)%100)/100,c=k%2?c1:c2;if(side<2){if(!fr&&side===0)continue;a.push(bx(.15,.065,.016,c,u*w*.92,y0+.04+v*(h-.08),(side?1:-1)*(d/2+.005)))}else a.push(bx(.016,.065,.15,c,w/2+.005,y0+.04+v*(h-.08),u*d*.92))}}
+function lgQuoin(a,w,d,y0,h,c){for(let y=y0+.05,k=0;y<y0+h-.03;y+=.11,k++)for(const sx of[-1,1])for(const sz of[-1,1]){const lx=k%2?.16:.1;a.push(bx(lx,.09,.02,c,sx*(w/2-lx/2+.01),y,sz*(d/2+.008)),bx(.02,.09,k%2?.1:.16,c,sx*(w/2+.008),y,sz*(d/2-(k%2?.05:.08)+.01)))}}
+function lgWin(a,wins,x,y,z,sh,sw=.2,shh=.2){a.push(bx(sw+.06,shh+.06,.02,LGtb,x,y,z+.006));wins.push(bx(sw,shh,.03,'#fff',x,y,z+.01));a.push(bx(sw+.04,.025,.05,'#cfc4a8',x,y-shh/2-.03,z+.025));if(sh)a.push(bx(sw/2,shh+.02,.014,sh,x-sw*.75-.01,y,z+.02),bx(sw/2,shh+.02,.014,sh,x+sw*.75+.01,y,z+.02))}
+function lgHoist(a,x,y,z,len,drop,load){a.push(bx(.07,.07,len,LGtb,x,y,z+len/2),bx(.045,Math.hypot(len*.55,.3),.045,LGtb,x,y-.15,z+len*.275,Math.atan2(len*.55,.3),0,0));const px=x,pz=z+len-.06;a.push(P(cyl(.065,.065,.035,12),'#3a2a1a',px,y-.08,pz,1,1,1,0,0,Math.PI/2),bx(.014,drop,.014,'#c9b48a',px+.05,y-.08-drop/2,pz),bx(.014,drop*.55,.014,'#c9b48a',px-.05,y-.08-drop*.275,pz));const ly=y-.08-drop;if(load==='sack')a.push(P(sph(.1,8,6),'#d8c79a',px+.05,ly-.08,pz,1,1.25,1),bx(.05,.03,.05,'#8a6a3a',px+.05,ly+.04,pz));else a.push(bx(.2,.18,.2,'#8a6038',px+.05,ly-.09,pz),bx(.21,.03,.03,'#5a3a22',px+.05,ly-.09,pz+.1),bx(.03,.19,.03,'#5a3a22',px+.05,ly-.09,pz+.1),bx(.1,.012,.012,'#c9b48a',px+.05,ly+.01,pz))}
+function lgTread(a,x,z,s=1,face=1){// Tretradkran: Rad in der x-y-Ebene, Ausleger zeigt nach face (x-Richtung)
+ const R=.36*s,cy=.07+R+.05,wd='#7a5434',dk='#5a3a22';
+ for(const dz of[-.11,.11]){a.push(P(new TH.TorusGeometry(R,.022,6,24),wd,x,cy,z+dz));for(let k=0;k<4;k++)a.push(bx(.03,R*2,.025,dk,x,cy,z+dz,0,0,k*Math.PI/4))}
+ for(let k=0;k<16;k++){const t=k/16*Math.PI*2;a.push(bx(.05,.018,.24,'#8a6038',x+Math.cos(t)*R*.98,cy+Math.sin(t)*R*.98,z,0,0,t))}
+ a.push(P(cyl(.04,.04,.36,8),'#3a2a1a',x,cy,z,1,1,1,Math.PI/2,0,0));
+ for(const dz of[-.2,.2]){const L=Math.hypot(.3,cy+.05);a.push(bx(.05,L,.05,dk,x-.15,cy/2,z+dz,0,0,-Math.atan2(.3,cy)*.5),bx(.05,L,.05,dk,x+.15,cy/2,z+dz,0,0,Math.atan2(.3,cy)*.5))}
+ a.push(bx(.5,.06,.5,'#6b4a2a',x,.04,z));
+ const mh=1.45*s,mx=x-face*(R+.12);a.push(bx(.09,mh,.09,dk,mx,.07+mh/2,z),bx(.04,.5,.04,dk,mx+face*.16,.07+mh-.22,z,0,0,face*.55));
+ const jl=1.0*s,ja=.5,jx=mx+face*Math.cos(ja)*jl/2,jy=.07+mh-.1+Math.sin(ja)*jl/2;a.push(bx(jl,.07,.07,wd,jx,jy,z,0,0,face*ja));
+ const tx=mx+face*Math.cos(ja)*jl,ty=.07+mh-.1+Math.sin(ja)*jl;a.push(P(cyl(.06,.06,.035,10),'#3a2a1a',tx,ty-.03,z,1,1,1,Math.PI/2,0,0));
+ const drop=ty-.5;a.push(bx(.014,drop,.014,'#c9b48a',tx,ty-drop/2,z));
+ a.push(bx(.22,.18,.22,'#8a6038',tx,.41,z),bx(.23,.03,.03,'#5a3a22',tx,.41,z+.11),bx(.04,.1,.04,'#3a3a3a',tx,.53,z));
+ a.push(P(PR,'#6b4a3a',x,cy+R+.1,z,R*2+.25,.22,.42))}
+function lgSlopeZ(a,yr,rh,ow,od,Rf){// Satteldach, First entlang z
+ const sl=Math.atan2(rh,ow/2),Ls=Math.hypot(ow/2,rh)+.03,dk=new TH.Color(Rf).multiplyScalar(.8).getStyle();
+ for(const s of[-1,1]){a.push(bx(Ls,.06,od,Rf,s*ow/4,yr+rh/2+.03,0,0,0,-s*sl));for(let k=1;k<=5;k++){const f=k/6;a.push(bx(.035,.02,od+.01,dk,s*(ow/2)*(1-f),yr+rh*f+.07,0,0,0,-s*sl))}}
+ a.push(bx(.11,.08,od+.03,new TH.Color(Rf).multiplyScalar(.6).getStyle(),0,yr+rh+.04,0))}
+function lgFrame(a,ww,dd,yb,fh,front=1){// Fachwerk auf allen vier Seiten eines Geschosses
+ for(const zz of[dd/2+.006,-dd/2-.006]){a.push(bx(ww+.02,.045,.02,LGtb,0,yb+.025,zz),bx(ww+.02,.045,.02,LGtb,0,yb+fh-.025,zz),bx(ww+.02,.035,.02,LGtb,0,yb+fh*.5,zz));const n=Math.max(3,Math.round(ww/.3));for(let k=0;k<=n;k++){const x=-ww/2+k*ww/n;a.push(bx(.045,fh,.02,LGtb,x,yb+fh/2,zz))}
+  const cw=ww/n,L=Math.hypot(cw,fh*.5);a.push(bx(.035,L,.02,LGtb,-ww/2+cw/2,yb+fh*.25,zz,0,0,Math.atan2(cw,fh*.5)),bx(.035,L,.02,LGtb,ww/2-cw/2,yb+fh*.25,zz,0,0,-Math.atan2(cw,fh*.5)))}
+ for(const xx of[ww/2+.006,-ww/2-.006]){a.push(bx(.02,.045,dd+.02,LGtb,xx,yb+.025,0),bx(.02,.045,dd+.02,LGtb,xx,yb+fh-.025,0),bx(.02,.035,dd+.02,LGtb,xx,yb+fh*.5,0));const n=Math.max(3,Math.round(dd/.3));for(let k=0;k<=n;k++)a.push(bx(.02,fh,.045,LGtb,xx,yb+fh/2,-dd/2+k*dd/n))}}
+
+// ---------- Entwurf A: Fachwerk-Speicher, Giebel zur Straße ----------
+function lagerA(L){const a=[],wins=[],St='#a99f8c',Pl='#e8d9b8',Rf='#8a3d2a',y0=.07;
+ const w=[0,1.45,1.6,1.72][L],d=[0,1.6,1.7,1.8][L],nf=L,gh=.5,fh=[0,.42,.4,.38][L],J=.035;
+ a.push(bx(w+.16,.34,d+.16,'#8d8579',0,-.1,0),bx(w,gh,d,St,0,y0+gh/2,0));lgStones(a,w,gh,d,y0,'#8f8676','#bdb3a0',34);lgQuoin(a,w,d,y0,gh,'#cfc5b0');
+ drD(a,0,y0,d/2,.62,.44,{c:'#6b4423',fr:LGtb,dbl:1,arch:1});a.push(bx(.8,.04,.22,'#8d8579',0,.06,d/2+.13));
+ for(const sx of[-1,1])lgWin(a,wins,sx*w*.34,y0+gh*.58,d/2,null,.12,.12);
+ let yb=y0+gh;for(let f=0;f<nf;f++){const jj=J*(f+1),ww=w+2*jj,dd=d+2*jj;a.push(bx(ww+.04,.05,dd+.04,LGtb,0,yb+.02,0),bx(ww,fh,dd,Pl,0,yb+.04+fh/2,0));for(let k=0;k<7;k++)a.push(bx(.05,.05,jj+.06,LGtb,-ww/2+.08+k*(ww-.16)/6,yb-.01,dd/2-jj/2));lgFrame(a,ww,dd,yb+.04,fh);
+  drD(a,0,yb+.07,dd/2,.32,fh-.07,{c:'#7a4c24',fr:LGtb,dbl:1});for(const sx of[-1,1])lgWin(a,wins,sx*ww*.33,yb+.04+fh*.55,dd/2,'#5a7a4a',.14,.14);for(const sx of[-1,1])lgWin(a,wins,sx*(ww/2),yb+.04+fh*.55,0,null,.01,.12);
+  yb+=fh+.04}
+ const wt=w+2*J*nf,dt=d+2*J*nf,rh=[0,.72,.88,1.02][L],ow=wt+.26,od=dt+.34,yr=yb;
+ a.push(P(PR,Pl,0,yr,0,dt,rh,wt,0,Math.PI/2,0));for(const zz of[dt/2+.006,-dt/2-.006]){a.push(bx(.045,rh*.92,.02,LGtb,0,yr+rh*.46,zz),bx(wt*.56,.04,.02,LGtb,0,yr+rh*.46,zz));for(const sx of[-1,1])a.push(bx(.035,rh*.5,.02,LGtb,sx*wt*.2,yr+rh*.22,zz,0,0,sx*.5))}
+ drD(a,0,yr+.05,dt/2,.26,.3,{c:'#7a4c24',fr:LGtb});
+ lgSlopeZ(a,yr,rh,ow,od,Rf);
+ lgHoist(a,0,yr+rh*.78,dt/2+.02,.42+L*.04,rh*.78+(L-1)*.25+.25,L>=2?'crate':'sack');
+ if(L>=3){// Speichergauben ("Ochsenaugen") in zwei Reihen
+  for(const s of[-1,1])for(const[f,zs]of[[.3,[-.5,0,.5]],[.62,[-.25,.25]]])for(const zz of zs){const x=s*(ow/2)*(1-f),y=yr+rh*f+.08;a.push(bx(.16,.15,.18,Pl,x+s*.02,y+.03,zz*dt),bx(.02,.13,.15,LGtb,x+s*.1,y+.03,zz*dt),P(PR,Rf,x+s*.02,y+.1,zz*dt,.3,.11,.26));wins.push(bx(.03,.07,.08,'#fff',x+s*.105,y+.03,zz*dt))}}
+ if(L>=2){// Anbau mit Schleppdach, offen, mit Säcken
+  const ax=-(w/2+.36),aw=.62,ah=.62;a.push(bx(.06,ah,.06,'#5a3a22',ax-aw/2+.04,y0+ah/2,d*.38),bx(.06,ah*.85,.06,'#5a3a22',ax-aw/2+.04,y0+ah*.42,-d*.38),bx(aw,.04,d*.85,'#8a5a3a',ax,y0+ah-.02,0,0,0,-.32),bx(aw+.02,ah-.1,.05,'#8a6038',ax,y0+(ah-.1)/2,-d*.42));
+  for(let k=0;k<6;k++)a.push(P(sph(.09,7,5),k%2?'#d8c79a':'#cbb98a',ax-.1+(k%3)*.13,y0+.08+Math.floor(k/3)*.13,-.1+(k%2)*.1,1,.8,1.2));a.push(...cr(ax+.12,.3),...barrel(ax+.1,-.3))}
+ if(L>=3)lgTread(a,w/2+.75,.15,1,1);
+ a.push(...cr(w/2+.22,d/2-.1),...cr(w/2+.22,d/2-.35,.8),...barrel(-w/2-.15,d/2+.15));if(L>=2)a.push(...cr(w/2+.2,d/2-.12,.75).map(q=>(q.y+=.2,q)));
+ return{a,wins,chim:null}}
+
 function model(type,lvl=1,big=false,sd=1,tw=0){LV=lvl;if(type==='lager'&&lvl<1)return campModel();let r,a=[],wins=[],chim=null,anim={};
  if(tw){let q=sd*7+3;const rr=()=>{q=(q*16807)%2147483647;return q/2147483647},pk=A=>A[Math.floor(rr()*A.length)];
   if(lvl>=3)a.push(...tsB({w:tw*.99,d:1.85,fl:3,col:pk(['#e9c46a','#a9cfc0','#e6a7a2','#f0e3c6','#b7c9e2','#e8b77a']),sh:rr()<.5?'#3f6b4a':null,top:rr()<.35?1:0},wins));
   else a.push(...tsA({seed:sd,w:tw*.99,d:1.85,fl:lvl>=2?2:1,col:pk(['#efe3c8','#e9d6a8','#f1e9dc','#e8c9a6','#e4d8bf','#d9c7a5','#f0dcc4']),trauf:tw>=2&&rr()<.5,eg:ZT[type]||'klapp',sign:1},wins))}
  else switch(type){
- case'lager':r=house({w:1.85,d:1.4,h:.95,rh:.95,hip:1,wall:'#a77d4f',roof:'#6b4a3a',dw:.7,dh:.55,planks:1,plankC:'#8a6038',doorC:'#7a4c24',win:[-.68,.68],shut:'#5a7a4a'});a.push(bx(.07,.07,.55,'#5a3a22',0,1.0,.85),bx(.01,.28,.01,'#c9b48a',0,.84,1.08),...cr(0,1.08,.7).map(q=>(q.y+=.55,q)),...cr(-1.1,.55),...cr(-1.1,.25,.85),...barrel(1.1,.55),...barrel(1.08,.25));break;
+ case'lager':r=lagerA(Math.min(3,Math.max(1,lvl)));break;
  case'zunfthaus':{a.push(...tsA({seed:77,w:2.97,d:1.85,fl:2,col:'#f2e4c4',eg:'tor',pat:'kreuz',tb:'#3a2418',sign:1},wins));
   for(const[x,c1,c2]of[[-.95,'#c0392b','#e8c547'],[.95,'#2f5d8a','#e8e2d4']])a.push(bx(.22,.26,.03,c1,x,.42,.945),bx(.08,.26,.035,c2,x,.42,.947),bx(.26,.04,.03,'#d9b35a',x,.57,.945));
   for(const x of[-1.62,1.62])a.push(P(cyl(.016,.016,1.6,5),'#3a3028',x,.82,1.15),P(sph(.03,6,5),'#d9b35a',x,1.63,1.15),bx(.34,.22,.012,x<0?'#c0392b':'#2f5d8a',x+(x<0?.18:-.18),1.45,1.15),bx(.34,.05,.013,'#e8c547',x+(x<0?.18:-.18),1.4,1.151));
