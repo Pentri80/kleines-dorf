@@ -229,7 +229,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 2.8</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 2.9</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -2399,10 +2399,15 @@ const radRing=new TH.Mesh(new TH.RingGeometry(.97,1,96),new TH.MeshBasicMaterial
 const ghostOk=new TH.MeshBasicMaterial({color:0x7dff7d,transparent:true,opacity:.45,depthWrite:false}),ghostNo=new TH.MeshBasicMaterial({color:0xff5a46,transparent:true,opacity:.45,depthWrite:false});
 let ghost=null,ghostT=null;const slotMat=new TH.MeshBasicMaterial({color:0xffd36b,transparent:true,opacity:.3,depthWrite:false}),slotM=[];let slotT=0;
 for(let k=0;k<6;k++){const g=new TH.Group(),fl=new TH.Mesh(new TH.PlaneGeometry(1.9,1.9),slotMat.clone());fl.rotation.x=-Math.PI/2;g.add(fl);const ar=new TH.Mesh(new TH.ConeGeometry(.16,.3,3),fl.material);ar.rotation.x=Math.PI/2;ar.position.set(0,.02,1.15);g.add(ar);g.material=fl.material;g.visible=false;scene.add(g);slotM.push(g)}const foot=new TH.Mesh(new TH.PlaneGeometry(2,2),ghostOk);foot.rotation.x=-Math.PI/2;foot.visible=false;scene.add(foot);
-function updGhost(){const on=G.place&&G.ghost;if(!on){if(ghost)ghost.visible=false;foot.visible=false;return}
+// Eingangspfeil beim Setzen (2.9): goldener Pfeil auf dem Feld vor der Tür, zeigt auf den Haupteingang
+const doorArrow=(()=>{const sh=new TH.Shape();sh.moveTo(0,.42);sh.lineTo(.34,.02);sh.lineTo(.13,.02);sh.lineTo(.13,-.4);sh.lineTo(-.13,-.4);sh.lineTo(-.13,.02);sh.lineTo(-.34,.02);sh.closePath();
+ const g=new TH.Group(),mat=new TH.MeshBasicMaterial({color:0xffd36b,transparent:true,opacity:.95,depthWrite:false,depthTest:false}),edge=new TH.MeshBasicMaterial({color:0x5a3a10,transparent:true,opacity:.9,depthWrite:false,depthTest:false});
+ const m=new TH.Mesh(new TH.ShapeGeometry(sh),mat),e=new TH.Mesh(new TH.ShapeGeometry(sh),edge);m.rotation.x=e.rotation.x=-Math.PI/2;e.scale.set(1.18,1.18,1);e.position.y=-.005;m.renderOrder=e.renderOrder=11;g.add(e,m);g.visible=false;scene.add(g);return g})();
+function updGhost(){const on=G.place&&G.ghost;if(!on){if(ghost)ghost.visible=false;foot.visible=false;doorArrow.visible=false;return}
  if(ghostT!==G.place+(G.ptw?'#':'')){if(ghost)scene.remove(ghost);const m=model(G.place,1,bigF(FP[G.place]||[2,2]),1,G.ptw?(FP[G.place]||[2,2])[0]:0);ghost=m.g;ghost.traverse(o=>{if(o.isMesh){o.material=ghostOk;o.castShadow=false}});scene.add(ghost);ghostT=G.place+(G.ptw?'#':'')}
  const ok=canPlace(G.ghost.x,G.ghost.y,G.ghost.r|0),mat=ok?ghostOk:ghostNo;ghost.traverse(o=>{if(o.isMesh)o.material=mat});foot.material=mat;
- const y=hAt(bcx(G.ghost),bcy(G.ghost));ghost.position.set(bcx(G.ghost),y,bcy(G.ghost));ghost.rotation.y=RTH[G.ghost.r|0];ghost.visible=true;{const R=fpR({...G.ghost,t:G.place});foot.scale.set(R[0]/2,R[1]/2,1)}foot.position.set(bcx(G.ghost),y+.03,bcy(G.ghost));foot.visible=true}
+ const y=hAt(bcx(G.ghost),bcy(G.ghost));ghost.position.set(bcx(G.ghost),y,bcy(G.ghost));ghost.rotation.y=RTH[G.ghost.r|0];ghost.visible=true;{const R=fpR({...G.ghost,t:G.place});foot.scale.set(R[0]/2,R[1]/2,1)}foot.position.set(bcx(G.ghost),y+.03,bcy(G.ghost));foot.visible=true;
+ {const o={...G.ghost,type:G.place},F=fpOf(o),k=(performance.now()/1000*2.2)%1,off=.22*Math.sin(k*Math.PI),[ox,oz]=rxz(G.ghost.r|0,0,F[1]/2+.62+off),[ux,uz]=rxz(G.ghost.r|0,0,-1),cx=bcx(G.ghost)+ox,cz=bcy(G.ghost)+oz;doorArrow.position.set(cx,hAt(cx,cz)+.09,cz);doorArrow.rotation.y=Math.atan2(-ux,-uz);doorArrow.visible=true}}
 
 /* ---------- Kamera ---------- */
 const cam={tx:28,tz:30,d:13,yaw:0,pitch:.92,ty:0,yawT:0};
