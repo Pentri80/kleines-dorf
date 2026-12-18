@@ -228,7 +228,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 231</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 232</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -588,7 +588,7 @@ const JOBS={
   if(avG('Stein')>=10&&Math.random()<(G.pplan&&G.pplan.some(i=>!pave[i])?.6:.4)&&(yield* paveTry(s,b)))return true;
   const i=nearest(b,tilesNear(b,26,i=>rock[i]>0&&!resv[i]));if(i>=0){b.note='';return yield* gather(s,b,i,5.5,'pick','Stein',i=>{if(rock[i]>0){rock[i]--;return true}},['geht zum Fels','klopft Steine','trägt Stein heim'])}
   const m=nearest(b,tilesNear(b,45,i=>isMt(i)&&mtn[i]<.45&&!ore[i]&&!resv[i]&&!occ[i]));if(m<0){b.note='Kein Fels und kein Gebirge in der Nähe';s.act='findet keinen Fels';return false}
-  b.note='Lose Felsen sind weg – bricht Stein am Berg (dauert länger, geht nie aus)';return yield* gather(s,b,m,9,'pick','Stein',()=>true,['geht zum Steinbruch am Berg','bricht Stein aus dem Fels','trägt Stein heim'])},
+  b.note='';return yield* gather(s,b,m,9,'pick','Stein',()=>true,['geht zum Steinbruch am Berg','bricht Stein aus dem Fels','trägt Stein heim'])},
  *geologe(s,b){yield* enter(s,b);let sum=0;for(let i=0;i<N;i++)if(ore[i]&&seen[i])sum+=ore[i];
   let L=tilesNear(b,45,i=>isMt(i)&&!occ[i]&&!resv[i]),fl=false;if(!L.length){fl=true;L=tilesNear(b,22,i=>!occ[i]&&!resv[i]&&!water[i]&&!rock[i]&&[i-1,i+1,i-W,i+W].some(j=>j>=0&&j<N&&rock[j]))}if(!L.length){b.note='Kein Gebirge und keine Felsen in der Nähe';s.act='findet kein Gestein';return false}
   if(sum>=90){b.note='';s.act='Genug Erz bekannt – ordnet Gesteinsproben';yield* wait(s,6);return true}
@@ -1052,7 +1052,12 @@ function trendTick(st){G.trT=(G.trT||0)+st;if(G.trT<10)return;const dt=G.trT;G.t
 function trendOf(g){const t=G.tr?G.tr[g]||0:0,n=totG(g);if(G.full&&G.full[g])return{v:.85,t:'genug',c:'ok'};if(n<=0&&t<=0)return null;const eps=Math.max(2,n*.04);if(t>eps)return{v:Math.min(1,.62+t/(n+20)*2),t:'wächst',c:'ok'};if(t>-eps)return{v:.5,t:'hält sich',c:'mid'};const d=n/-t;if(d>6)return{v:.38,t:'sinkt langsam',c:'mid'};if(d>2)return{v:.22,t:'wird knapp',c:'lo'};return{v:.06,t:n<1?'fehlt':'geht bald aus',c:'bad'}}
 const TRC={ok:'#8fd17a',mid:'#e8c25a',lo:'#e8973a',bad:'#e0604a'};let GV={};
 function gauge(g,tr){const v0=GV[g]??tr.v,v=GV[g]=v0+(tr.v-v0)*.35,an=Math.PI*(1-v),cx=17,cy=17,R=12;return`<span class="tg"><svg width="34" height="20" viewBox="0 0 34 20"><path d="M3 17 A14 14 0 0 1 10 4.9" stroke="#c9553f" stroke-width="4" fill="none"/><path d="M10 4.9 A14 14 0 0 1 24 4.9" stroke="#d9b24a" stroke-width="4" fill="none"/><path d="M24 4.9 A14 14 0 0 1 31 17" stroke="#5fae4e" stroke-width="4" fill="none"/><line x1="${cx}" y1="${cy}" x2="${(cx+Math.cos(an)*R).toFixed(1)}" y2="${(cy-Math.sin(an)*R).toFixed(1)}" stroke="#f3e6c4" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="17" r="2.4" fill="#f3e6c4"/></svg><span style="color:${TRC[tr.c]}">${tr.t}</span></span>`}
-function seasonal(st){trendTick(st);baseCheck();zunftTick();const sn=season(),dn=Math.floor(G.time/SEASON)+1;evTick();if(G.sk2!==dn){if(G.sk2!=null)newSeason(sn);G.sk2=dn}orderTick();G.fT=(G.fT||0)+st;if(G.fT>8){G.fT=0;fieldCheck();const fx=fixRes();for(const b of G.b)if(!b.dead&&b.built&&b.type==='jahrmarkt'&&fpOf(b)[0]>=4)marketGround(b);if(fx)G.fixN=(G.fixN||0)+fx}
+// Natur (v232): ab und zu wächst ein Bäumchen – meist am Waldrand, selten einzeln; nie im Ort, auf Wegen, Feldern, Weiden oder Plätzen
+function natTrees(st){G.ntA=(G.ntA||0)+st;if(G.ntA<20)return;G.ntA=0;if(season()===3)return;
+ for(let k=0;k<3;k++){const x=2+((Math.random()*(W-4))|0),y=2+((Math.random()*(H-4))|0),i=y*W+x;if(!freeT(i)||pave[i]||beach[i]||PLZ[i]||YX[i]||wear[i]>30)continue;
+  let nb=0,town=false;for(let dy=-3;dy<=3&&!town;dy++)for(let dx=-3;dx<=3;dx++){const j=i+dy*W+dx;if(occ[j]||door[j]||yard[j]||field[j]>=0||pas[j]||rplan[j]||wl[j]){town=true;break}if(Math.abs(dx)<=1&&Math.abs(dy)<=1&&tree[j]>0)nb++}
+  if(town||Math.random()>(nb?.7:.12))continue;tree[i]=.05}}
+function seasonal(st){trendTick(st);natTrees(st);baseCheck();zunftTick();const sn=season(),dn=Math.floor(G.time/SEASON)+1;evTick();if(G.sk2!==dn){if(G.sk2!=null)newSeason(sn);G.sk2=dn}orderTick();G.fT=(G.fT||0)+st;if(G.fT>8){G.fT=0;fieldCheck();const fx=fixRes();for(const b of G.b)if(!b.dead&&b.built&&b.type==='jahrmarkt'&&fpOf(b)[0]>=4)marketGround(b);if(fx)G.fixN=(G.fixN||0)+fx}
  if(sn===3&&G.wst){if(G.hungry)G.wst.h=1;if(G.cold)G.wst.c=1}
  if(G.seasD!==dn){G.seasD=dn;if(G.lastSeas!=null&&G.lastSeas!==sn){if(sn===3)G.wst={};if(sn===0&&G.lastSeas===3&&G.wst){const w=G.wst,m=w.aid?1:(!w.h&&!w.c&&foodSum()>0&&G.stock.Holz>0)?3:!w.h?2:1;G.medals=(G.medals||[]).concat({y:yearN()-1,m});G.pride+=m;G.wst=null;G.medQ=m;chron(`Winter überstanden – ${MEDN[m]}`);if(G.medals.length===1){G.fest={n:'Frühlingsfest',until:G.time+DAY*.5*festK()};G.st.fests=(G.st.fests||0)+1;G.pride+=1;G.lastFestT=G.time;G.immQ.push('p');chron('Frühlingsfest – eine neue Familie zieht ins Dorf')}}toast(`${SEAS[sn]} beginnt`+(sn===3?' – Felder ruhen, Brennholz wird gebraucht':sn===0?' – die Felder können bestellt werden':''));if(sn===0)chron(`Jahr ${yearN()} beginnt`)}G.lastSeas=sn;
   if(sn===2&&(G.tier||1)>=2&&foodSum()>=20){let n=10;for(const g of FOODS)while(n>0&&G.stock[g]>2){G.stock[g]--;n--}G.fest={n:'Erntedankfest',until:G.time+DAY*.5*festK()};G.st.fests=(G.st.fests||0)+1;G.pride+=1;G.lastFestT=G.time;toast('Erntedankfest! Heute Abend feiert das ganze Dorf');chron('Das Dorf feiert Erntedank')}
