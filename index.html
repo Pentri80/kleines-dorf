@@ -228,7 +228,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 227</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 228</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -986,7 +986,7 @@ function upGo(U){const b=U.b,P=upPlan(b,U.plan.F1);if(P.hard.length){U.plan=P;V.
 
 // Stadthaus-Ecken (v227): freie Seite → Fenster, freie Seite an der Straße → Eckerker; Bits 1/2 Fenster links/rechts, 4/8 Erker
 function townTick(){let ch=false;for(const b of G.b){if(b.dead||!b.built||!isTB(b))continue;const F=fpOf(b);let ec=0;
- [[-1,0],[F[0],1]].forEach(([lx,bit])=>{let blk=false,str=false;for(let ly=0;ly<=F[1];ly++){const i=LT(b,lx,ly);if(i<0){blk=true;continue}if(ly<F[1]&&occ[i]&&occ[i]!==b.ix+1)blk=true;if(pave[i]||rplan[i])str=true}if(!blk){ec|=1<<bit;if(str)ec|=4<<bit}});
+ [[-1,0],[F[0],1]].forEach(([lx,bit])=>{let blk=false,str=false;for(let ly=0;ly<=F[1];ly++){const i=LT(b,lx,ly);if(i<0){blk=true;continue}if(ly<F[1]&&occ[i]&&occ[i]!==b.ix+1)blk=true;if(pave[i]||rplan[i])str=true}if(!blk)ec|=1<<bit});
  if((b.ec||0)!==ec){b.ec=ec;if(V&&V.rebuild)V.rebuild(b);ch=true}}if(V)V.fillDirty=true}
 function growFit(b,F1){const[nx,ny]=growAt(b,F1),gp=G.place,gm=G.mv,pf=G.pfp,pz=PLZOK[b.type],own=[];for(let i=0;i<N;i++)if(occ[i]===b.ix+1){own.push(i);occ[i]=0}G.place=b.type;G.mv=b;G.pfp=F1;if(b.type==='rathaus')PLZOK.rathaus=1;let ok=false,why='';try{ok=canPlace(nx,ny,b.r|0);if(!ok)why=canWhy(nx,ny,b.r|0)}finally{G.place=gp;G.mv=gm;G.pfp=pf;if(b.type==='rathaus')PLZOK.rathaus=pz;for(const i of own)occ[i]=b.ix+1}return{ok,why,nx,ny}}
 function canRot(b,r){const gp=G.place,gm=G.mv,pf=G.pfp,own=[];for(let i=0;i<N;i++)if(occ[i]===b.ix+1){own.push(i);occ[i]=0}G.place=b.type;G.mv=b;G.pfp=fpOf(b);let ok=false,why='';try{ok=canPlace(b.x,b.y,r);if(!ok)why=canWhy(b.x,b.y,r)}finally{G.place=gp;G.mv=gm;G.pfp=pf;for(const i of own)occ[i]=b.ix+1}return ok||why}
