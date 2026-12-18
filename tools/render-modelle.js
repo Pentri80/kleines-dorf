@@ -26,4 +26,4 @@ const list=await p.evaluate(()=>{const D=window.__dorf,TH=THREE,{CATS,B,FP}=D,{m
  return out});
 fs.mkdirSync(OUT,{recursive:true});const meta=[];
 for(const e of list){const m={t:e.t,n:e.n,cat:e.cat,fp:e.fp,lv:[]};for(const{L,views}of e.img){views.forEach((u,k)=>fs.writeFileSync(path.join(OUT,`${e.t}-${L}-${k?'hinten':'vorne'}.webp`),Buffer.from(u.split(',')[1],'base64')));m.lv.push(L)}meta.push(m)}
-const ver=(fs.readFileSync(path.join(ROOT,'index.html'),'utf8').match(/Version (\d+)/)||[])[1]||'?';fs.writeFileSync(path.join(OUT,'liste.json'),JSON.stringify({version:ver,stand:new Date().toISOString().slice(0,10),b:meta}));console.log(meta.length,'Gebäude',errs);await b.close()})();
+const ver=(fs.readFileSync(path.join(ROOT,'index.html'),'utf8').match(/Version ([\d.]+)/)||[])[1]||'?';fs.writeFileSync(path.join(OUT,'liste.json'),JSON.stringify({version:ver,stand:new Date().toISOString().slice(0,10),b:meta}));console.log(meta.length,'Gebäude',errs);await b.close()})();

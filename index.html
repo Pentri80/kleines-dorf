@@ -194,6 +194,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
 #menu{position:fixed;inset:0;z-index:9;background:rgba(10,7,4,.7);display:none;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px)}
 #menu .box{background:var(--glass2);border:1px solid var(--line);border-radius:16px;max-width:460px;width:100%;max-height:100%;overflow:auto;padding:22px 20px 18px;box-shadow:0 12px 36px rgba(0,0,0,.6)}
 #menu h2{font-size:34px;color:var(--gold)}
+#mx{position:sticky;top:0;float:right;margin:-10px -8px 0 8px;width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:rgba(28,20,12,.92);color:var(--gold);font-size:20px;line-height:1;cursor:pointer;z-index:2}
 #menu .lead{margin:6px 0 14px;color:var(--mut);font-size:15.5px}
 #menu dl{margin:0 0 12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:14.5px}
 #menu dt{color:var(--gold);font-weight:700}
@@ -202,7 +203,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
 #sync p{margin:6px 0;color:var(--mut);font-size:14.5px}#sync a{color:var(--gold)}#sync input{font:inherit;font-size:16px;width:100%;margin-top:8px;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--txt)}#sync ol{margin:6px 0 4px;padding-left:20px;font-size:14.5px;color:var(--mut)}
 </style>
 <div id="menu" role="dialog" aria-modal="true"><div class="box">
-  <h2>Kleines Dorf</h2>
+  <button id="mx" aria-label="Schließen">✕</button><h2>Kleines Dorf</h2>
   <p class="lead">Aufbaustrategie ohne Online-Zwang. Jeder Siedler hat Namen, Beruf und Werkzeug – und trägt jedes Brett selbst.</p>
   <dl>
     <dt>Bauen</dt><dd>Knopf in der Mitte der Leiste, Gebäude wählen, Platz antippen, bestätigen. Träger liefern, ein Bauarbeiter baut.</dd>
@@ -228,7 +229,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 234</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 2.0</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -2775,7 +2776,7 @@ $('ovseg').onclick=e=>{const t=e.target.closest('[data-t]');if(!t)return;ovTab=l
 $('ovi').onclick=()=>{showIntro=!showIntro;try{localStorage.setItem('kd_intro',showIntro?'1':'0')}catch(e){}ovHead();$('ovc').__h='';ovRender()};
 $('y1').onclick=()=>openOv('v',true);
 $('men').onclick=()=>{renderSync();$('menu').style.display='flex';$('nd').style.display='none';$('pvd').style.display='none';$('neu').style.display='';$('prv').style.display=hasPrev()?'':'none'};
-$('go').onclick=()=>{$('menu').style.display='none'};
+$('go').onclick=()=>{$('menu').style.display='none'};$('mx').onclick=()=>$('go').click();
 let ndAt=0;const hasPrev=()=>{try{const v=localStorage.getItem('kleinesdorf1_prev');if(v&&!/^\{"v":5/.test(v)){localStorage.removeItem('kleinesdorf1_prev');return false}return!!v}catch(e){return false}};
 let ndTm=0;function ndCnt(){clearInterval(ndTm);const B=$('ndn'),f=()=>{const r=Math.ceil((3000-(Date.now()-ndAt))/1000);if(r>0){B.disabled=true;B.style.opacity=.5;B.textContent=`Neu anfangen (${r})`}else{B.disabled=false;B.style.opacity=1;B.textContent='Neu anfangen';clearInterval(ndTm)}};f();ndTm=setInterval(f,200)}
 $('neu').onclick=()=>{ndAt=Date.now();ndCnt();$('neu').style.display='none';$('pvd').style.display='none';$('prv').style.display=hasPrev()?'':'none';$('nd').style.display='block';$('ndt').innerHTML=`<b>Achtung:</b> Dein jetziges Dorf – ${SEAS[season()]} Jahr ${yearN()}, ${G.s.length} Einwohner, ${G.b.filter(b=>!b.dead).length} Gebäude – wird durch ein neues ersetzt.<br><small>Es wird als „vorheriges Dorf“ aufgehoben und kann im Menü zurückgeholt werden. Aufgehoben wird aber immer nur ein Dorf: Wer zweimal neu anfängt, verliert das ältere endgültig.</small>`;
