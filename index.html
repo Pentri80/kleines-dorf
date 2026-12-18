@@ -228,7 +228,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 230</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 231</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -1806,12 +1806,12 @@ const ANX={
 
 // Eckhaus (v229): L-förmiges Haus über Eck, Front zur Hauptstraße (+z), Flügel zur Seitenstraße (+x, gespiegelt bei Straße links), Hof innen
 function xWin(a,wins,x,y,z,w,h,sx,FR,sh,fl){a.push(bx(.02,h+.04,w+.04,FR,x,y,z),bx(.03,.012,w,FR,x+sx*.008,y+h*.12,z),bx(.05,.025,w+.06,FR,x+sx*.015,y-h/2-.02,z));wins.push(bx(.025,h,w,'#fff',x+sx*.004,y,z));if(sh)a.push(bx(.015,h+.02,w*.5,sh,x+sx*.012,y,z-w*.76),bx(.015,h+.02,w*.5,sh,x+sx*.012,y,z+w*.76));if(fl){a.push(bx(.07,.05,w+.06,'#7a5a3a',x+sx*.045,y-h/2-.055,z));for(let k=0;k<3;k++)a.push(P(sph(.03,6,5),k===1?fl:'#4f8f3c',x+sx*.05,y-h/2-.02,z-w*.3+k*w*.3))}}
-function eckModel(L,right,seed){let q=seed*41+7;const r=()=>{q=(q*16807)%2147483647;return q/2147483647},pk=A=>A[Math.floor(r()*A.length)];const a=[],wins=[],y0=.08;
+let ECKV=null;
+ function eckModel(L,right,seed){let q=seed*41+7;const r=()=>{q=(q*16807)%2147483647;return q/2147483647},pk=A=>A[Math.floor(r()*A.length)];const a=[],wins=[],y0=.08;
  const col=pk(['#efe3c8','#e9d6a8','#f1e9dc','#e8c9a6','#e6a7a2','#a9cfc0','#b7c9e2','#f0dcc4']),FR=pk(['#f6f1e4','#efe6d2']),sh=pk(['#3f6b4a','#34506e','#7a2e24','#4f6a3a']),Rf=pk(['#9a3b2a','#8a3426','#a5452f','#7d3226']),EGc=pk(['#d6cdbd','#cfc5b2','#ddd3c0']),FL=['#d84a5a','#e8a03a','#c94a9a','#e8d24a','#ffffff'];
  const fl=Math.min(3,Math.max(1,L)),eg=.56,oh=.44,yt=y0+eg+fl*oh,ys=Array.from({length:fl},(_,f)=>y0+eg+f*oh+oh*.55);
- // Baukörper: Frontflügel und Seitenflügel
- const W1=[-.99,.99,.04,.99],W2=[.04,.99,-.99,.04];
- for(const[x0,x1,z0,z1]of[W1,W2]){const cx=(x0+x1)/2,cz=(z0+z1)/2,w=x1-x0,d=z1-z0;a.push(bx(w+.04,.12,d+.04,'#8d8579',cx,.03,cz),bx(w,eg,d,EGc,cx,y0+eg/2,cz),bx(w,fl*oh,d,col,cx,y0+eg+fl*oh/2,cz));for(let f=0;f<=fl;f++)a.push(bx(w+.03,.035,d+.03,FR,cx,y0+eg+f*oh,cz))}
+ // Baukörper: voller Block über Eck (v231)
+ a.push(bx(2.02,.12,2.02,'#8d8579',0,.03,0),bx(1.98,eg,1.98,EGc,0,y0+eg/2,0),bx(1.98,fl*oh,1.98,col,0,y0+eg+fl*oh/2,0));for(let f=0;f<=fl;f++)a.push(bx(2.01,.035,2.01,FR,0,y0+eg+f*oh,0));
  // Eckquader
  for(let y=y0+.05,k=0;y<y0+eg-.03;y+=.11,k++){const l=k%2?.16:.1;a.push(bx(l,.09,.02,'#efe6d8',.99-l/2+.01,y,.99+.008),bx(.02,.09,k%2?.1:.16,'#efe6d8',.99+.008,y,.99-(k%2?.05:.08)+.01))}
  // Front (+z): Tür mit Stufen und Töpfen, Schaufenster mit Markise, Fenster mit Läden und Blumenkästen
@@ -1821,25 +1821,30 @@ function eckModel(L,right,seed){let q=seed*41+7;const r=()=>{q=(q*16807)%2147483
  // Seitenstraße (+x): Fenster beider Flügel, Nebentür
  const sx=.99+.006;ys.forEach(yy=>{for(const z of[.75,.3,-.25,-.7])xWin(a,wins,sx,yy,z,.15,.22,1,FR,sh,r()<.7?pk(FL):null)});
  for(const z of[.6])xWin(a,wins,sx,y0+eg*.55,z,.2,.24,1,FR,sh,pk(FL));a.push(bx(.02,.44,.26,'#4a2e17',sx,y0+.22,-.45),bx(.025,.4,.2,pk(['#6b4423','#5a3a22']),sx+.008,y0+.2,-.45),bx(.14,.04,.36,'#8d8579',sx+.07,.05,-.45),P(PR,Rf,sx+.1,y0+.47,-.45,.22,.1,.4,0,Math.PI/2,0),bx(.1,.04,.4,'#7a5a3a',sx+.12,.15,.25),bx(.03,.12,.03,'#5a3a22',sx+.12,.08,.08),bx(.03,.12,.03,'#5a3a22',sx+.12,.08,.42));
- // Hofseiten (innen), Rückseite und Nachbarwand bleiben schlicht
- ys.forEach(yy=>{for(const x of[-.7,-.3])a.push(bx(.19,.26,.02,FR,x,yy,.04-.006)),wins.push(bx(.15,.22,.025,'#fff',x,yy,.04-.01));xWin(a,wins,.04-.006,yy,-.5,.15,.22,-1,FR,null,null);a.push(bx(.19,.26,.02,FR,.515,yy,-.99-.006));wins.push(bx(.15,.22,.025,'#fff',.515,yy,-.99-.01))});
- // Hof: Baum, Bank, Pflanzkübel
- a.push(P(cyl(.04,.06,.45,7),'#6b4423',-.5,y0+.22,-.5),P(sph(.26,10,8),'#4f8f3c',-.5,y0+.62,-.5,1,.85,1),P(sph(.16,8,6),'#5fa04a',-.4,y0+.76,-.42),bx(.36,.04,.1,'#7a5a3a',-.12,y0+.15,-.6),bx(.03,.14,.03,'#5a3a22',-.27,y0+.07,-.6),bx(.03,.14,.03,'#5a3a22',.03,y0+.07,-.6),P(cyl(.07,.06,.12,10),'#b5673a',-.85,y0+.06,-.15),P(sph(.08,8,6),'#c94a9a',-.85,y0+.16,-.15));
- // Dächer: Frontflügel First entlang x (Giebel zur Seitenstraße), Seitenflügel First entlang z, läuft in den Frontflügel
- // L-Dach: Firste beider Flügel treffen sich über der Ecke, außen Grat, innen Kehle
- const H=.68,o=.09,xS=.515,zF=.515,sg=right?1:-1,X=x=>x*sg,RP=[];
- const J=[X(xS),yt+H,zF],E=yt-o*H/.475,fe=.99+o,ie=.04-o;
- roofPlane(RP,[X(-1.02),E,fe],[X(fe),E,fe],J,[X(-1.02),yt+H,zF],Rf);
- roofPlane(RP,[X(fe),E,fe],[X(fe),E,-1.02],[X(xS),yt+H,-1.02],J,Rf);
- roofPlane(RP,[X(-1.02),E,ie],[X(ie),E,ie],J,[X(-1.02),yt+H,zF],Rf);
- roofPlane(RP,[X(ie),E,ie],[X(ie),E,-1.02],[X(xS),yt+H,-1.02],J,Rf);
- quad3(RP,[[X(-.99),yt,.04],[X(-.99),yt,.99],[X(-.99),yt+H,zF],[X(-.99),yt+H,zF]],col,[-1,0,0]);
- quad3(RP,[[X(.04),yt,-.99],[X(.99),yt,-.99],[X(xS),yt+H,-.99],[X(xS),yt+H,-.99]],col,[0,0,-1]);
- const dkR=new TH.Color(Rf).multiplyScalar(.6).getStyle();RP.push(bx(1.56,.07,.08,dkR,X(-.99+.78),yt+H+.02,zF),bx(.08,.07,1.56,dkR,X(xS),yt+H+.02,-.99+.78));
- for(const dx of[-.6,-.05]){const dz=.86,dy=yt+H*.32;a.push(bx(.22,.2,.24,col,dx,dy,dz-.05),P(PR,Rf,dx,dy+.1,dz-.05,.3,.12,.3,0,Math.PI/2,0));tsWin(a,wins,dx,dy,dz+.075,.1,.12,FR)}
- a.push(bx(.13,.5,.13,'#8a6f5a',-.55,yt+.45,.35),bx(.16,.04,.16,'#6b5a4a',-.55,yt+.71,.35));
+ // Rückseite (Hof/Nachbar): schlichte Fenster
+ ys.forEach(yy=>{for(const x of[-.55,.45]){a.push(bx(.19,.26,.02,FR,x,yy,-.99-.006));wins.push(bx(.15,.22,.025,'#fff',x,yy,-.99-.01))}});
+ // Dach über dem ganzen Block: A Walmdach mit Plateau, B Mansard-Walmdach mit Zwerchhäusern zu beiden Straßen
+ const RP=[],o=.1,hx=.99+o,V=ECKV||(((seed*7+3)>>1)%2?'B':'A'),dk=new TH.Color(Rf).multiplyScalar(.6).getStyle();
+ const ring=(y1,i1,y2,i2,c,n)=>{const R=(y,i)=>[[-i,y,i],[i,y,i],[i,y,-i],[-i,y,-i]],A=R(y1,i1),B2=R(y2,i2);for(let k=0;k<4;k++){const k2=(k+1)%4;roofPlane(RP,A[k],A[k2],B2[k2],B2[k],c,n)}
+  for(let k=0;k<4;k++){const p=A[k],q=B2[k],dx=q[0]-p[0],dz=q[2]-p[2],l=Math.hypot(dx,dz),w=.035,px=-dz/l*w,pz=dx/l*w,U=v=>[v[0],v[1]+.035,v[2]];for(const sg of[-1,1])quad3(RP,[[p[0]+sg*px,p[1]+.01,p[2]+sg*pz],[q[0]+sg*px,q[1]+.01,q[2]+sg*pz],U(q),U(p)],dk)}};
+ let top,pi;
+ if(V==='A'){const H=.6,E=yt-o*H/(hx-.42);pi=.42;top=yt+H;ring(E,hx,top,pi,Rf,5)}
+ else{const E=yt-o*.5/(hx-.74),ym=yt+.5;pi=.4;top=ym+.2;ring(E,hx,ym,.74,Rf,4);ring(ym,.74,top,pi,Rf,2);RP.push(bx(1.5,.03,1.5,dk,0,ym+.005,0))}
+ RP.push(bx(2*pi+.02,.04,2*pi+.02,'#6f6862',0,top,0));
+ for(let k=0;k<4;k++){const sgn=k<2?1:-1,ax=k%2;for(let j=0;j<6;j++){const u=-pi+.06+j*(2*pi-.12)/5,X=ax?u:sgn*(pi-.03),Z=ax?sgn*(pi-.03):u;RP.push(bx(.022,.09,.022,'#efe6d2',X,top+.065,Z))}RP.push(ax?bx(2*pi-.04,.022,.035,'#efe6d2',0,top+.12,sgn*(pi-.03)):bx(.035,.022,2*pi-.04,'#efe6d2',sgn*(pi-.03),top+.12,0))}
+ a.push(bx(.13,.34,.13,'#8a6f5a',-.2,top+.17,-.2),bx(.17,.04,.17,'#6b5a4a',-.2,top+.35,-.2),bx(.11,.28,.11,'#8a6f5a',.22,top+.14,-.25),bx(.15,.04,.15,'#6b5a4a',.22,top+.29,-.25));
+ const dorm=(u,side)=>{const dy=yt+.2,d=.84,W=.22;if(side==='z'){a.push(bx(W,.2,.26,col,u,dy,d-.06),P(PR,Rf,u,dy+.1,d-.06,.32,.12,.3,0,Math.PI/2,0));tsWin(a,wins,u,dy,d+.075,.1,.12,FR)}else{a.push(bx(.26,.2,W,col,d-.06,dy,u),P(PR,Rf,d-.06,dy+.1,u,.32,.12,.3));xWin(a,wins,d+.075,dy,u,.1,.12,1,FR,null,null)}};
+ const zw=(side)=>{const w=.66,hw=.36,rh=.34,dep=.62,ov=.05,sg=right?1:-1,Q=(u,y,n)=>side==='z'?[sg*u,y,.99-n]:[sg*(.99-n),y,u],u0=side==='z'?-.3:.25;
+  a.push(side==='z'?bx(w,hw,.08,col,u0,yt+hw/2,.95):bx(.08,hw,w,col,.95,yt+hw/2,u0));a.push(side==='z'?bx(w+.03,.035,.1,FR,u0,yt+hw,.95):bx(.1,.035,w+.03,FR,.95,yt+hw,u0));
+  const gy=yt+hw,f=.004;quad3(RP,[Q(u0-w/2,gy,-f),Q(u0+w/2,gy,-f),Q(u0,gy+rh,-f),Q(u0,gy+rh,-f)],col,side==='z'?[0,0,1]:[sg,0,0]);
+  for(const sg of[-1,1])roofPlane(RP,Q(u0+sg*(w/2+ov),gy-ov*rh/(w/2),-.06),Q(u0+sg*(w/2+ov),gy-ov*rh/(w/2),dep),Q(u0,gy+rh,dep),Q(u0,gy+rh,-.06),Rf,3);
+  RP.push(side==='z'?bx(.06,.05,dep+.06,dk,sg*u0,gy+rh+.02,.99-dep/2+.03):bx(dep+.06,.05,.06,dk,sg*(.99-dep/2+.03),gy+rh+.02,u0));
+  for(const k of[-1,1])side==='z'?tsWin(a,wins,u0+k*.15,yt+.17,1.0,.12,.18,FR,sh):xWin(a,wins,1.0,yt+.17,u0+k*.15,.12,.18,1,FR,sh,null);
+  side==='z'?tsWin(a,wins,u0,gy+.12,1.0,.07,.09,FR):xWin(a,wins,1.0,gy+.12,u0,.07,.09,1,FR,null,null)};
+ if(V==='A'){dorm(-.55,'z');dorm(.05,'z');dorm(.5,'z');dorm(.45,'x');dorm(-.15,'x');dorm(-.65,'x')}
+ else{zw('z');zw('x');dorm(.45,'z');dorm(-.7,'z');dorm(-.55,'x')}
  if(!right)for(const o of[...a,...wins]){o.x=-o.x;o.ry=-(o.ry||0);o.rz=-(o.rz||0)}
- a.push(...RP);return{a,wins,chim:new TH.Vector3(right?-.55:.55,yt+.75,.35)}}
+ a.push(...RP);return{a,wins,chim:new TH.Vector3(right?-.2:.2,top+.4,-.2)}}
 
 const NEWM={kirche:kircheN,schule:schuleN,gasthaus:gastN};
 function model(type,lvl=1,big=false,sd=1,tw=0,fpx=null,ec=0){LV=lvl;TSEC=ec;const FT=FPL[type]&&FPL[type][Math.min(3,Math.max(1,lvl))-1],grown=!fpx||!FT||fpx[0]*fpx[1]>=FT[0]*FT[1];if(type==='lager'&&lvl<1)return campModel();let r,a=[],wins=[],chim=null,anim={};
@@ -2305,7 +2310,7 @@ const ANI={schaukel:{pv:[0,.62,0],k:'x',a:.45,f:2.1,p:r=>[bx(.008,.42,.008,'#d8d
  bienen:{pv:[0,.3,0],k:'s',a:0,f:2.2,p:r=>{const a=[];for(let k=0;k<6;k++){const an=k*1.05,rr=.22+(k%3)*.08;a.push(P(sph(.016,4,3),k%2?'#2a2010':'#e2b23a',Math.cos(an)*rr,(k%3)*.06,Math.sin(an)*rr))}return a}}};
 const HOUSEI=['obst','obst','nadel','busch','busch','teich','beet','beet','blumen','blumen','bank','huehner','waesche','holz'],WORKI=['holz','fass','kisten','karren','heu','busch','busch','obst'];
 const POOL={bauhuette:['bretter','saegebock','steine'],schule:['schaukel','sandkasten','wippe','bank','obst','blumen'],fischer:['netz','boot','fischgestell','reuse','fass'],jaeger:['fell','zielscheibe','hackklotz','holz'],sammler:['korb','kraeuter','busch','obst'],holz:['hackklotz','holz','saegebock','karren'],foerster:['setzling','setzling','nadel','holz'],saege:['bretter','saegebock','holz','karren'],stein:['steine','steine','karren','kisten'],bauer:['vogelscheuche','heu','huehner','karren'],muehle:['saecke','karren','heu'],baecker:['saecke','holz','kisten','blumen'],scheune:['heu','karren','kisten','fass'],spaeher:['fahne','kisten','holz'],geologe:['steine','kisten','karren'],schmied:['amboss','trog','holz','kisten'],werkzeug:['werkbank','kisten','holz'],brauerei:['fass','hopfen','karren'],schweine:['suhle','trog','heu','suhle','karren'],metzger:['hackklotz','fass','kisten','holz'],gasthaus:['biergarten','biergarten','fass','blumen'],imker:['bienen','bienen','blumen','blumen'],schaefer:['wolle','trog','heu'],weber:['stoff','wolle','korb'],heiler:['kraeuter','kraeuter','blumen','teich'],kirche:['bank','blumen','obst','nadel']};
-const bigF=F=>F[0]>=4||F[1]>=4,MBB={};window.__mdl={model,bigF,bx,P,PR,merge,mesh,cyl,cone,sph,vc,winMat,outline,treeSp};function mbb(t,l,big){const k=t+l+(big?'B':'');if(!MBB[k]){const m=model(t,l,big);m.g.updateMatrixWorld(true);const bb=new TH.Box3();m.g.traverseVisible(o=>{if(o.isMesh&&!o.userData.ol){o.geometry.computeBoundingBox();bb.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld))}});MBB[k]=[bb.min.x,bb.min.z,bb.max.x,bb.max.z]}return MBB[k]}
+const bigF=F=>F[0]>=4||F[1]>=4,MBB={};window.__mdl={eckV:v=>{ECKV=v},model,bigF,bx,P,PR,merge,mesh,cyl,cone,sph,vc,winMat,outline,treeSp};function mbb(t,l,big){const k=t+l+(big?'B':'');if(!MBB[k]){const m=model(t,l,big);m.g.updateMatrixWorld(true);const bb=new TH.Box3();m.g.traverseVisible(o=>{if(o.isMesh&&!o.userData.ol){o.geometry.computeBoundingBox();bb.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld))}});MBB[k]=[bb.min.x,bb.min.z,bb.max.x,bb.max.z]}return MBB[k]}
 function bHit(b,x0,z0,x1,z1,m){for(const o of G.b){if(o.dead||Math.abs(o.x-b.x)>6||Math.abs(o.y-b.y)>6)continue;const q0=mbb(o.type,o.lvl??1,bigF(fpOf(o))),p1=rxz(o.r|0,q0[0],q0[1]),p2=rxz(o.r|0,q0[2],q0[3]),q=[Math.min(p1[0],p2[0]),Math.min(p1[1],p2[1]),Math.max(p1[0],p2[0]),Math.max(p1[1],p2[1])],ox=bcx(o),oz=bcy(o);if(x1>ox+q[0]+m&&x0<ox+q[2]-m&&z1>oz+q[1]+m&&z0<oz+q[3]-m)return true}return false}
 function plotGeo(b,anl){const dtt=doorT(b),r=rngF(b.x*7919+b.y*104729+b.type.length*31+7),home=HOME[b.type]||b.type==='schule';
  r();const ft=ftOf(b),parts=[],by=hAt(bcx(b),bcy(b)),tiles=[],EG=FEDGE.get(b.ix);if(EG)for(const[i,k,j]of EG){const x=i%W,y=i/W|0,[ex,ey]=FDIR[k],rot=ex?1:0,cx=x+.5+ex*.5,cz=y+.5+ey*.5;
