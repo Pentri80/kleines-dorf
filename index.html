@@ -228,7 +228,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 225</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 226</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -417,10 +417,11 @@ function canPlace(x,y,r=0){
  if(occ[f]&&occ[f]!==mv||yard[f]&&yard[f]!==mv&&!YX[f]&&G.b[yard[f]-1]&&ysOf(G.b[yard[f]-1].type)>0)return false;
  const twp=TOWN[G.place]||G.ptw,tw=k=>twp&&k&&isTB(G.b[k-1]);if(twp&&!(pave[d]||rplan[d]))return false;
  if(!NOYARD[G.place])for(let dy=-1;dy<=R[1];dy++)for(let dx=-1;dx<=R[0];dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;const i=yy*W+xx;if(dfront[i]&&dfront[i]!==mv&&!tw(dfront[i])||(occ[i]&&occ[i]!==mv&&!tw(occ[i]))||(door[i]&&door[i]!==mv&&!tw(door[i])))return false}
+ if(twp){const F=fpOf(q);for(let lx=-1;lx<=F[0];lx++){const i=LT(q,lx,-1);if(i>=0&&occ[i]&&occ[i]!==mv)return false}}
  if(G.place==='erzmine'&&!mineOk(x,y))return false;if(WATERB[G.place]&&!waterFront(x,y,r))return false;if(G.place==='bauer'&&farmRoom(x,y,r)<2)return false;
  return true;
 }
-function canWhy(x,y,r=0){const q={x,y,r,t:G.place},R=fpR(q),mv=G.mv?G.mv.ix+1:0;if(x<0||y<0||x+R[0]-1>=W||y+R[1]-1>=H)return'zu nah am Kartenrand.';if(!PLZOK[G.place]){for(let dy=0;dy<R[1];dy++)for(let dx=0;dx<R[0];dx++){const i=(y+dy)*W+x+dx;if(i>=0&&i<N&&PLZ[i])return'das ist der Rathausplatz – der bleibt frei (Zierbrunnen, Denkmal und Brunnen dürfen hin).'}}const d=doorT(q),f=frontT(q);if(d<0||f<0)return'der Eingang zeigt aus der Karte – drehen.';{const R2=fpR(q);for(let dy=0;dy<R2[1];dy++)for(let dx=0;dx<R2[0];dx++){const i=(y+dy)*W+x+dx;if(i>=0&&i<N&&(wl[i]||wq[i]))return'hier verläuft eine Mauer – baue daneben.'}}if((TOWN[G.place]||G.ptw)&&!(pave[d]||rplan[d]))return(G.ptw?'die Werkstatt im Stadthaus':'ein '+B[G.place].n)+' braucht eine Straße vor der Tür – tippe direkt an eine Straße oder zieh zuerst eine (Wege → Straße bauen).';if(!PLZOK[G.place])for(let dy=0;dy<R[1];dy++)for(let dx=0;dx<R[0];dx++){const i=(y+dy)*W+x+dx;if(i>=0&&i<N&&pave[i])return'da verläuft ein Weg – Häuser kommen neben die Straße, nicht drauf.';if(i>=0&&i<N&&rplan[i])return'hier ist eine Straße geplant – Häuser kommen daneben.'}
+function canWhy(x,y,r=0){const q={x,y,r,t:G.place},R=fpR(q),mv=G.mv?G.mv.ix+1:0;if(x<0||y<0||x+R[0]-1>=W||y+R[1]-1>=H)return'zu nah am Kartenrand.';if(!PLZOK[G.place]){for(let dy=0;dy<R[1];dy++)for(let dx=0;dx<R[0];dx++){const i=(y+dy)*W+x+dx;if(i>=0&&i<N&&PLZ[i])return'das ist der Rathausplatz – der bleibt frei (Zierbrunnen, Denkmal und Brunnen dürfen hin).'}}const d=doorT(q),f=frontT(q);if(d<0||f<0)return'der Eingang zeigt aus der Karte – drehen.';{const R2=fpR(q);for(let dy=0;dy<R2[1];dy++)for(let dx=0;dx<R2[0];dx++){const i=(y+dy)*W+x+dx;if(i>=0&&i<N&&(wl[i]||wq[i]))return'hier verläuft eine Mauer – baue daneben.'}}if(TOWN[G.place]||G.ptw){const F=fpOf(q);for(let lx=-1;lx<=F[0];lx++){const i=LT(q,lx,-1);if(i>=0&&occ[i]&&occ[i]!==mv)return'hinter dem Haus muss eine Gasse frei bleiben – ein Feld Abstand nach hinten.'}}if((TOWN[G.place]||G.ptw)&&!(pave[d]||rplan[d]))return(G.ptw?'die Werkstatt im Stadthaus':'ein '+B[G.place].n)+' braucht eine Straße vor der Tür – tippe direkt an eine Straße oder zieh zuerst eine (Wege → Straße bauen).';if(!PLZOK[G.place])for(let dy=0;dy<R[1];dy++)for(let dx=0;dx<R[0];dx++){const i=(y+dy)*W+x+dx;if(i>=0&&i<N&&pave[i])return'da verläuft ein Weg – Häuser kommen neben die Straße, nicht drauf.';if(i>=0&&i<N&&rplan[i])return'hier ist eine Straße geplant – Häuser kommen daneben.'}
  for(let dy=-1;dy<=R[1];dy++)for(let dx=-1;dx<=R[0];dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<W&&yy<H){if(!seen[yy*W+xx])return'das Gelände ist noch nicht erkundet.';if(poiAt(xx,yy))return'hier liegt eine Fundstelle.'}}
  const c={w:0,t:0,r:0,f:0,m:0,o:0};for(let dy=0;dy<R[1];dy++)for(let dx=0;dx<R[0];dx++){const i=(y+dy)*W+x+dx;if(water[i])c.w++;if(tree[i]>0)c.t++;if(rock[i]||ore[i])c.r++;if(field[i]>=0)c.f++;if(isMt(i))c.m++;if(occ[i]&&occ[i]!==mv||door[i]&&door[i]!==mv||yard[i]&&yard[i]!==mv&&!YX[i]||dfront[i]&&dfront[i]!==mv)c.o++}
  if(c.w)return'da ist Wasser.';if(c.t)return`${c.t>1?'Bäume stehen':'ein Baum steht'} im Weg – etwas daneben probieren.`;if(c.r)return'Felsen liegen im Weg.';if(c.m)return'das ist Gebirge.';if(c.o)return'zu nah an einem anderen Gebäude oder Garten.';
@@ -969,6 +970,7 @@ function upPlan(b,F1){const[nx,ny]=growAt(b,F1),own=b.ix+1,Q=fpR({x:nx,y:ny,r:b.
   else if(ob&&!ob.dead)H2(bName(ob),ob);else if(db)H2(`der Eingang von ${bName(db)}`,db);else if(fb)H2(`der Platz vor ${bName(fb)}`,fb);else if(PLZ[i]&&b.type!=='rathaus')H2('der Rathausplatz');
   else{if(pave[i]||rplan[i])c.pave++,st='y';if(tree[i]>0)c.tree++,st='y';if(field[i]>=0)c.field++,st='y';if(pas[i]>0)c.pas++,st='y';if(yard[i]&&yard[i]!==own&&!YX[i])c.yard++,st='y';tiles.push({x:xx,y:yy,st});continue}
   tiles.push({x:xx,y:yy,st:'r'})}
+ for(const t of tiles){if(t.st==='o')continue;for(let ey=-1;ey<=1;ey++)for(let ex=-1;ex<=1;ex++){const ax=t.x+ex,ay=t.y+ey;if(ax<0||ay<0||ax>=W||ay>=H||ax>=nx&&ax<nx+Q[0]&&ay>=ny&&ay<ny+Q[1])continue;const j=ay*W+ax,o2=occ[j];if(o2&&o2!==own){const nb=G.b[o2-1];if(nb&&!nb.dead){H2(`zu eng an ${bName(nb)} – eine Gasse von einem Feld muss frei bleiben`,nb);t.st='r'}}}}
  return{nx,ny,F1,tiles,c,hard}}
 function upHtml(U){const b=U.b,P=U.plan,c=P.c,ok=!P.hard.length,L=[];if(c.pave)L.push(`${c.pave} ${c.pave>1?'Straßenfelder werden':'Straßenfeld wird'} zurückgebaut – die Steine kommen ins Lager`);if(c.tree)L.push(`${c.tree} ${c.tree>1?'Bäume werden':'Baum wird'} gefällt – das Holz kommt ins Lager`);if(c.yard)L.push(`${c.yard} ${c.yard>1?'Gartenfelder':'Gartenfeld'} der Nachbarn ${c.yard>1?'fallen':'fällt'} weg`);if(c.field)L.push('ein Acker wird aufgegeben');if(c.pas)L.push('eine Weide wird aufgegeben');
  let h=`<div class="hd"><h3>Ausbau-Vorschau</h3></div><p class="sub" style="margin:4px 0 8px">${bName(b)} wächst auf Stufe ${U.L} auf ${P.F1[0]}×${P.F1[1]} Felder. Die Tür bleibt, wo sie ist.</p>`;
@@ -1447,6 +1449,17 @@ const signC={};function signTex(k){if(signC[k])return signC[k];const cv=document
 const SZ={fischer:.8,sammler:.8,jaeger:.86,imker:.84,heiler:.84,foerster:.88,holz:.9,geologe:.86,brunnen:1,wohnhaus:.95,baecker:.95,metzger:.95,schweine:.9,muehle:1.05,bauer:1.12,gasthaus:1,kirche:1,schule:1,scheune:1.1,brauerei:1,weber:.95,schaefer:.95,schmied:.92,werkzeug:.92,saege:1,stein:.95,erzmine:1,markt:1,friedhof:1,lager:1.05};
 /* ---------- Stadthäuser (Baukasten, v189) ---------- */
 function tsWin(a,wins,x,y,z,w,h,fr,sh){a.push(bx(w+.04,h+.04,.02,fr,x,y,z),bx(.012,h,.03,fr,x,y,z+.008),bx(w,.012,.03,fr,x,y+h*.12,z+.008),bx(w+.06,.025,.05,fr,x,y-h/2-.02,z+.015));wins.push(bx(w,h,.025,'#fff',x,y,z+.004));if(sh)a.push(bx(w*.5,h+.02,.015,sh,x-w*.76,y,z+.012),bx(w*.5,h+.02,.015,sh,x+w*.76,y,z+.012))}
+
+ // Rückseite der Stadthäuser (v226): Fenster je Geschoss, Hintertür mit Stufen und Vordach, oft Holzbalkon mit Blumen, Regentonne/Holzstapel
+ function tsBack(a,wins,w,d,ys,seed,eg){let q=seed*53+11;const r=()=>{q=(q*16807)%2147483647;return q/2147483647},pk=A=>A[Math.floor(r()*A.length)];const t=[],t2=[],z=d/2,FR=pk(['#efe6d2','#f6f1e4','#d8cdb6']),TB='#4a2e17',sh=r()<.5?pk(['#3f6b4a','#34506e','#7a2e24','#5b4a2a']):null,y0=.08;
+  const dx=(r()<.5?-1:1)*Math.max(0,w/2-.22);t.push(bx(.26,.44,.02,TB,dx,y0+.22,z+.004),bx(.2,.38,.025,pk(['#6b4423','#5a3a22','#4f5d3a']),dx,y0+.2,z+.012),bx(.02,.02,.02,'#c9a227',dx+.06,y0+.2,z+.03),bx(.34,.05,.12,'#8d8579',dx,y0+.025,z+.06),bx(.3,.05,.08,'#9a9282',dx,y0-.02,z+.14),P(PR,pk(['#7d3226','#5a4a3e','#6e4a3a']),dx,y0+.46,z+.1,.4,.1,.22),bx(.02,.12,.02,TB,dx-.15,y0+.4,z+.18,0,0,.6),bx(.02,.12,.02,TB,dx+.15,y0+.4,z+.18,0,0,-.6));
+  if(w>.6)tsWin(t,t2,-dx*.6,y0+eg*.55,z+.006,.14,.18,FR,sh);
+  const bal=ys.length>0&&r()<.6,n=Math.max(1,Math.round(w/.42)),sp=w/n;
+  ys.forEach((yy,f)=>{for(let k=0;k<n;k++){const cx=-w/2+sp*(k+.5);if(bal&&f===0&&Math.abs(cx)<sp*.6){t.push(bx(.17,.32,.02,TB,cx,yy-.04,z+.004),bx(.13,.28,.025,'#5a3a22',cx,yy-.05,z+.012));t2.push(bx(.08,.1,.03,'#fff',cx,yy+.03,z+.016));continue}if(r()<.88)tsWin(t,t2,cx,yy,z+.006,.12,.18,FR,sh)}});
+  if(bal){const yb=ys[0]-.22,bw=Math.min(w*.8,.9),bd=.26;t.push(bx(bw,.04,bd,'#7a5434',0,yb,z+bd/2),bx(bw,.03,.03,'#5a3a22',0,yb+.24,z+bd-.01),bx(.03,.03,bd,'#5a3a22',-bw/2+.015,yb+.24,z+bd/2),bx(.03,.03,bd,'#5a3a22',bw/2-.015,yb+.24,z+bd/2));for(let k=0;k<=Math.round(bw/.07);k++)t.push(bx(.018,.22,.018,'#6b4423',-bw/2+k*bw/Math.round(bw/.07),yb+.12,z+bd-.01));
+   for(const sx of[-1,1])t.push(bx(.035,Math.hypot(bd,.2),.035,'#5a3a22',sx*(bw/2-.08),yb-.1,z+bd/2,Math.atan2(bd,.2),0,0));const fb=pk(['#d84a5a','#e8a03a','#c94a9a','#e8d24a']);t.push(bx(bw*.7,.05,.06,'#7a5a3a',0,yb+.28,z+bd+.01));for(let k=0;k<5;k++)t.push(P(sph(.03,6,5),k%2?fb:'#4f8f3c',-bw*.3+k*bw*.15,yb+.32,z+bd+.01))}
+  const ex=-dx;if(r()<.5)t.push(P(cyl(.07,.06,.16,10),'#6b4a2a',ex,y0+.08,z+.08),P(cyl(.072,.072,.015,10),'#5a3a22',ex,y0+.165,z+.08));else for(let k=0;k<3;k++)t.push(bx(Math.min(.4,w*.4),.05,.1,k%2?'#8a5a32':'#7a4e2a',ex,y0+.03+k*.05,z+.06));
+  for(const o of t){o.x=-o.x;o.z=-o.z;o.ry=(o.ry||0)+Math.PI}for(const o of t2){o.x=-o.x;o.z=-o.z;o.ry=(o.ry||0)+Math.PI}a.push(...t);wins.push(...t2)}
  function tsRoof(a,w,len,zc,y,rh,ov,col){const an=Math.atan2(rh,w/2),hx=w/2+ov,ey=y-ov*Math.tan(an),L=Math.hypot(hx,y+rh-ey),dk=new TH.Color(col).multiplyScalar(.78).getStyle();
   const nx=Math.sin(an)*.03,ny=Math.cos(an)*.03;for(const sg of[1,-1]){a.push(bx(L+.04,.05,len,col,sg*(hx/2+nx),(y+rh+ey)/2+ny,zc,0,0,-sg*an));for(let k=1;k<6;k++){const f=k/6;a.push(bx(.035,.03,len+.01,dk,sg*(hx*f+nx*1.6),y+rh-(y+rh-ey)*f+ny*1.6,zc,0,0,-sg*an))}}
   a.push(bx(.09,.08,len+.02,new TH.Color(col).multiplyScalar(.6).getStyle(),0,y+rh+.04,zc))}
@@ -1468,7 +1481,7 @@ function tsWin(a,wins,x,y,z,w,h,fr,sh){a.push(bx(w+.04,h+.04,.02,fr,x,y,z),bx(.0
    drD(a,-tx*.15,y0,z,.24,.38,{fr:'#3a2614'})}
   if(egT==='wohn'){a.push(bx(.4,.03,.1,'#6b4423',sx,y0+.12,z+.08),bx(.03,.08,.08,'#6b4423',sx-.17,y0+.06,z+.08),bx(.03,.08,.08,'#6b4423',sx+.17,y0+.06,z+.08));tsWin(a,wins,sx,y0+.33,z+.006,.14,.16,FR,sh)}
   if(o.sign||r()<.55){const sg=dl,bxp=sg*(w/2-.06);a.push(bx(.02,.02,.22,'#2e2620',bxp,y0+eg+.1,z+.11),bx(.15,.15,.015,pk(['#c9a227','#8a6a3a','#b5652a']),bxp,y0+eg-.0,z+.2,0,Math.PI/2,0))}
-  let y=y0+eg,zf=z;
+  let y=y0+eg,zf=z;const BY=[];
   for(let f=0;f<fl;f++){const oh=.42+r()*.08,jd=J*(f+1),dd=d+jd,zc=jd/2,ox=j(.018),pt=f===0?pat:(r()<.6?pat:pk(['mann','kreuz','raute','schlicht']));zf=z+jd;
    a.push(bx(w,.05,dd+.02,TB,ox,y+.025,zc),bx(w,oh,dd,col,ox,y+.05+oh/2,zc));if(J)for(let k=0;k<Math.round(w/.3);k++)a.push(bx(.05,.05,.06,TB,ox-w/2+.1+k*(w-.2)/Math.max(1,Math.round(w/.3)-1),y-.005,zf-.02));
    const yt=y+.05,n=Math.max(2,Math.round(w/(.36+r()*.12))),sp=w/n,fz=zf+.006,wy=.34+r()*.06;a.push(bx(w,.045,.02,TB,ox,yt+.02,fz),bx(w,.045,.02,TB,ox,yt+oh-.02,fz),bx(w,.035,.02,TB,ox,yt+oh*wy,fz));
@@ -1480,7 +1493,8 @@ function tsWin(a,wins,x,y,z,w,h,fr,sh){a.push(bx(w+.04,h+.04,.02,fr,x,y,z),bx(.0
     if(pt==='mann'&&(k===0||k===n-1)){const sg=k===0?1:-1,L=Math.hypot(sp*.5,oh*.5);a.push(bx(.035,L,.02,TB,cx-sg*sp*.25,yt+oh*.25,fz+.002,0,0,sg*Math.atan2(sp*.5,oh*.5)),bx(.035,L,.02,TB,cx-sg*sp*.25,yt+oh*.75,fz+.002,0,0,-sg*Math.atan2(sp*.5,oh*.5)))}
     if(r()<.9)tsWin(a,wins,cx+j(.015),yt+bh+(oh-bh)*.5,fz+.002,ww,wh,FR,sh)}
    
-   y+=oh+.05}
+   BY.push(y+.05+oh*.55);y+=oh+.05}
+  tsBack(a,wins,w,d,BY,o.seed||1,eg);
   const len=d+J*fl,zc=J*fl/2,rf=o.rf||pk(['#9a3b2a','#8a3426','#a5452f','#7d3226','#6e4a3a','#94503a']);
   if(trauf){const rh=.55+r()*.15;a.push(P(PR,col,0,y,zc,w,rh,len));tsRoofX(a,w,len,y,rh,.12,rf);const dw=.3,dxo=j(w*.2),fz2=zc+len/2-(.06/rh)*(len/2),cz=fz2-.16;a.push(bx(dw,.27,.32,col,dxo,y+.135,cz),bx(dw+.02,.03,.02,TB,dxo,y+.02,fz2+.003),P(PR,rf,dxo,y+.27,cz+.02,.4,.14,dw+.1,0,Math.PI/2,0));tsWin(a,wins,dxo,y+.14,fz2+.004,.13,.15,FR)}
   else{const rh=Math.min(1.25,w*(.8+r()*.35));tsGable(a,w,len,zc,y,rh,col);a.push(bx(w,.045,.02,TB,0,y+.02,zf+.006));
@@ -1497,6 +1511,7 @@ function tsWin(a,wins,x,y,z,w,h,fr,sh){a.push(bx(w+.04,h+.04,.02,fr,x,y,z),bx(.0
   const yb=y0+eg;a.push(bx(w,H,d,col,0,yb+H/2,0));
   const m=Math.max(2,Math.round(w/.36)),ws=w/m;
   for(let f=0;f<fl;f++){const yy=yb+f*oh+oh*.55;a.push(bx(w,.03,.03,FR,0,yb+f*oh+.02,d/2+.012));for(let k=0;k<m;k++)tsWin(a,wins,-w/2+ws*(k+.5),yy,d/2+.006,.15,.23,FR,o.sh)}
+  tsBack(a,wins,w,d,Array.from({length:fl},(_,f)=>yb+f*oh+oh*.55),Math.round(w*97+fl*13+col.length),eg);
   const yt=yb+H;a.push(bx(w+.02,.06,.08,FR,0,yt-.03,d/2+.02),bx(w,.05,d,'#8d8579',0,yt+.02,0));
   if(top===1)for(let k=0;k<3;k++)a.push(bx(w*(.5-k*.15),.12,.1,col,0,yt+.08+k*.12,d/2-.04));
   if(top===2)a.push(P(cyl(w*.22,w*.22,.1,16,Math.PI/2,Math.PI),col,0,yt+.02,d/2-.05,1,1,1,Math.PI/2,0,0));
@@ -1507,6 +1522,7 @@ function tsWin(a,wins,x,y,z,w,h,fr,sh){a.push(bx(w+.04,h+.04,.02,fr,x,y,z),bx(.0
   a.push(P(cyl(.17,.17,.03,16,Math.PI/2,Math.PI),st,-w*.2,y0+.42,d/2+.004,1,1,1,Math.PI/2,0,0),bx(.34,.42,.03,st,-w*.2,y0+.21,d/2+.004));drD(a,-w*.2,y0,d/2+.02,.28,.42,{c:'#5a3a22',arch:true,fr:'#3a2614'});
   tsWin(a,wins,w*.22,y0+.32,d/2+.006,.26,.26,st);
   for(let f=0;f<fl;f++){const yy=y0+eg+f*oh+oh*.5,m=Math.max(2,Math.round(w/.4));a.push(bx(w,.035,.03,st,0,y0+eg+f*oh,d/2+.01));for(let k=0;k<m;k++)tsWin(a,wins,-w/2+w/m*(k+.5),yy,d/2+.006,.13,.26,st)}
+  tsBack(a,wins,w,d,Array.from({length:fl},(_,f)=>y0+eg+f*oh+oh*.5),o.seed||3,eg);
   const y=y0+H,rh=w*1.05,ns=5;tsRoof(a,w-.04,d-.1,0,y,rh,.02,'#6f3328');
   for(let k=0;k<ns;k++){const wk=w*(1-k/ns),sh=rh/ns;for(const zz of[d/2-.09]){a.push(bx(wk,sh,.18,col,0,y+k*sh+sh/2,zz),bx(wk+.03,.04,.2,st,0,y+(k+1)*sh+.01,zz))}}
   a.push(bx(.05,.02,.02,st,0,y+rh+.1,d/2));tsWin(a,wins,0,y+rh*.3,d/2+.006,.14,.22,st);tsWin(a,wins,0,y+rh*.62,d/2+.006,.1,.14,st);return a}
