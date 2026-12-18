@@ -3,12 +3,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Kleines Dorf">
+<meta name="apple-mobile-web-app-title" content="Varmby">
 <meta name="theme-color" content="#16110b">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 
-<title>Kleines Dorf</title>
+<title>Varmby</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: ruhig, hochwertig – Aufbaustrategie statt Kinderspiel
@@ -203,7 +203,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
 #sync p{margin:6px 0;color:var(--mut);font-size:14.5px}#sync a{color:var(--gold)}#sync input{font:inherit;font-size:16px;width:100%;margin-top:8px;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--txt)}#sync ol{margin:6px 0 4px;padding-left:20px;font-size:14.5px;color:var(--mut)}
 </style>
 <div id="menu" role="dialog" aria-modal="true"><div class="box">
-  <button id="mx" aria-label="Schließen">✕</button><h2>Kleines Dorf</h2>
+  <button id="mx" aria-label="Schließen">✕</button><h2>Varmby</h2><div style="color:var(--gold);opacity:.8;font-size:15px;margin:-4px 0 8px">Vom Dorf zur Stadt</div>
   <p class="lead">Aufbaustrategie ohne Online-Zwang. Jeder Siedler hat Namen, Beruf und Werkzeug – und trägt jedes Brett selbst.</p>
   <dl>
     <dt>Bauen</dt><dd>Knopf in der Mitte der Leiste, Gebäude wählen, Platz antippen, bestätigen. Träger liefern, ein Bauarbeiter baut.</dd>
@@ -229,7 +229,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 2.6</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 2.7</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -2838,7 +2838,7 @@ async function gz(str){const st=new Blob([str]).stream().pipeThrough(new Compres
 async function ungz(b64){const u=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
 async function packSave(){save();const raw=localStorage.getItem('kleinesdorf1')||'{}';let ts=0;try{ts=JSON.parse(raw).ts||0}catch(e){}return{ts,body:JSON.stringify({v:1,ts,z:await gz(raw)})}}
 async function syncConnect(token){syncErr='';const list=await gh('/gists?per_page=100',{},token);let g=list.find(x=>x.files&&x.files[FN]);
- if(!g){const p=await packSave();g=await gh('/gists',{method:'POST',body:JSON.stringify({description:'Kleines Dorf – Spielstand',public:false,files:{[FN]:{content:p.body}}})},token);SY.set({token,id:g.id,base:p.ts,last:Date.now()});pulled=true;toast('Abgleich eingerichtet – dein Dorf liegt jetzt in deinem GitHub-Konto');return}
+ if(!g){const p=await packSave();g=await gh('/gists',{method:'POST',body:JSON.stringify({description:'Varmby – Spielstand',public:false,files:{[FN]:{content:p.body}}})},token);SY.set({token,id:g.id,base:p.ts,last:Date.now()});pulled=true;toast('Abgleich eingerichtet – dein Dorf liegt jetzt in deinem GitHub-Konto');return}
  SY.set({token,id:g.id,base:-1});await syncPull()}
 async function syncPull(){const c=SY.get();if(!c.id)return;const g=await gh('/gists/'+c.id),f=g.files[FN];if(!f){pulled=true;return}
  let txt=f.content;if(f.truncated)txt=await(await fetch(f.raw_url)).text();const o=JSON.parse(txt);
@@ -2913,7 +2913,7 @@ let dlgQ=[];
 function dlg(html,btn='Weiter',cb){dlgQ.push({html,btn,cb});if(!dlgOn)dlgNext()}
 $('dlgb').addEventListener('click',e=>{const c=e.target.closest('[data-nk]');if(c)showNew(c.dataset.nk)});
 function dlgNext(){const d=dlgQ.shift();if(!d){dlgOn=false;$('dlg').style.display='none';return}dlgOn=true;$('dlgb').innerHTML=d.html+`<div class="row" style="justify-content:flex-end"><button class="btn pri" id="dlgok">${d.btn}</button></div>`;$('dlg').style.display='flex';$('dlgok').onclick=()=>{d.cb&&d.cb();dlgNext()}}
-function welcome(){dlg(`<div class="big">🏕️</div><h2>Willkommen im Kleinen Dorf!</h2><p class="sub">Zwei Familien haben einen Platz für ein neues Zuhause gefunden.</p><p>Du bestimmst, was gebaut wird. Deine Leute machen den Rest: Sie fällen Bäume, tragen jedes Brett selbst, heiraten, bekommen Kinder und werden alt.</p><h4>So bewegst du dich</h4><p>Wischen verschiebt · zwei Finger zoomen und drehen · zwei Finger hoch/runter kippen die Ansicht.</p><p>Rund um das Tal liegt Nebel – dort wartet unbekanntes Land. Später schickt ihr einen Späher los.</p><p>Oben links erscheinen ab jetzt <b>💡 Tipps</b>, Schritt für Schritt.</p>`,'Los geht’s!',()=>{G.tf.w=1})}
+function welcome(){dlg(`<div class="big">🏕️</div><h2>Willkommen in Varmby!</h2><p class="sub">Zwei Familien haben einen Platz für ein neues Zuhause gefunden.</p><p>Du bestimmst, was gebaut wird. Deine Leute machen den Rest: Sie fällen Bäume, tragen jedes Brett selbst, heiraten, bekommen Kinder und werden alt.</p><h4>So bewegst du dich</h4><p>Wischen verschiebt · zwei Finger zoomen und drehen · zwei Finger hoch/runter kippen die Ansicht.</p><p>Rund um das Tal liegt Nebel – dort wartet unbekanntes Land. Später schickt ihr einen Späher los.</p><p>Oben links erscheinen ab jetzt <b>💡 Tipps</b>, Schritt für Schritt.</p>`,'Los geht’s!',()=>{G.tf.w=1})}
 const TTOOL={4:[['road','Straße bauen','Im Baumenü ganz oben unter „Wege & Mauern“: Zieh mit einem Finger eine Straße, auch in Kurven. Die Bauarbeiter pflastern sie, Häuser kommen daneben.'],['wall','Mauer bauen – Holzzaun','Gleiche Stelle: Zeichne einen Holzzaun um deinen Ort, frei wie du magst. Kreuzt eine Straße, entsteht ein Tor.']],5:[['wall','Palisade','Unter „Mauer bauen“ jetzt auch die Palisade. Zieh mit ihr über deinen Holzzaun – nur dieses Stück wird ausgebaut.']],6:[['zunft','Zünfte','Bäcker, Metzger, Schmiede und andere wollen an die Straße. Ihre Anfragen stehen unter Fortschritt → Ziele – du wählst den Platz, unten entsteht ein Laden.'],['wall','Steinmauer','Unter „Mauer bauen“: Steinmauer mit Steintor. Abschnitt für Abschnitt ausbauen.']],7:[['wall','Stadtmauer','Unter „Mauer bauen“: Stadtmauer mit Zinnen, Türmen und Torturm – das Prunkstück deiner Stadt.']]};
 const TNEXT={2:['Bauernhof und Mühle bauen – Brot macht satt und zufrieden','Ein Förster sorgt dafür, dass der Wald nachwächst','Mit dem Späher entdeckst du neues Land'],3:['Gasthaus bauen – die Leute wollen abends einkehren','Schule für die Kinder','Brauerei für Bier'],4:['Eine Hauptstraße ziehen und daran die ersten Stadthäuser setzen','Schmiede und Werkzeugmacher für Werkzeug','Kirche mit Pfarrer für die nächste Stufe'],5:['Markt bauen – der Händler kommt','Weberei für Kleidung','Feste feiern hält die Stimmung oben'],6:['Auf die Zunft-Anfragen eingehen – Werkstätten an die Straße','Gassen pflastern','Die Palisade zur Steinmauer ausbauen'],7:['Wachstube ans Tor stellen','Spital und Badhaus bauen','Patrizierhäuser und Zunfthaus für Ansehen']};
 const TIN={1:'im',2:'im',3:'im',4:'im',5:'im',6:'in der',7:'in der'};
