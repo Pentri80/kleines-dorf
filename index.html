@@ -228,7 +228,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 223</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 224</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -1268,9 +1268,11 @@ function applySeason(t,dt){const v=seasonV();if(!v)return;if(leafMat){leafMat.co
   snowP.visible=true;snowP.material.opacity=Math.min(.9,v.sn);snowP.position.set(cam.tx,0,cam.tz);const a=snowP.geometry.attributes.position;for(let k=0;k<a.count;k++){let y=a.getY(k)-dt*1.1;if(y<0)y+=14;a.setY(k,y);a.setX(k,a.getX(k)+Math.sin(t*.7+k)*dt*.15)}a.needsUpdate=true}else if(snowP)snowP.visible=false;
  const fo=G.fest&&G.time<G.fest.until;if(fo&&!festG&&lager()){const L=lager(),x=L.x+2.7,z=L.y+3.4,h=hAt(x,z),pa=[P(cyl(.05,.06,2.6,8),'#f4f1ea',0,1.3,0)];for(let k=0;k<8;k++)pa.push(bx(.11,.04,.11,'#3f5f9a',0,.25+k*.3,0,0,k*.4,0));pa.push(P(cyl(.36,.36,.07,12),'#3f7a3a',0,2.2,0),P(cone(.15,.35,8),'#3f7a3a',0,2.75,0));for(let k=0;k<6;k++){const an=k/6*Math.PI*2;pa.push(bx(.03,1.6,.03,k%2?'#b83a2e':'#e0a020',Math.cos(an)*.55,1.4,Math.sin(an)*.55,Math.sin(an)*.35,0,-Math.cos(an)*.35))}festG=mesh(merge(pa));festG.position.set(x,h,z);world.add(festG)}
  if(festG)festG.visible=!!fo}
-let paveM=null,paveS=null,paveSig='';const stoneGeo=(()=>{const g=new TH.CylinderGeometry(.096,.099,.014,6);g.translate(0,.007,0);return g})();
+let paveM=null,paveS=null,paveSig='';
+// Kopfsteine (v224): unregelmäßige, leicht gewölbte Steine in 7 Formen, je Stein eigene Größe, Drehung, Farbe
+const STONEV=(()=>{const V=[];let q=91;const rr=()=>{q=(q*16807)%2147483647;return q/2147483647};for(let v=0;v<7;v++){const n=6+(v%3),P=[0,.026,0],I=[];const a0=rr()*6.28;for(let k=0;k<n;k++){const a=a0+k/n*Math.PI*2+(rr()-.5)*.5,r=.5*(.8+rr()*.22);P.push(Math.cos(a)*r,.003+rr()*.003,Math.sin(a)*r)}for(let k=0;k<n;k++)I.push(0,1+(k+1)%n,1+k);const g=new TH.BufferGeometry();g.setAttribute('position',new TH.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();V.push(g)}return V})();
 function paveUpd(){let n=0,sg=0;for(let i=0;i<N;i++)if(pave[i]){n++;sg=(sg*31+i)%1000003}const pv4=i=>{const x=i%W;return x>0&&pave[i-1]===1||x<W-1&&pave[i+1]===1||i>=W&&pave[i-W]===1||i<N-W&&pave[i+W]===1},tO=i=>{if(!occ[i])return false;const b=G.b[occ[i]-1];return !!b&&!b.dead&&b.built&&!OPENG[b.type]&&(isTB(b)||pv4(i))};let tc=0;for(const b of G.b)if(!b.dead&&b.built)tc=(tc*17+b.ix+1+(isTB(b)?7:0))%1000003;const sig=n+':'+sg+':'+tc;if(sig===paveSig)return;paveSig=sig;WLD=true;decoDirty=true;
- for(const m of[paveM,paveS])if(m){world.remove(m);if(m.isInstancedMesh)m.dispose();else m.geometry.dispose()}paveM=paveS=null;if(!n)return;
+ for(const m of[paveM,paveS])if(m){world.remove(m);if(m.isGroup){for(const c of m.children)c.dispose()}else if(m.isInstancedMesh)m.dispose();else m.geometry.dispose()}paveM=paveS=null;if(!n)return;
  const opn=i=>{if(!occ[i])return false;const b=G.b[occ[i]-1];return !!b&&!b.dead&&!!OPENG[b.type]},nbp=(x,z)=>x>=0&&z>=0&&x<W&&z<H&&(pave[z*W+x]===1&&!opn(z*W+x)||tO(z*W+x)),FD=.4,RW=.58;
  const segOf=(x,z)=>{const L=[];for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){const ax=x+dx,az=z+dz;if(!nbp(ax,az))continue;let any=false;for(const[ex,ez]of[[1,0],[0,1],[1,1],[-1,1]]){if(nbp(ax+ex,az+ez)){L.push([ax+.5,az+.5,ax+ex+.5,az+ez+.5]);any=true}}if(!any&&!nbp(ax-1,az)&&!nbp(ax,az-1)&&!nbp(ax-1,az-1)&&!nbp(ax+1,az-1))L.push([ax+.5,az+.5,ax+.5,az+.5])}return L};
  const dseg=(px,pz,q)=>{const vx=q[2]-q[0],vz=q[3]-q[1],l2=vx*vx+vz*vz;let t=l2?((px-q[0])*vx+(pz-q[1])*vz)/l2:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-q[0]-vx*t,pz-q[1]-vz*t)};
@@ -1280,15 +1282,19 @@ function paveUpd(){let n=0,sg=0;for(let i=0;i<N;i++)if(pave[i]){n++;sg=(sg*31+i)
  const P=[],C=[],I=[];let v=0;const S=4;
  for(const i of cand){const x=i%W,z=i/W|0,b0=v;let mx=0;const fs=[];
   for(let a=0;a<=S;a++)for(let b=0;b<=S;b++){const f=fade(i,b/S,a/S);fs.push(f);if(f>mx)mx=f}if(mx<=0)continue;
-  for(let a=0;a<=S;a++)for(let b=0;b<=S;b++){const u=b/S,w=a/S,px=x+u,pz=z+w,f=fs[a*(S+1)+b],k=.95+((i*13+a*5+b*3)%7)*.012;P.push(px,hAt(px,pz)+.015,pz);C.push(.47*k,.43*k,.38*k,Math.pow(f,1.3)*.95);v++}
+  for(let a=0;a<=S;a++)for(let b=0;b<=S;b++){const u=b/S,w=a/S,px=x+u,pz=z+w,f=fs[a*(S+1)+b],k=.95+((i*13+a*5+b*3)%7)*.012;P.push(px,hAt(px,pz)+.015,pz);C.push(.36*k,.33*k,.29*k,Math.pow(f,1.3)*.95);v++}
   for(let a=0;a<S;a++)for(let b=0;b<S;b++){const q=b0+a*(S+1)+b;I.push(q,q+S+1,q+S+2,q,q+S+2,q+1)}}
  const g=new TH.BufferGeometry();g.setAttribute('position',new TH.Float32BufferAttribute(P,3));g.setAttribute('color',new TH.Float32BufferAttribute(C,4));g.setIndex(I);g.computeVertexNormals();
  paveM=new TH.Mesh(g,new TH.MeshLambertMaterial({vertexColors:true,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));paveM.renderOrder=-1;paveM.renderOrder=1;paveM.receiveShadow=true;paveM.raycast=()=>{};world.add(paveM);
- const ST=new TH.InstancedMesh(stoneGeo,new TH.MeshLambertMaterial({color:0xffffff,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),cand.size*64),m4=new TH.Matrix4(),q=new TH.Quaternion(),e=new TH.Euler(),vp=new TH.Vector3(),sc=new TH.Vector3(),col=new TH.Color();let k=0;
- for(const i of cand){const x=i%W,z=i/W|0,r=rngF(i*7+3);
-  for(let a=0;a<8;a++)for(let b=0;b<8;b++){const u=(b+.5+(a%2?.25:-.25))/8,w=(a+.5)/8;if(u<0||u>1)continue;const f=fade(i,u,w),rv=r();if(f<=0||rv>f*1.15-.08)continue;const s=(.68+.32*Math.min(1,f))*(.6+r()*.04),px=x+u,pz=z+w;
-   m4.compose(vp.set(px,hAt(px,pz)+.012,pz),q.setFromEuler(e.set(0,Math.PI/6,0)),sc.set(s,1,s));ST.setMatrixAt(k,m4);ST.setColorAt(k,col.setHSL(.07+r()*.05,.1+r()*.08,.4+r()*.13));k++}}
- ST.count=k;ST.castShadow=false;ST.receiveShadow=true;ST.raycast=()=>{};ST.instanceMatrix.needsUpdate=true;world.add(ST);paveS=ST}
+ {const NV=STONEV.length,BUF=STONEV.map(()=>[]),RW2=10,col=new TH.Color(),arc=gx=>.045*Math.sin(gx*Math.PI/1.6);
+ for(const i of cand){const x=i%W,z=i/W|0,r=rngF(i*7+3);for(let a=0;a<RW2;a++){let u=-r()*.06;const rh=1/RW2;while(u<1){const L=.07+r()*.065,uc=u+L/2;u+=L+.005+r()*.007;if(uc<0||uc>1)continue;const gx=x+uc,w=(a+.5)*rh+arc(gx)+(r()-.5)*.012,f=fade(i,uc,Math.max(0,Math.min(1,w)));if(f<=0||r()>f*1.2-.05)continue;
+   const px=gx,pz=z+w,sz=(.78+.22*Math.min(1,f)),tilt=Math.atan(.045*Math.PI/1.6*Math.cos(gx*Math.PI/1.6));const v=Math.floor(r()*NV);const h=r();col.setHSL(.07+r()*.04,.07+r()*.08,h<.1?.3+r()*.05:h>.94?.54+r()*.05:.38+r()*.11);if(r()<.04)col.setHSL(.04,.18,.36);
+   BUF[v].push(px,pz,L*sz,rh*(.86+r()*.12)*sz,-tilt+(r()-.5)*.35,col.r,col.g,col.b)}}}
+ const grp=new TH.Group(),m4=new TH.Matrix4(),q=new TH.Quaternion(),e=new TH.Euler(),vp=new TH.Vector3(),sc=new TH.Vector3();
+ STONEV.forEach((geo,v)=>{const B=BUF[v],n=B.length/8;if(!n)return;const M=new TH.InstancedMesh(geo,new TH.MeshLambertMaterial({color:0xffffff,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),n);
+  for(let k=0;k<n;k++){const o=k*8,px=B[o],pz=B[o+1];m4.compose(vp.set(px,hAt(px,pz)+.011,pz),q.setFromEuler(e.set(0,B[o+4],0)),sc.set(B[o+2],1,B[o+3]));M.setMatrixAt(k,m4);M.setColorAt(k,col.setRGB(B[o+5],B[o+6],B[o+7]))}
+  M.castShadow=false;M.receiveShadow=true;M.raycast=()=>{};M.instanceMatrix.needsUpdate=true;grp.add(M)});
+ grp.raycast=()=>{};world.add(grp);paveS=grp}}
 let wallM=null;
 function wallUpd(){WLD=false;if(wallM){world.remove(wallM);wallM.traverse(o=>{if(o.geometry)o.geometry.dispose()});wallM=null}const a=[],isW=(x,z)=>x>=0&&z>=0&&x<W&&z<H&&wl[z*W+x]>0;let rs=1;const rr=()=>{rs=(rs*16807)%2147483647;return rs/2147483647};
  const at=(cx,cz,ang,px,pz)=>[cx+px*Math.cos(ang)-pz*Math.sin(ang),cz+px*Math.sin(ang)+pz*Math.cos(ang)];
@@ -2310,10 +2316,10 @@ return{model,setSigns:on=>{for(const m of bm.values())if(m.sign)m.sign.visible=o
 const ptr=new Map();let drag=false,pinch=null;const cv=V.R.domElement,C=V.cam;
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 let lpT=null;cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);clearTimeout(lpT);if(!G.place&&!RD){const px=e.clientX,py=e.clientY;lpT=setTimeout(()=>{if(ptr.size!==1||drag)return;const h=V.pick(px,py);const b=h&&h.b;if(b&&!b.dead&&b.type!=='lager'){lpLock=true;if(navigator.vibrate)navigator.vibrate(30);V.chips(bcx(b),1,bcy(b),'#e2b664',10);startMove(b)}},550)}ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,rot:e.pointerType==='mouse'&&(e.button===2||e.button===1||e.shiftKey)});
- if(ptr.size===2){const[a,b]=[...ptr.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),dist:C.d,ang:Math.atan2(b.y-a.y,b.x-a.x),yaw:C.yawT,my:(a.y+b.y)/2,mx:(a.x+b.x)/2,pit:C.pitch,mode:null};drag=true}else if(ptr.size===1)drag=false;if(RD&&!RD.gate){if(ptr.size===1&&!ptr.get(e.pointerId).rot){RD.cur=[];rdAdd(e.clientX,e.clientY)}else if(RD.cur){RD.cur=null;rdPrev()}}});
+ if(ptr.size===2){const[a,b]=[...ptr.values()];pinch={s0:[a.x,a.y,b.x,b.y],d:Math.hypot(a.x-b.x,a.y-b.y),dist:C.d,ang:Math.atan2(b.y-a.y,b.x-a.x),yaw:C.yawT,my:(a.y+b.y)/2,mx:(a.x+b.x)/2,pit:C.pitch,mode:null};drag=true}else if(ptr.size===1)drag=false;if(RD&&!RD.gate){if(ptr.size===1&&!ptr.get(e.pointerId).rot){RD.cur=[];rdAdd(e.clientX,e.clientY)}else if(RD.cur){RD.cur=null;rdPrev()}}});
 cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;if(RD&&RD.cur&&ptr.size===1){rdAdd(e.clientX,e.clientY);return}
  if(ptr.size===2&&pinch){const[a,b]=[...ptr.values()],dd=Math.hypot(a.x-b.x,a.y-b.y),lr=Math.abs(Math.log(dd/Math.max(10,pinch.d))),my=(a.y+b.y)/2-pinch.my,mx=(a.x+b.x)/2-pinch.mx;
-  if(!pinch.mode&&RD){let da0=Math.atan2(b.y-a.y,b.x-a.x)-pinch.ang;while(da0>Math.PI)da0-=Math.PI*2;while(da0<-Math.PI)da0+=Math.PI*2;if(lr>.03||Math.hypot(mx,my)>6||Math.abs(da0)>.08)pinch.mode='z'}if(!pinch.mode){if(lr>.09)pinch.mode='z';else if(Math.abs(my)>16&&Math.abs(my)>Math.abs(mx)*1.3&&lr<.06)pinch.mode='t'}
+  if(!pinch.mode&&RD){let da0=Math.atan2(b.y-a.y,b.x-a.x)-pinch.ang;while(da0>Math.PI)da0-=Math.PI*2;while(da0<-Math.PI)da0+=Math.PI*2;if(lr>.03||Math.hypot(mx,my)>6||Math.abs(da0)>.08)pinch.mode='z'}if(!pinch.mode){const q=pinch.s0,d1x=a.x-q[0],d1y=a.y-q[1],d2x=b.x-q[2],d2y=b.y-q[3],l1=Math.hypot(d1x,d1y),l2=Math.hypot(d2x,d2y);if(l1>9&&l2>9){const same=(d1x*d2x+d1y*d2y)/(l1*l2);pinch.mode=same>.45&&Math.abs(d1y+d2y)>Math.abs(d1x+d2x)*1.1?'t':'z'}else if(lr>.14)pinch.mode='z'}
   if(pinch.mode==='t'){C.pitch=Math.max(.42,Math.min(1.45,pinch.pit+my*.006));return}if(!pinch.mode)return;C.d=pinch.dist*pinch.d/Math.max(10,Math.hypot(a.x-b.x,a.y-b.y));let da=Math.atan2(b.y-a.y,b.x-a.x)-pinch.ang;while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;if(Math.abs(da)<.12)da=0;else da-=Math.sign(da)*.12;C.yawT=C.yaw=pinch.yaw+da;panBy(dx/2,dy/2);return}
  if(Math.hypot(e.clientX-p.sx,e.clientY-p.sy)>8){drag=true;clearTimeout(lpT)}if(drag&&ptr.size===1){if(p.rot){C.yawT=C.yaw=C.yaw-dx*.008;C.pitch=Math.max(.45,Math.min(1.3,C.pitch+dy*.004))}else{G.follow=null;panBy(dx,dy)}}});
 const keys=new Set();addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;keys.add(e.key.toLowerCase());if(e.key==='Escape'){if(RD)endRoad();cancelPlace();$('bs').style.display='none';$('ov').style.display='none';G.sel=G.selS=null;showInfo()}if(e.key===' '){e.preventDefault();$('spd').click()}if(e.key.toLowerCase()==='b')$('bbtn').click()});addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>keys.clear());
