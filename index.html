@@ -229,7 +229,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 2.1</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 2.2</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -2089,7 +2089,7 @@ function campModel(){const a=[],wins=[];
  for(let k=0;k<7;k++){const an=k/7*Math.PI*2;a.push(P(dod(.045),'#8e8d86',.05+Math.cos(an)*.16,.03,.1+Math.sin(an)*.16))}a.push(bx(.26,.04,.04,'#5a3a22',.05,.05,.1,0,.6,0),bx(.26,.04,.04,'#5a3a22',.05,.05,.1,0,-.6,0));wins.push(P(cone(.08,.2,6),'#fff',.05,.13,.1));
  a.push(...cr(-1.0,.0),...cr(-1.0,.25,.8),...barrel(1.05,-.2),...barrel(1.0,.05));for(let k=0;k<3;k++)a.push(bx(.5,.03,.12,k%2?'#c99a58':'#e0b878',-.1,.02+k*.035,.8));a.push(bx(.16,.13,.16,'#9aa0a5',.35,.07,.85),bx(.14,.11,.14,'#b5b4ad',.5,.06,.82));
  const g=new TH.Group(),st=mesh(merge(a));g.add(st);const wm=mesh(merge(wins),winMat,false);g.add(wm);return{g,st,wm,anim:{},chim:null}}
-const scaffoldGeo=merge((()=>{const a=[bx(2.05,.02,2.05,'#8a7356',0,.01,0)],P1='#7a5a3a',P2='#6b4e30',L='#8a6a44',PL='#c9a26b',H=1.58,XF=1.04,ZF=1.0,xs=[-XF,-.35,.35,XF],zs=[-ZF,-.33,.33,ZF];
+const scaffoldGeo=merge((()=>{const a=[],P1='#7a5a3a',P2='#6b4e30',L='#8a6a44',PL='#c9a26b',H=1.58,XF=1.04,ZF=1.0,xs=[-XF,-.35,.35,XF],zs=[-ZF,-.33,.33,ZF];
  for(const z of[-ZF,ZF])for(const x of xs)a.push(bx(.055,H,.055,(x*3+z)%2?P1:P2,x,H/2,z));for(const x of[-XF,XF])for(const z of zs.slice(1,3))a.push(bx(.055,H,.055,P1,x,H/2,z));
  for(const y of[.55,1.07]){for(const z of[-ZF,ZF]){a.push(bx(2.16,.04,.04,L,0,y,z));for(const x of xs)a.push(bx(.04,.04,.3,L,x,y-.01,z-Math.sign(z)*.15));a.push(bx(2.02,.025,.17,PL,0,y+.03,z-Math.sign(z)*.11))}
   for(const x of[-XF,XF]){a.push(bx(.04,.04,2.08,L,x,y,0));for(const z of zs.slice(1,3))a.push(bx(.3,.04,.04,L,x-Math.sign(x)*.15,y-.01,z));a.push(bx(.17,.025,1.76,PL,x-Math.sign(x)*.11,y+.03,0))}}
