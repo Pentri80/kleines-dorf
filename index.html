@@ -263,7 +263,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 3.8</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 3.9</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -457,7 +457,7 @@ function canPlace(x,y,r=0){
  if(water[d]||occ[d]&&occ[d]!==mv||isMt(d)||(yard[d]&&yard[d]!==mv&&!YX[d])||door[d]&&door[d]!==mv)return false;
  if(occ[f]&&occ[f]!==mv||yard[f]&&yard[f]!==mv&&!YX[f]&&G.b[yard[f]-1]&&ysOf(G.b[yard[f]-1].type)>0)return false;
  const twp=TOWN[G.place]||G.ptw,tw=k=>twp&&k&&isTB(G.b[k-1]);if(twp&&!(pave[d]||rplan[d]))return false;
- if(!NOYARD[G.place])for(let dy=-1;dy<=R[1];dy++)for(let dx=-1;dx<=R[0];dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;const i=yy*W+xx;if(dfront[i]&&dfront[i]!==mv&&!tw(dfront[i])||(occ[i]&&occ[i]!==mv&&!tw(occ[i]))||(door[i]&&door[i]!==mv&&!tw(door[i])))return false}
+ if(!NOYARD[G.place])for(let dy=-1;dy<=R[1];dy++)for(let dx=-1;dx<=R[0];dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;const i=yy*W+xx;if(dfront[i]&&dfront[i]!==mv&&!tw(dfront[i])&&!mv||(occ[i]&&occ[i]!==mv&&!tw(occ[i]))||(door[i]&&door[i]!==mv&&!tw(door[i])&&!mv))return false}
  if(twp&&G.place!=='eckhaus'){const F=fpOf(q);for(let lx=0;lx<F[0];lx++){const i=LT(q,lx,-1);if(i>=0&&occ[i]&&occ[i]!==mv)return false}}
  if(G.place==='eckhaus'){const F=fpOf(q);let ok=false;for(const lx of[-1,F[0]])for(let ly=0;ly<=F[1];ly++){const i=LT(q,lx,ly);if(i>=0&&(pave[i]||rplan[i]))ok=true}if(!ok)return false}
  if(G.place==='erzmine'&&!mineOk(x,y))return false;if(WATERB[G.place]&&!waterFront(x,y,r))return false;if(G.place==='bauer'&&farmRoom(x,y,r)<2)return false;
@@ -470,6 +470,7 @@ function canWhy(x,y,r=0){const q={x,y,r,t:G.place},R=fpR(q),mv=G.mv?G.mv.ix+1:0;
  if(water[d])return'der Eingang zeigt ins Wasser – drehen.';if(occ[d]&&occ[d]!==mv||yard[d]&&yard[d]!==mv&&!YX[d]||door[d]&&door[d]!==mv||isMt(d))return'vor dem Eingang ist kein Platz – drehen.';
  if(occ[f]&&occ[f]!==mv||yard[f]&&yard[f]!==mv&&!YX[f])return'vor dem Eingang ist kein Platz – drehen.';
  if(WATERB[G.place]&&!waterFront(x,y,r))return'muss direkt am Ufer stehen, Eingang zum Wasser.';if(G.place==='bauer'&&farmRoom(x,y,r)<2)return'hier ist zu wenig Platz für Äcker – ein Bauernhof braucht ringsum mindestens zwei freie 3×3-Flächen ohne Bäume, Wege und Gärten.';if(G.place==='erzmine'&&!mineOk(x,y))return'nur am Gebirge oder an Erz.';
+ {const q={x,y,r,t:G.place},Rr=fpR(q);for(let dy=-1;dy<=Rr[1];dy++)for(let dx=-1;dx<=Rr[0];dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;const i=yy*W+xx,nb=k=>k&&k!==mv&&G.b[k-1]&&!G.b[k-1].dead?G.b[k-1]:null;let o=nb(occ[i]);if(o)return`zu eng an ${bName(o)} – ein Feld Gasse muss frei bleiben.`;o=!mv&&(nb(door[i])||nb(dfront[i]));if(o)return`zu nah am Eingang von ${bName(o)}.`}}
  return'braucht 1 Feld Abstand zu anderen Gebäuden und Eingängen.'}
 const HOMEW={bauer:4,schweine:4,muehle:4,schaefer:4,foerster:3,gasthaus:4,schule:2,kirche:2};
 const capOf=b=>homeW(b)?Math.max(homeW(b)+((b.lvl||1)-1),G.s.filter(x=>x.home===b.ix).length+1):b.type==='lager'?((b.lvl??1)<1?12:4):HOME[b.type]?(b.type==='patrizier'&&G.patBad?0:B[b.type].cap+((b.lvl||1)-1)*2):Math.max(B[b.type].cap||0,residents(b));
