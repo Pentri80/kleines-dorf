@@ -263,7 +263,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 4.1</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 4.2</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -1467,12 +1467,12 @@ function planUpd(){PLD=false;if(planM){world.remove(planM);planM.dispose();planM
  const m=new TH.InstancedMesh(planGeo,new TH.MeshBasicMaterial({transparent:true,opacity:RD?.78:.5,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6}),L.length),o=new TH.Object3D();
  L.forEach(([i,c],k)=>{const x=i%W+.5,z=(i/W|0)+.5;o.position.set(x,hAt(x,z)+.035,z);o.updateMatrix();m.setMatrixAt(k,o.matrix);m.setColorAt(k,PLC[c])});m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;m.raycast=()=>{};m.renderOrder=3;world.add(m);planM=m}
 function jettyParts(b,yb){const F=fpOf(b),xo=b.type==='badestelle'&&F[0]>=4?.95:0,z0=F[1]/2-.05;let dw=null;for(let k=z0;k<z0+9;k+=.2){const[px,pz]=bpx(b,xo,k).map(v=>v/T),i=Math.floor(pz)*W+Math.floor(px);if(i>=0&&i<N&&water[i]){dw=k;break}}if(dw==null||dw-z0>3.5)return[];
- const L=Math.max(1.4,dw-z0+1.6),ly=.08-yb,o=[],Wd='#a0703a',Dk='#6b4423',Pk=['#a8784a','#9a6a3a','#b08050','#a07040'],gy=z=>{const[px,pz]=bpx(b,xo,z).map(v=>v/T);return Math.max(.08,hAt(px,pz)+.05)-yb};
+ const L=Math.max(1.4,dw-z0+(b.type==='bootssteg'?2.3:1.6)),ly=.08-yb,o=[],Wd='#a0703a',Dk='#6b4423',Pk=['#a8784a','#9a6a3a','#b08050','#a07040'],gy=z=>{const[px,pz]=bpx(b,xo,z).map(v=>v/T);return Math.max(.08,hAt(px,pz)+.05)-yb};
  for(let z=z0+.07,k=0;z<z0+L-.05;z+=.13,k++){const y=gy(z);o.push(bx(.52+(k%3)*.02,.035,.11,Pk[k%4],xo+((k*37)%5-2)*.006,y,z,0,((k*13)%5-2)*.01,0),bx(.06,.06,.13,Dk,xo-.22,y-.05,z),bx(.06,.06,.13,Dk,xo+.22,y-.05,z))}
  for(let z=dw-.1;z<z0+L;z+=.7)for(const sx of[-1,1])o.push(P(cyl(.045,.05,1,6),Dk,xo+sx*.25,ly-.45,Math.min(z,z0+L-.08)));
  for(const sx of[-1,1])o.push(P(cyl(.05,.05,.22,8),'#5a3418',xo+sx*.25,ly+.12,z0+L-.08),P(cyl(.052,.052,.04,8),'#c9b48a',xo+sx*.25,ly+.1,z0+L-.08));
  o.push(bx(.02,.5,.02,'#8c959c',xo+.12,ly-.2,z0+L+.02),bx(.02,.5,.02,'#8c959c',xo+.28,ly-.2,z0+L+.02));for(let k=0;k<3;k++)o.push(bx(.18,.015,.02,'#8c959c',xo+.2,ly-.05-k*.13,z0+L+.02));
- if(b.type==='bootssteg'){const bz=ly-.09;for(const[sx,dz,c]of[[1,.4,'#5f7a8a'],[-1,1.0,'#7a4a2a']]){const zz=Math.min(z0+L-.4,dw+dz);o.push(P(sph(.2,10,5,Math.PI/2,Math.PI/2),c,xo+sx*.52,bz+.06,zz,.7,.55,1.9),P(cyl(.2,.2,.02,14),'#7a4a2a',xo+sx*.52,bz+.045,zz,.66,1,1.8),bx(.24,.03,.08,Wd,xo+sx*.52,bz+.02,zz+.05),bx(.4,.012,.012,'#c9b48a',xo+sx*.38,ly-.02,zz-.25,0,0,sx*.3))}}
+ if(b.type==='bootssteg'){const bz=ly-.09,deep=(x,z)=>{const[px,pz]=bpx(b,x,z).map(v=>v/T);return hAt(px,pz)<-.16},used=[];for(const[sx,c]of[[1,'#5f7a8a'],[-1,'#7a4a2a']]){let zz=null;for(let z=z0+L-.45;z>=dw+.35;z-=.1){const x=xo+sx*.52;if(deep(x,z-.42)&&deep(x,z+.42)&&deep(x+sx*.18,z)&&deep(x-sx*.12,z)){zz=z;break}}if(zz==null)continue;used.push(sx);o.push(P(sph(.2,10,5,Math.PI/2,Math.PI/2),c,xo+sx*.52,bz+.06,zz,.7,.55,1.9),P(cyl(.2,.2,.02,14),'#7a4a2a',xo+sx*.52,bz+.045,zz,.66,1,1.8),bx(.24,.03,.08,Wd,xo+sx*.52,bz+.02,zz+.05),bx(.4,.012,.012,'#c9b48a',xo+sx*.38,ly-.02,zz-.25,0,0,sx*.3))}}
  return o}
 const sandC=new THREE.Color('#dcc792'),PASC=new THREE.Color('#7cc04a'),PASG=new THREE.Color('#b8b45c');
 function updTerrCol(){paveUpd();beachUpd();const p=tGeo.attributes.position,c=tGeo.attributes.color,cc=new TH.Color(),sv=seasonV(),PACT=new Set();let pasAny=false;for(const b of G.b)if(!b.dead&&b.type==='schaefer'&&b.pl&&b.pl.length){pasAny=true;const t=b.pl[(b.pa||0)%b.pl.length];for(let dy=0;dy<4;dy++)for(let dx=0;dx<4;dx++)PACT.add(t+dy*W+dx)}
