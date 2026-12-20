@@ -263,7 +263,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 3.7</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 3.8</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -1006,7 +1006,7 @@ const DTSKIP={lager:1,markt:1,jahrmarkt:1,brunnen:1,zierbrunnen:1,denkmal:1,frie
 function growAt(b,F1){const F0=fpOf(b),off=F=>[Math.floor(F[0]/2)+.5-F[0]/2,F[1]/2+.5],o0=off(F0),o1=off(F1),[a0,c0]=rxz(b.r|0,o0[0],o0[1]),[a1,c1]=rxz(b.r|0,o1[0],o1[1]),cx=bcx(b)+a0-a1,cy=bcy(b)+c0-c1,R1=(b.r|0)%2?[F1[1],F1[0]]:F1;return[Math.round(cx-R1[0]/2),Math.round(cy-R1[1]/2)]}
 
 // Ausbau-Vorschau (v225): Rahmen mit grünen/gelben/roten Feldern, was beim Wachsen weichen muss
-function upPlan(b,F1,ox=0,oy=0){if(!ox&&!oy)return upPlan0(b,F1);const sx=b.x,sy=b.y,c0=canRot(b,b.r|0,sx+ox,sy+oy);let P;b.x+=ox;b.y+=oy;try{P=upPlan0(b,F1)}finally{b.x=sx;b.y=sy}if(c0!==true)P.hard.unshift({why:'das Gebäude selbst passt dort nicht hin'+(c0?' – '+c0:'')});P.ox=ox;P.oy=oy;return P}
+function upPlan(b,F1,ox=0,oy=0){if(!ox&&!oy)return upPlan0(b,F1);const sx=b.x,sy=b.y,own=b.ix+1;let P,why='';b.x+=ox;b.y+=oy;try{P=upPlan0(b,F1);const d=doorT(b),f=frontT(b);for(const i of[d,f]){if(i<0){why='der Eingang läge am Kartenrand';break}const o=occ[i];if(water[i]||isMt(i)){why='der Eingang läge im Wasser oder am Berg';break}if(o&&o!==own&&G.b[o-1]&&!G.b[o-1].dead){why=`der Eingang läge an ${bName(G.b[o-1])}`;break}}}finally{b.x=sx;b.y=sy}if(why)P.hard.unshift({why});P.ox=ox;P.oy=oy;return P}
 function upPlan0(b,F1){const[nx,ny]=growAt(b,F1),own=b.ix+1,Q=fpR({x:nx,y:ny,r:b.r|0,fp:F1}),tiles=[],c={pave:0,tree:0,field:0,pas:0,yard:0},hard=[],seenH=new Set();
  const H2=(why,ref)=>{const k=why+(ref?ref.ix:'');if(!seenH.has(k)){seenH.add(k);hard.push({why,ref})}};
  for(let dy=0;dy<Q[1];dy++)for(let dx=0;dx<Q[0];dx++){const xx=nx+dx,yy=ny+dy;if(xx<0||yy<0||xx>=W||yy>=H){H2('der Kartenrand');continue}const i=yy*W+xx;let st='g';
