@@ -263,7 +263,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 4.6</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 4.7</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -1050,7 +1050,7 @@ function upHtml(U){const b=U.b,P=U.plan,c=P.c,ok=!P.hard.length,L=[];if(c.pave)L
  return h}
 function upClear(){G.upPrev=null;V.upDirty=true}
 function upStart(b,L,F1,nx,ny,L5){b.upg={L,L5:FIVE(b)?(L5||lvS(b)+1):undefined,cost:upCost(b),have:{},inb:{},prog:0,builder:null};if(F1){Object.assign(b.upg,{fp:F1,nx,ny});occupy(b,1)}toast(`Ausbau beauftragt: ${bName(b)}`)}
-function upShift(dx,dy){const U=G.upPrev;if(!U)return;const ox=(U.ox||0)+dx,oy=(U.oy||0)+dy;if(Math.abs(ox)>4||Math.abs(oy)>4){toast('Weiter geht es hier nicht – nutze „Versetzen“');return}U.ox=ox;U.oy=oy;U.plan=upPlan(U.b,U.plan.F1,ox,oy);V.upDirty=true}
+function upShift(dx,dy){const U=G.upPrev;if(!U)return;const ox=(U.ox||0)+dx,oy=(U.oy||0)+dy;if(Math.abs(ox)>15||Math.abs(oy)>15){toast('Für so weite Wege nutze lieber „Versetzen“');return}U.ox=ox;U.oy=oy;U.plan=upPlan(U.b,U.plan.F1,ox,oy);V.upDirty=true;{const P=U.plan,cx=P.nx+P.F1[0]/2,cz=P.ny+P.F1[1]/2;if(Math.hypot(cx-V.cam.tx,cz-V.cam.tz)>3.5){V.cam.tx+=(cx-V.cam.tx)*.5;V.cam.tz+=(cz-V.cam.tz)*.5}}}
 function upGo(U){const b=U.b;let P=upPlan(b,U.plan.F1,U.ox||0,U.oy||0);if(P.hard.length){U.plan=P;V.upDirty=true;return}if(U.ox||U.oy){moveB(b,b.x+U.ox,b.y+U.oy,b.r|0);fenceRebuild();b.noRoad=0;b.roadOk=0;G.pplan=null;V.terrDirty=true;PLOTD=true;U.ox=U.oy=0;P=upPlan(b,U.plan.F1);if(P.hard.length){U.plan=P;V.upDirty=true;return}}let st=0,wd=0;for(const t of P.tiles){if(t.st!=='y')continue;const i=t.y*W+t.x;if(pave[i]){pave[i]=0;proad[i]=0;st++}if(rplan[i]){rplan[i]=0;rpN--;PLD=true}if(tree[i]>0){tree[i]=0;clr[i]=0;V.fall(i);wd++}wear[i]=0}
  if(st){G.stock.Stein=(G.stock.Stein||0)+Math.floor(st/2);WLD=true;PLD=true}if(wd)G.stock.Holz=(G.stock.Holz||0)+wd;if(st||wd)V.terrDirty=true;
  G.pfp=P.F1;dropFields(P.nx,P.ny,b.r|0,b.type);pasDrop(P.nx,P.ny,b.r|0,b.type);G.pfp=null;upStart(b,U.L,P.F1,P.nx,P.ny,U.L5);upClear();if(st)chron(`Für den Ausbau von ${bName(b)} wurden ${st} Straßenfelder zurückgebaut`,b)}
@@ -2765,7 +2765,7 @@ const bar=(x)=>`<span style="display:inline-block;width:54px;height:6px;border-r
 const xpLine=(s,j)=>{const x=xpOf(s,j);return`${LVL(x)}${bar(x)}${Math.round(x*100)} %`};
 const STOR={lager:1,scheune:1};const navB=b=>G.b.filter(x=>!x.dead&&(x.type===b.type||STOR[b.type]&&STOR[x.type])).sort((a,c)=>(a.type==='lager'?-1:0)-(c.type==='lager'?-1:0)||a.ix-c.ix);
 const navH=(n,i)=>`<div class="nav"><button class="btn" data-a="prv" aria-label="vorheriges">‹</button><small>${i+1}/${n}</small><button class="btn" data-a="nxt" aria-label="nächstes">›</button></div>`;
-function showInfo(){const p=$('info'),b=G.sel,s=G.selS;let h='';
+function showInfo(){if(G.upPrev&&G.sel!==G.upPrev.b)upClear();const p=$('info'),b=G.sel,s=G.selS;let h='';
  if(s&&!G.s.includes(s)){G.selS=null;choose=null}
  if(G.selS&&choose&&choose.k==='job'){const S=G.selS;
   const ws=G.b.filter(x=>!x.dead&&x.built&&B[x.type].w&&S.age<RA(S));
