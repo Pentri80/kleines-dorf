@@ -263,7 +263,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 4.5</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 4.6</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -2211,6 +2211,8 @@ function model(type,lvl=1,big=false,sd=1,tw=0,fpx=null,ec=0){LV=lvl;TSEC=ec;cons
  if(type==='werkzeug'){a.push(bx(.05,.7,.05,'#5a3a22',-1.0,.35,-.35),bx(.05,.7,.05,'#5a3a22',-1.0,.35,.35),bx(.04,.04,.76,'#5a3a22',-1.0,.68,0),bx(.03,.44,.03,'#8a6a44',-1.0,.42,-.2),bx(.08,.12,.2,'#6b6f75',-1.0,.6,-.2),bx(.02,.28,.05,'#8a6a44',-1.0,.47,.1),bx(.015,.24,.14,'#c9cfd4',-1.0,.36,.17),bx(.03,.38,.03,'#8a6a44',-1.0,.44,.3),P(cone(.05,.12,4),'#9aa0a5',-1.0,.2,.3,1,1,1,Math.PI,0,0))}
  if(r){a=r.a.concat(a);wins=r.wins.concat(wins);chim=chim||r.chim}
  if(!tw&&grown){const X=ANX[type];if(X&&lvl>=X.L&&X.rep){a.length=0;wins.length=0;chim=X.f(a,wins)||null}else if(X&&lvl>=X.L){const dx=X.dx||0,dz=X.dz||0;offP(a,dx,dz);offP(wins,dx,dz);for(const k in anim){anim[k].position.x+=dx;anim[k].position.z+=dz}if(chim)chim=chim.clone().add(new TH.Vector3(dx,0,dz));X.f(a,wins)}}
+ // Rauch genau aus dem sichtbaren Schornstein (4.6): Kaminkappe in den Teilen suchen
+ {const caps=a.filter(p=>p&&p.g===GB&&p.c==='#5d4a3e'&&p.sy<=.06&&p.sx>=.12&&p.sx<=.3&&Math.abs(p.sx-p.sz)<.02);if(caps.length){let best=caps[0];if(chim){let bd=1e9;for(const p of caps){const d=Math.hypot(p.x-chim.x,p.z-chim.z);if(d<bd){bd=d;best=p}}}chim=new TH.Vector3(best.x,best.y+best.sy/2+.04,best.z)}}
  // Ausbaustufe 1 (Hütte): einfacher, dunkler, erdiger und etwas kleiner
  if(M5===1||M5===2){const ea=new TH.Color('#7d6a52'),cc=new TH.Color(),k1=M5===1;for(const p of a){if(typeof p.c!=='string')continue;cc.set(p.c);const hsl={};cc.getHSL(hsl);cc.setHSL(hsl.h,hsl.s*(k1?.55:.8),hsl.l*(k1?.85:.95)).lerp(ea,k1?.28:.1);p.c='#'+cc.getHexString()}if(k1)for(let k=wins.length-1;k>=0;k-=2)wins.splice(k,1)}
  // ab Stufe 3: Blumenkästen unter den Fenstern (Stadthäuser haben eigene)
@@ -2355,7 +2357,7 @@ const SC=360,smokeM=new TH.InstancedMesh(ico(.11,1),new TH.MeshLambertMaterial({
 for(let k=0;k<PC;k++){chipD.push({l:0});chipM.setColorAt(k,col.set(0xffffff));chipM.setMatrixAt(k,m4.makeScale(0,0,0))}for(let k=0;k<SC;k++){smD.push({l:0});smokeM.setMatrixAt(k,m4.makeScale(0,0,0))}
 let chipI=0,smI=0;
 function chips(x,y,z,c,n){for(let k=0;k<n;k++){const p=chipD[chipI];chipM.setColorAt(chipI,col.set(c));chipI=(chipI+1)%PC;Object.assign(p,{x,y,z,vx:(Math.random()-.5)*1.4,vy:.8+Math.random()*1.2,vz:(Math.random()-.5)*1.4,l:.6+Math.random()*.4,r:Math.random()*6})}chipM.instanceColor.needsUpdate=true}
-function smoke(x,y,z){const p=smD[smI];smI=(smI+1)%SC;const k=Math.min(2.2,Math.sqrt(Math.max(1,(G&&G.speed)||1)));Object.assign(p,{x:x+(Math.random()-.5)*.03,y,z,l:1,dk:.22*k,vx:(.05+Math.random()*.04)*k,vy:(.16+Math.random()*.07)*k})}
+function smoke(x,y,z){const p=smD[smI];smI=(smI+1)%SC;const k=Math.min(2.2,Math.sqrt(Math.max(1,(G&&G.speed)||1)));Object.assign(p,{x:x+(Math.random()-.5)*.03,y,z,l:1,dk:.13*k,vx:(.025+Math.random()*.02)*k,vy:(.08+Math.random()*.035)*k})}
 function updParticles(dt){for(let k=0;k<PC;k++){const p=chipD[k];if(p.l<=0){if(p.l>-1){chipM.setMatrixAt(k,m4.makeScale(0,0,0));p.l=-2}continue}p.l-=dt;p.vy-=4*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;const g=hAt(p.x,p.z);if(p.y<g+.02){p.y=g+.02;p.vx*=.5;p.vz*=.5;p.vy=0}m4.compose(v3.set(p.x,p.y,p.z),q4.setFromEuler(eu.set(p.r+p.l*8,p.r,0)),sc3.setScalar(1));chipM.setMatrixAt(k,m4)}chipM.instanceMatrix.needsUpdate=true;
  for(let k=0;k<SC;k++){const p=smD[k];if(p.l<=0){if(p.l>-1){smokeM.setMatrixAt(k,m4.makeScale(0,0,0));p.l=-2}continue}p.l-=dt*(p.dk||.4);p.x+=p.vx*dt;p.y+=p.vy*dt;const s=.35+(1-p.l)*2;m4.compose(v3.set(p.x,p.y,p.z),q4,sc3.setScalar(s*Math.min(1,p.l*3)));smokeM.setMatrixAt(k,m4)}smokeM.instanceMatrix.needsUpdate=true}
 
@@ -2400,7 +2402,7 @@ function updAnimals(t,dt){const nf=nightF();
 }
 
 /* ---------- Gebäude verwalten ---------- */
-const bG=new TH.Group();scene.add(bG);const bm=new Map();
+const bG=new TH.Group();scene.add(bG);const bm=new Map();window.__bm=bm;
 const graveMound=(fc)=>[P(sph(.1,8,5,0,Math.PI/2),'#5a4632',0,.0,.13,.8,.35,1.35),bx(.15,.015,.24,'#6a7a3a',0,.035,.13),P(sph(.022,5,4),fc,.03,.05,.1),P(sph(.02,5,4),fc,-.035,.05,.17),P(sph(.018,5,4),'#f2e6c8',.0,.05,.22)];
 const graveGeos=[
  merge([...graveMound('#d9443b'),bx(.15,.2,.05,'#a6acb1',0,.1,0),P(sph(.075,8,4,0,Math.PI/2),'#a6acb1',0,.2,0,1,.5,.33)]),
