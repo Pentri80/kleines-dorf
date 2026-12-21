@@ -263,7 +263,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 4.7</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 4.8</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -427,6 +427,10 @@ function occClean(){const dead=v=>v&&(!G.b[v-1]||G.b[v-1].dead);for(let i=0;i<N;
 function yardRebuild(){yard.fill(0);YX.fill(0);if(!G||!G.b)return;plazaRes();const bad=i=>yard[i]||occ[i]||door[i]||water[i]||isMt(i)||field[i]>=0||pas[i]||rock[i]||ore[i]||PLZ[i]||pave[i]||rplan[i]||wl[i]||wq[i];
  for(const b of G.b){const ys=b.dead?0:(b.tw?0:ysOf(b.type));if(!ys)continue;const F=fpOf(b),yc=b.yc&&b.yc.length?new Set(b.yc):null;for(let dy=ys===3?-2:ys===4?-3:-1;dy<=F[1];dy++)for(let dx=ys===4?-2:-1;dx<=(ys===4?F[0]+1:F[0]);dx++){if(dx>=0&&dx<F[0]&&dy>=0&&dy<F[1])continue;if(ys===1&&dy<F[1])continue;const i=LT(b,dx,dy);if(i<0)continue;if(bad(i)||yc&&yc.has(i))continue;yard[i]=b.ix+1}}
  for(const b of G.b){if(b.dead||!b.yx||(b.tw?0:ysOf(b.type))<2||ysOf(b.type)===4)continue;const F=fpOf(b),ys=(b.tw?0:ysOf(b.type)),yc=b.yc&&b.yc.length?new Set(b.yc):null;for(let dy=ys===3?-3:-2;dy<=F[1]+1;dy++)for(let dx=-2;dx<=F[0]+1;dx++){if(dx>=-1&&dx<=F[0]&&dy>=(ys===3?-2:-1)&&dy<=F[1])continue;const i=LT(b,dx,dy);if(i<0||bad(i)||pave[i]||wear[i]>=100||dfront[i]||yc&&yc.has(i))continue;const x=i%W,y=i/W|0;let nb=false;for(const[ex,ey]of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+ex,yy=y+ey;if(xx<0||yy<0||xx>=W||yy>=H)continue;const j=yy*W+xx,o=occ[j]||door[j]||dfront[j]||yard[j];if(o&&o!==b.ix+1){nb=true;break}}if(nb)continue;yard[i]=b.ix+1;YX[i]=1}}
+ // Gärten aufräumen (4.8): Zipfel weg, Kerben füllen – damit Zäune und Hecken gerade laufen
+ {const own=(j,o)=>j>=0&&(yard[j]===o||occ[j]===o||door[j]===o),nb=i=>{const x=i%W,y=i/W|0;return[x+1<W?i+1:-1,x>0?i-1:-1,y+1<H?i+W:-1,y>0?i-W:-1]};
+  for(let pass2=0;pass2<3;pass2++){let ch=0;for(let i=0;i<N;i++){const o=yard[i];if(o){const[e,w,sth,n]=nb(i),c=[e,w,sth,n].filter(j=>own(j,o)).length;if(c<=1||YX[i]&&c===2&&(own(e,o)&&own(w,o)||own(sth,o)&&own(n,o))){yard[i]=0;YX[i]=0;ch++}}
+    else if(!bad(i)&&!dfront[i]&&wear[i]<100){const[e,w,sth,n]=nb(i);for(const o of new Set([yard[e],yard[w],yard[sth],yard[n]].filter(Boolean))){if(own(e,o)&&own(w,o)||own(sth,o)&&own(n,o)){const B0=G.b[o-1];if(B0&&!B0.dead&&(B0.tw?0:ysOf(B0.type))>=2){yard[i]=o;YX[i]=1;ch++;break}}}}}if(!ch)break}}
 fenceRebuild();PLOTD=true}
 const GATE=new Map(),fenceE=new Uint8Array(N),FDIR=[[0,-1,1,2],[0,1,2,1],[-1,0,4,8],[1,0,8,4]],FEDGE=new Map();
 function ftOf(b){if(b.type==='schweine')return'zaun';const r=rngF(b.x*7919+b.y*104729+b.type.length*31+7),home=HOME[b.type]||b.type==='schule';if((b.tw?0:ysOf(b.type))===1)return['offen','offen','offen','zaun','zaun','stein','offen','zaun'][r()*8|0];return home?['latte','latte','latte','zaun','zaun','hecke','hecke','stein'][r()*8|0]:['offen','offen','offen','zaun','zaun','zaun','hecke','stein'][r()*8|0]}
