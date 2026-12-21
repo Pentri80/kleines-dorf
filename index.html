@@ -263,7 +263,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 4.18</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 4.19</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -476,7 +476,7 @@ function canWhy(x,y,r=0){const q={x,y,r,t:G.place},R=fpR(q),mv=G.mv?G.mv.ix+1:0;
  if(WATERB[G.place]&&!waterFront(x,y,r))return'muss direkt am Ufer stehen, Eingang zum Wasser.';if(G.place==='bauer'&&farmRoom(x,y,r)<2)return'hier ist zu wenig Platz für Äcker – ein Bauernhof braucht ringsum mindestens zwei freie 3×3-Flächen ohne Bäume, Wege und Gärten.';if(G.place==='erzmine'&&!mineOk(x,y))return'nur am Gebirge oder an Erz.';
  {const q={x,y,r,t:G.place},Rr=fpR(q);for(let dy=-1;dy<=Rr[1];dy++)for(let dx=-1;dx<=Rr[0];dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;const i=yy*W+xx,nb=k=>k&&k!==mv&&G.b[k-1]&&!G.b[k-1].dead?G.b[k-1]:null;let o=nb(occ[i]);if(o)return`zu eng an ${bName(o)} – ein Feld Gasse muss frei bleiben.`;o=!mv&&(nb(door[i])||nb(dfront[i]));if(o)return`zu nah am Eingang von ${bName(o)}.`}}
  return'braucht 1 Feld Abstand zu anderen Gebäuden und Eingängen.'}
-const HOMEW={bauer:4,schweine:4,muehle:4,schaefer:4,foerster:3,gasthaus:4,schule:2,kirche:2};
+const HOMEW={bauer:4,schweine:4,muehle:4,schaefer:4,foerster:3,gasthaus:4,schule:2};
 const capOf=b=>homeW(b)?Math.max(homeW(b)+((b.lvl||1)-1),G.s.filter(x=>x.home===b.ix).length+1):b.type==='lager'?((b.lvl??1)<1?12:4):HOME[b.type]?(b.type==='patrizier'&&G.patBad?0:B[b.type].cap+((b.lvl||1)-1)*2):Math.max(B[b.type].cap||0,residents(b));
 const isNot=b=>b&&b.type==='lager'&&(b.lvl??1)>=1;
 function capTotal(){return G.b.reduce((a,b)=>a+(!b.dead&&b.built&&!isNot(b)?(homeW(b)?residents(b):capOf(b)):0),0)}
@@ -757,7 +757,7 @@ const nearW=i=>{const x=i%W,y=i/W|0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1
  noPave=i=>!proad[i]&&!rplan[i]&&(beach[i]>60||pas[i]>0||nearW(i)&&!door[i]&&!dfront[i]);
 function fhGrow(){for(const b of G.b){if(b.dead||!b.built||b.type!=='friedhof'||fpOf(b)[0]>=4||b.fhT>G.time)continue;const of=b.fp,ox=b.x,oy=b.y;b.fp=[4,4];let ok=false;for(const[dx,dy]of[[-1,-1],[0,-1],[-1,0],[0,0],[-2,-1],[-1,-2],[-2,-2],[-2,0],[0,-2]]){if(canRot(b,b.r|0,ox+dx,oy+dy)===true){b.fp=of;moveB(b,ox+dx,oy+dy,b.r|0);b.fp=[4,4];occupy(b,0);occupy(b,1);ok=true;break}}
  if(ok){fenceRebuild();yardRebuild();V.rebuild(b);V.terrDirty=true;PLOTD=true;chron('Der Friedhof wurde erweitert',b)}else{b.fp=of;b.fhT=G.time+SEASON}}}
-function shoreClear(){beachUpd();fhGrow();let n=0;const early=(G.tier||1)<4,mid=(G.tier||1)<6&&!early&&!G.st.kv3;if(mid)G.st.kv3=1;for(let i=0;i<N;i++){if(mid&&pave[i]===1&&!occ[i]&&!proad[i]){pave[i]=2;WLD=true;PLD=true;V.terrDirty=true;continue}if(pave[i]&&(noPave(i)||early&&!occ[i])){pave[i]=0;if(early)wear[i]=Math.max(wear[i],180);n++}}if(n){G.stock.Stein=(G.stock.Stein||0)+Math.floor(n/2);WLD=true;PLD=true;V.terrDirty=true}return n}
+function shoreClear(){beachUpd();for(const x of G.s){const hb=x.home!=null&&G.b[x.home];if(hb&&hb.type==='kirche')x.home=null}fhGrow();let n=0;const early=(G.tier||1)<4,mid=(G.tier||1)<6&&!early&&!G.st.kv3;if(mid)G.st.kv3=1;for(let i=0;i<N;i++){if(mid&&pave[i]===1&&!occ[i]&&!proad[i]){pave[i]=2;WLD=true;PLD=true;V.terrDirty=true;continue}if(pave[i]&&(noPave(i)||early&&!occ[i])){pave[i]=0;if(early)wear[i]=Math.max(wear[i],180);n++}}if(n){G.stock.Stein=(G.stock.Stein||0)+Math.floor(n/2);WLD=true;PLD=true;V.terrDirty=true}return n}
 function roadPlan(){const L=lager(),okP=i=>i>=0&&i<N&&!occ[i]&&!yard[i]&&!water[i]&&!isMt(i)&&field[i]<0&&seen[i]&&!noPave(i),nb=i=>{const x=i%W,r=[];if(x>0)r.push([i-1,4]);if(x<W-1)r.push([i+1,8]);if(i>=W)r.push([i-W,1]);if(i<N-W)r.push([i+W,2]);return r};
  {let any=false;for(let i=0;i<N&&!any;i++)if(pave[i])any=true;if(!any){const f=frontT(L);return f>=0&&okP(f)?[f]:null}}
  const cand=G.b.filter(b=>!b.dead&&b.built&&b.type!=='lager'&&!NOROAD[b.type]&&!(b.noRoad>G.time)&&!(b.roadOk>G.time)).map(b=>{let f=frontT(b);if(f<0||water[f])f=doorT(b);return[b,f]}).filter(([b,f])=>f>=0).sort((a,c)=>Math.hypot(a[0].x-L.x,a[0].y-L.y)-Math.hypot(c[0].x-L.x,c[0].y-L.y));
