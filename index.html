@@ -263,7 +263,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 4.4</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 4.5</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -2351,13 +2351,13 @@ function animPerson(P,s,t,dt,kid){const R=P.root;
 
 /* ---------- Partikel ---------- */
 const PC=220,chipM=new TH.InstancedMesh(new TH.BoxGeometry(.035,.035,.035),white,PC),chipD=[];chipM.frustumCulled=false;scene.add(chipM);
-const SC=140,smokeM=new TH.InstancedMesh(ico(.11,1),new TH.MeshLambertMaterial({color:0xe8e8e8,transparent:true,opacity:.5,depthWrite:false}),SC),smD=[];smokeM.frustumCulled=false;scene.add(smokeM);
+const SC=360,smokeM=new TH.InstancedMesh(ico(.11,1),new TH.MeshLambertMaterial({color:0xe8e8e8,transparent:true,opacity:.5,depthWrite:false}),SC),smD=[];smokeM.frustumCulled=false;scene.add(smokeM);
 for(let k=0;k<PC;k++){chipD.push({l:0});chipM.setColorAt(k,col.set(0xffffff));chipM.setMatrixAt(k,m4.makeScale(0,0,0))}for(let k=0;k<SC;k++){smD.push({l:0});smokeM.setMatrixAt(k,m4.makeScale(0,0,0))}
 let chipI=0,smI=0;
 function chips(x,y,z,c,n){for(let k=0;k<n;k++){const p=chipD[chipI];chipM.setColorAt(chipI,col.set(c));chipI=(chipI+1)%PC;Object.assign(p,{x,y,z,vx:(Math.random()-.5)*1.4,vy:.8+Math.random()*1.2,vz:(Math.random()-.5)*1.4,l:.6+Math.random()*.4,r:Math.random()*6})}chipM.instanceColor.needsUpdate=true}
-function smoke(x,y,z){const p=smD[smI];smI=(smI+1)%SC;Object.assign(p,{x:x+(Math.random()-.5)*.05,y,z,l:1,vx:.12+Math.random()*.08,vy:.35+Math.random()*.15})}
+function smoke(x,y,z){const p=smD[smI];smI=(smI+1)%SC;const k=Math.min(2.2,Math.sqrt(Math.max(1,(G&&G.speed)||1)));Object.assign(p,{x:x+(Math.random()-.5)*.03,y,z,l:1,dk:.22*k,vx:(.05+Math.random()*.04)*k,vy:(.16+Math.random()*.07)*k})}
 function updParticles(dt){for(let k=0;k<PC;k++){const p=chipD[k];if(p.l<=0){if(p.l>-1){chipM.setMatrixAt(k,m4.makeScale(0,0,0));p.l=-2}continue}p.l-=dt;p.vy-=4*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;const g=hAt(p.x,p.z);if(p.y<g+.02){p.y=g+.02;p.vx*=.5;p.vz*=.5;p.vy=0}m4.compose(v3.set(p.x,p.y,p.z),q4.setFromEuler(eu.set(p.r+p.l*8,p.r,0)),sc3.setScalar(1));chipM.setMatrixAt(k,m4)}chipM.instanceMatrix.needsUpdate=true;
- for(let k=0;k<SC;k++){const p=smD[k];if(p.l<=0){if(p.l>-1){smokeM.setMatrixAt(k,m4.makeScale(0,0,0));p.l=-2}continue}p.l-=dt*.4;p.x+=p.vx*dt;p.y+=p.vy*dt;const s=.5+(1-p.l)*2.2;m4.compose(v3.set(p.x,p.y,p.z),q4,sc3.setScalar(s*Math.min(1,p.l*3)));smokeM.setMatrixAt(k,m4)}smokeM.instanceMatrix.needsUpdate=true}
+ for(let k=0;k<SC;k++){const p=smD[k];if(p.l<=0){if(p.l>-1){smokeM.setMatrixAt(k,m4.makeScale(0,0,0));p.l=-2}continue}p.l-=dt*(p.dk||.4);p.x+=p.vx*dt;p.y+=p.vy*dt;const s=.35+(1-p.l)*2;m4.compose(v3.set(p.x,p.y,p.z),q4,sc3.setScalar(s*Math.min(1,p.l*3)));smokeM.setMatrixAt(k,m4)}smokeM.instanceMatrix.needsUpdate=true}
 
 /* ---------- fallende Bäume ---------- */
 const falling=new Map(),fallG=new TH.Group();scene.add(fallG);
@@ -2594,7 +2594,7 @@ function frame(t,dt){lvlTick();if(DEMO.length)demoTick(dt*Math.max(.5,Math.min(4
     if(q.tx==null||Math.hypot(q.tx-q.x,q.tz-q.z)<.3){if(q.w>0)q.w-=sd;else{for(let k=0;k<30;k++){const an=Math.random()*6.283,d=1.5+Math.random()*6,tx=q.x+Math.cos(an)*d,tz=q.z+Math.sin(an)*d;if(ok(tx,tz)&&Math.hypot(tx-hx,tz-hz)<12){let fine=true;for(let t=.2;t<1;t+=.2)if(!ok(q.x+(tx-q.x)*t,q.z+(tz-q.z)*t))fine=false;if(fine){q.tx=tx;q.tz=tz;q.w=1+Math.random()*3;break}}}}}
     else{const dx=q.tx-q.x,dz=q.tz-q.z,dd=Math.hypot(dx,dz),sp=Math.min(dd,sd*.45);q.x+=dx/dd*sp;q.z+=dz/dd*sp;const th=Math.atan2(dx,dz);let df=th-q.h;while(df>Math.PI)df-=6.283;while(df<-Math.PI)df+=6.283;q.h+=df*Math.min(1,sd*2)}
     bt.position.set(q.x,-.08+Math.sin(q.x*1.7+t*1.3)*.018+Math.cos(q.z*1.3+t*1.1)*.018,q.z);bt.rotation.y=q.h}})}if(m.anim.car&&(G.time<(b.useT||0)||(festOn()&&G.fest.n==='Jahrmarkt')))m.anim.car.rotation.y+=sd*.9;if(m.anim.bucket)m.anim.bucket.position.y=b.working?.42+Math.abs(Math.sin(t*.8))*.3:.45;
-  if(doSmoke&&m.chim&&b.built&&(HOME[b.type]||homeW(b)?(hour()>6&&hour()<22):b.working||b.worker&&(hour()>5.5&&hour()<8||hour()>17&&hour()<20.5)||season()===3&&b.worker&&hour()>6&&hour()<21))smoke(bcx(b)+m.chim.x,m.y+m.chim.y,bcy(b)+m.chim.z)}
+  if(doSmoke&&m.chim&&b.built&&(HOME[b.type]||homeW(b)?(hour()>6&&hour()<22):b.working||b.worker&&(hour()>5.5&&hour()<8||hour()>17&&hour()<20.5)||season()===3&&b.worker&&hour()>6&&hour()<21)){const ry=m.g.rotation.y,c=Math.cos(ry),sn=Math.sin(ry),cx=m.chim.x,cz=m.chim.z;smoke(m.g.position.x+cx*c+cz*sn,m.g.position.y+m.chim.y,m.g.position.z-cx*sn+cz*c)}}
  if(G.sel&&!G.sel.dead){const m=bm.get(G.sel);selRing.visible=!!m;if(m)selRing.position.set(bcx(G.sel),m.y+.06,bcy(G.sel))}else selRing.visible=false;
  if(G.selS&&!G.selS.inside){sSel.visible=true;sSel.position.set(G.selS.x/T,hAt(G.selS.x/T,G.selS.y/T)+.03,G.selS.y/T)}else sSel.visible=false;
  const rb=G.place&&G.ghost?{type:G.place,x:G.ghost.x,y:G.ghost.y,r:G.ghost.r|0}:G.sel&&!G.sel.dead?G.sel:null;
