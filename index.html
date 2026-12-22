@@ -263,7 +263,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 4.32</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 4.33</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -2395,7 +2395,7 @@ function model(type,lvl=1,big=false,sd=1,tw=0,fpx=null,ec=0){LV=lvl;TSEC=ec;cons
  for(const k in anim)g.add(anim[k]);
  // Kamin auch an Betrieben (3.2): wo das Modell keinen hat, sitzt einer im Dach
  if(!chim&&CHIMT[type]){st.geometry.computeBoundingBox();const Bq=st.geometry.boundingBox,cx=Bq.min.x+(Bq.max.x-Bq.min.x)*.7,cz=Bq.min.z+(Bq.max.z-Bq.min.z)*.42,top=Bq.max.y*.88+.12,cm=mesh(merge([bx(.13,.5,.13,'#7d6658',cx,top-.25,cz),bx(.17,.05,.17,'#5d4a3e',cx,top+.02,cz)]));g.add(cm);chim=new TH.Vector3(cx,top+.1,cz)}
- {let z=tw?1:(SZ[type]||1);if(M5===1)z*=.88;if(M5===2)z*=.95;if(!grown&&NEWM[type])z*=Math.min(fpx[0]/FT[0],fpx[1]/FT[1]);g.scale.set(z,z,z);if(chim)chim=chim.clone().multiplyScalar(z)}
+ {let z=tw?1:(SZ[type]||1);if(!tw&&!TOWN[type]){if(M5===1)z*=.88;if(M5===2)z*=.95}if(!grown&&NEWM[type])z*=Math.min(fpx[0]/FT[0],fpx[1]/FT[1]);g.scale.set(z,z,z);if(chim)chim=chim.clone().multiplyScalar(z)}
  let sign=null;const sk=SIGNK[type];if(sk){st.geometry.computeBoundingBox();const top=st.geometry.boundingBox.max.y;const sp=new TH.Sprite(new TH.SpriteMaterial({map:signTex(sk),transparent:true,depthWrite:false}));sp.scale.set(.5,.5,1);sp.renderOrder=10;sp.position.set(0,top+.36,0);sp.visible=SIGNS_ON;sp.raycast=()=>{};g.add(sp);sign=sp}
  return{g,st,wm,anim,chim,sign}}
 function campModel(){const a=[],wins=[];
