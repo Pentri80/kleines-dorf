@@ -263,7 +263,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 4.33</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 4.34</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -2730,14 +2730,18 @@ let jamG=null;
 let fillG=null,fillSig='';function fillUpd(){V.fillDirty=false;const TB=new Set();for(const b of G.b)if(!b.dead&&b.built&&isTB(b))TB.add(b.ix+1);const isT=j=>j>=0&&j<N&&TB.has(occ[j]);const L=[];
  if(TB.size)for(let i=0;i<N;i++){if(occ[i]||pave[i]||rplan[i]||door[i]||dfront[i]||water[i]||yard[i]||field[i]>=0||wl[i]||wq[i]||!seen[i])continue;const x=i%W;const l=x>0&&isT(i-1),r=x<W-1&&isT(i+1),u=i>=W&&isT(i-W),dn=i<N-W&&isT(i+W);if((l||r)&&(u||dn)&&!(l&&r&&u&&dn))L.push([i,l,r,u,dn])}
  const sig=L.map(q=>q.join('')).join(',');if(sig===fillSig)return;fillSig=sig;if(fillG){world.remove(fillG);fillG.traverse(o=>{if(o.geometry)o.geometry.dispose()});fillG=null}if(!L.length)return;const a=[];
- for(const[i,l,r,u,dn]of L){const x=i%W,z=i/W|0,cx=x+.5,cz=z+.5,y=hAt(cx,cz),v=(i*2654435761>>>0)%3,St='#b8ad98',Cp='#d8cfbd';
-  const open=[[!u,0,-.5,0],[!dn,0,.5,0],[!l,-.5,0,1],[!r,.5,0,1]].filter(q=>q[0]);
-  if(v===1){// Schuppen an die Hauswand gelehnt
-   a.push(bx(.8,.42,.8,'#8a6038',cx,y+.21,cz),bx(.9,.05,.9,'#7d3226',cx,y+.47,cz,l||r?0:.25*(u?1:-1),0,l||r?.25*(l?-1:1):0));for(const q of open)a.push(bx(q[3]?.02:.3,.3,q[3]?.3:.02,'#5a3a22',cx+q[1]*.81,y+.17,cz+q[2]*.81));a.push(...barrel(cx+(l?.3:-.3)*-1,cz+(u?.3:-.3)*-1).map(p=>(p.y+=y,p)))}
-  else{for(const q of open){const k=q[3];a.push(bx(k?.12:.98,.3,k?.98:.12,St,cx+q[1]*.94,y+.15,cz+q[2]*.94),bx(k?.15:1.0,.04,k?1.0:.15,Cp,cx+q[1]*.94,y+.32,cz+q[2]*.94))}
-   const g=open[0];if(g){const k=g[3];a.push(bx(k?.04:.3,.28,k?.3:.04,'#6b4423',cx+g[1]*1.0,y+.16,cz+g[2]*1.0))}
-   if(v===0)a.push(P(cyl(.05,.07,.55,7),'#6b4423',cx,y+.27,cz),P(sph(.3,10,8),'#4f8f3c',cx,y+.72,cz,1,.85,1),P(sph(.18,8,6),'#5fa04a',cx+.12,y+.88,cz+.08));
-   else a.push(P(cyl(.18,.2,.22,12),'#9a9282',cx,y+.11,cz),P(cyl(.14,.14,.02,12),'#4a7a9a',cx,y+.2,cz),bx(.04,.42,.04,'#5a3a22',cx-.18,y+.21,cz),bx(.04,.42,.04,'#5a3a22',cx+.18,y+.21,cz),bx(.42,.04,.04,'#5a3a22',cx,y+.42,cz),P(PR,'#7d3226',cx,y+.44,cz,.5,.14,.3),bx(.3,.04,.1,'#7a5a3a',cx,y+.15,cz+.32))}}
+ // 4.34: Nischen hinter Stadthäusern locker gestalten – nichts klebt an der Wand, kein Schuppen vor den Fenstern; Dinge rücken zur offenen Seite (Hofmitte)
+ for(const[i,l,r,u,dn]of L){if(typeof HOF!=='undefined'&&HOF[i])continue;const x=i%W,z=i/W|0,cx=x+.5,cz=z+.5,y=hAt(cx,cz),v=(i*2654435761>>>0)%4,dx=(l?1:0)-(r?1:0),dz=(u?1:0)-(dn?1:0),ox=cx+dx*.22,oz=cz+dz*.22;
+  a.push(bx(.96,.02,.96,'#a89a82',cx,y+.01,cz));for(let k=0;k<3;k++)a.push(bx(.16,.012,.12,['#b3a68e','#9f927b','#bcae95'][k],cx-.3+k*.28,y+.03,cz+(k%2?.25:-.2)));
+  if(v===0){// junger Hausbaum zur Hofmitte, Bank darunter
+   a.push(P(cyl(.035,.05,.5,7),'#6b4423',ox+dx*.12,y+.25,oz+dz*.12),P(sph(.2,9,7),'#4f8f3c',ox+dx*.12,y+.62,oz+dz*.12,1,.9,1),P(sph(.12,8,6),'#5fa04a',ox+dx*.12+.07,y+.74,oz+dz*.12+.05),bx(.34,.03,.1,'#8a6a44',ox-dz*.18,y+.17,oz+dx*.18,0,dx?Math.PI/2:0,0),bx(.03,.15,.08,'#6b4423',ox-dz*.18-.12*(dx?0:1),y+.08,oz+dx*.18-.12*(dx?1:0)))}
+  else if(v===1){// Regentonne und kleiner Holzstoß an der Wand, Kräuterbeet frei davor
+   const wx=cx-dx*.36,wz=cz-dz*.36;a.push(P(cyl(.08,.08,.2,8),'#7a5232',wx+dz*.25,y+.1,wz-dx*.25),P(cyl(.085,.085,.02,8),'#3a3028',wx+dz*.25,y+.15,wz-dx*.25));for(let k=0;k<4;k++)a.push(bx(dx?.07:.26,.06,dx?.26:.07,'#9a6a3a',wx-dz*.1+(dx?0:(k%2)*.02),y+.04+Math.floor(k/2)*.06,wz+dx*.1+(dx?(k%2)*.02:0)));
+   a.push(bx(.36,.05,.24,'#5e4128',ox+dx*.1,y+.03,oz+dz*.1));for(let k=0;k<4;k++)a.push(P(sph(.04,5,4),k%2?'#5a9a4a':'#d84a8a',ox+dx*.1-.12+k*.08,y+.08,oz+dz*.1))}
+  else if(v===2){// kleiner Ziehbrunnen in die Mitte gerückt
+   a.push(P(cyl(.13,.15,.18,10),'#9a9282',ox+dx*.1,y+.09,oz+dz*.1),P(cyl(.1,.1,.02,10),'#4a7a9a',ox+dx*.1,y+.17,oz+dz*.1),bx(.03,.32,.03,'#5a3a22',ox+dx*.1-.13,y+.16,oz+dz*.1),bx(.03,.32,.03,'#5a3a22',ox+dx*.1+.13,y+.16,oz+dz*.1),P(PR,'#7d3226',ox+dx*.1,y+.34,oz+dz*.1,.34,.1,.22))}
+  else{// Wäschespinne / Leine quer über die Nische
+   for(const sg of[-1,1])a.push(bx(.03,.5,.03,'#6b4423',ox+(dx?0:sg*.3),y+.25,oz+(dx?sg*.3:0)));const C=['#f2efe6','#b24a3a','#34506e'];for(let k=0;k<3;k++)a.push(bx(dx?.01:.09,.13,dx?.09:.01,C[k],ox+(dx?0:-.18+k*.18),y+.38,oz+(dx?-.18+k*.18:0)))}}
  fillG=mesh(merge(a));fillG.castShadow=true;fillG.receiveShadow=true;world.add(fillG)}
 let upG=null;function upDraw(){if(upG){world.remove(upG);upG.traverse(o=>{if(o.geometry)o.geometry.dispose()});upG=null}V.upDirty=false;const U=G.upPrev;if(!U)return;upG=new TH.Group();const pg=new TH.PlaneGeometry(.92,.92);pg.rotateX(-Math.PI/2);const M={g:new TH.MeshBasicMaterial({color:0x4fd16a,transparent:true,opacity:.5,depthWrite:false}),y:new TH.MeshBasicMaterial({color:0xf2c24a,transparent:true,opacity:.6,depthWrite:false}),r:new TH.MeshBasicMaterial({color:0xe0503a,transparent:true,opacity:.65,depthWrite:false}),o:new TH.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.18,depthWrite:false})};
  for(const t of U.plan.tiles){const m=new TH.Mesh(pg,M[t.st]);m.position.set(t.x+.5,hAt(t.x+.5,t.y+.5)+.09,t.y+.5);m.renderOrder=12;upG.add(m)}
