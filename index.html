@@ -263,7 +263,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 4.36</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 4.37</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -759,7 +759,7 @@ function beachUpd(){beach.fill(0);for(const b of G.b){if(b.dead||b.type!=='bades
    for(let y=Math.floor(cy-R);y<=cy+R;y++)for(let x=Math.floor(cx-R);x<=cx+R;x++){if(x<0||y<0||x>=W||y>=H)continue;const i=y*W+x;if(water[i])continue;const d=Math.hypot(x+.5-cx,y+.5-cy);if(d>R)continue;const m=wd(i);if(m>3)continue;const h=((i*2654435761)>>>0)%9/8,fall=Math.min(1,Math.max(0,1-(d-r0)/(R-r0))),sh=[0,1,.7,.35][m],v=Math.min(1,fall*sh*(.7+h*.5)*1.15);if(v>.12)beach[i]=Math.max(beach[i],Math.round(v*255))}}
   for(let ly=-2;ly<=F[1]+3;ly++)for(let lx=-2;lx<=F[0]+1;lx++){const i=LT(b,lx,ly);if(i<0||water[i])continue;const edge=lx<0||lx>=F[0]||ly<0,h=((i*2654435761)>>>0)%7;if(edge&&(lx<-1||lx>F[0]||ly<-1)&&h<4)continue;if(edge&&h===0)continue;beach[i]=255}}}
 const nearW=i=>{const x=i%W,y=i/W|0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if((dx||dy)&&xx>=0&&yy>=0&&xx<W&&yy<H&&water[yy*W+xx])return true}return false},
- noPave=i=>!proad[i]&&!rplan[i]&&(beach[i]>60||pas[i]>0||nearW(i)&&!door[i]&&!dfront[i]);
+ noPave=i=>!proad[i]&&!rplan[i]&&(beach[i]>60||pas[i]>0||nearW(i)&&!door[i]&&!dfront[i]||BACK[i]&&!door[i]&&!dfront[i]);
 function fhGrow(){for(const b of G.b){if(b.dead||!b.built||b.type!=='friedhof'||fpOf(b)[0]>=4||b.fhT>G.time)continue;const of=b.fp,ox=b.x,oy=b.y;b.fp=[4,4];let ok=false;for(const[dx,dy]of[[-1,-1],[0,-1],[-1,0],[0,0],[-2,-1],[-1,-2],[-2,-2],[-2,0],[0,-2]]){if(canRot(b,b.r|0,ox+dx,oy+dy)===true){b.fp=of;moveB(b,ox+dx,oy+dy,b.r|0);b.fp=[4,4];occupy(b,0);occupy(b,1);ok=true;break}}
  if(ok){fenceRebuild();yardRebuild();V.rebuild(b);V.terrDirty=true;PLOTD=true;chron('Der Friedhof wurde erweitert',b)}else{b.fp=of;b.fhT=G.time+SEASON}}}
 function shoreClear(){beachUpd();for(const b of G.b){const w=b.worker;if(!b.dead&&w&&!okW(w,b)){relWorker(w);w.multi=false;w.fixed=false;w.job=jobFor(w);w.ai=aiFor(w);w.act='wartet auf Arbeit'}}for(const x of G.s){const hb=x.home!=null&&G.b[x.home];if(hb&&hb.type==='kirche')x.home=null}fhGrow();let n=0;const early=(G.tier||1)<4,mid=(G.tier||1)<6&&!early&&!G.st.kv3;if(mid)G.st.kv3=1;for(let i=0;i<N;i++){if(mid&&pave[i]===1&&!occ[i]&&!proad[i]){pave[i]=2;WLD=true;PLD=true;V.terrDirty=true;continue}if(pave[i]&&(noPave(i)||early&&!occ[i])){pave[i]=0;if(early)wear[i]=Math.max(wear[i],180);n++}}if(n){G.stock.Stein=(G.stock.Stein||0)+Math.floor(n/2);WLD=true;PLD=true;V.terrDirty=true}return n}
@@ -1072,7 +1072,9 @@ function upGo(U){const b=U.b;let P=upPlan(b,U.plan.F1,U.ox||0,U.oy||0);if(P.hard
 
 // Stadthaus-Ecken (v227): freie Seite → Fenster, freie Seite an der Straße → Eckerker; Bits 1/2 Fenster links/rechts, 4/8 Erker
 // Innenhof (4.32): Fläche, die rundum von Stadthäusern umschlossen ist, wird zum gepflasterten Hof mit Brunnen, Baum, Wäscheleine und Bank
-const HOF=new Uint8Array(N);let hofSig='';
+const HOF=new Uint8Array(N),BACK=new Uint8Array(N);let hofSig='';
+// Rückseiten (4.37): hinter Stadthäusern und im Innenhof wird nicht von selbst gepflastert – nur was du als Straße zeichnest
+function backScan(){BACK.fill(0);const FR=new Uint8Array(N);for(const b of G.b){if(b.dead||!b.built||!isTB(b))continue;const F=fpOf(b);for(let lx=0;lx<F[0];lx++){for(const ly of[-1,-2]){const i=LT(b,lx,ly);if(i>=0&&!occ[i])BACK[i]=1}const f=LT(b,lx,F[1]);if(f>=0)FR[f]=1}}for(let i=0;i<N;i++){if(FR[i]||door[i]||dfront[i])BACK[i]=0;if(HOF[i])BACK[i]=1}let ch=false;for(let i=0;i<N;i++)if(BACK[i]&&pave[i]&&!proad[i]&&!rplan[i]&&!door[i]&&!dfront[i]){pave[i]=0;wear[i]=Math.min(wear[i],60);ch=true}if(ch){WLD=true;PLD=true;if(V)V.terrDirty=true}}
 function hofScan(){const vis=new Uint8Array(N),Q=[];for(let x=0;x<W;x++)for(const y of[0,H-1]){const i=y*W+x;if(!occ[i]&&!vis[i]){vis[i]=1;Q.push(i)}}for(let y=0;y<H;y++)for(const x of[0,W-1]){const i=y*W+x;if(!occ[i]&&!vis[i]){vis[i]=1;Q.push(i)}}
  const nb=i=>{const x=i%W,y=i/W|0,o=[];if(x>0)o.push(i-1);if(x<W-1)o.push(i+1);if(y>0)o.push(i-W);if(y<H-1)o.push(i+W);return o};
  while(Q.length){const i=Q.pop();for(const j of nb(i))if(!vis[j]&&!occ[j]){vis[j]=1;Q.push(j)}}
@@ -1083,7 +1085,7 @@ function hofScan(){const vis=new Uint8Array(N),Q=[];for(let x=0;x<W;x++)for(cons
 function townTick(){let ch=false;for(const b of G.b){if(b.dead||!b.built||!isTB(b))continue;const F=fpOf(b);let ec=0;
  [[-1,0],[F[0],1]].forEach(([lx,bit])=>{let blk=false,str=false;for(let ly=0;ly<=F[1];ly++){const i=LT(b,lx,ly);if(i<0){blk=true;continue}if(ly<F[1]&&occ[i]&&occ[i]!==b.ix+1)blk=true;if(pave[i]||rplan[i])str=true}if(!blk)ec|=1<<bit;if(str)ec|=4<<bit});
   if(b.type==='eckhaus'){[[-1,0],[F[0],1]].forEach(([lx,sd])=>{for(let ly=0;ly<Math.min(2,F[1]);ly++){const i=LT(b,lx,ly);if(i>=0&&!(occ[i]&&occ[i]!==b.ix+1))ec|=256<<(sd*2+ly)}});ec|=b.eb||0;let nl=0;for(let ly=-1;ly<=F[1];ly++)for(let lx=-1;lx<=F[0];lx++){if(lx>=0&&lx<F[0]&&ly>=0&&ly<F[1])continue;const i=LT(b,lx,ly);const o=i>=0&&occ[i]?G.b[occ[i]-1]:null;if(o&&o!==b&&isTB(o)&&o.built)nl=Math.max(nl,Math.min(3,o.lvl||1))}ec|=nl<<6}
- if((b.ec||0)!==ec){b.ec=ec;if(V&&V.rebuild)V.rebuild(b);ch=true}}if(V)V.fillDirty=true;try{hofScan()}catch(e){console.warn('hof',e)}}
+ if((b.ec||0)!==ec){b.ec=ec;if(V&&V.rebuild)V.rebuild(b);ch=true}}if(V)V.fillDirty=true;try{hofScan();backScan()}catch(e){console.warn('hof',e)}}
 function growFit(b,F1){const[nx,ny]=growAt(b,F1),gp=G.place,gm=G.mv,pf=G.pfp,pz=PLZOK[b.type],own=[];for(let i=0;i<N;i++)if(occ[i]===b.ix+1){own.push(i);occ[i]=0}G.place=b.type;G.mv=b;G.pfp=F1;if(b.type==='rathaus')PLZOK.rathaus=1;let ok=false,why='';try{ok=canPlace(nx,ny,b.r|0);if(!ok)why=canWhy(nx,ny,b.r|0)}finally{G.place=gp;G.mv=gm;G.pfp=pf;if(b.type==='rathaus')PLZOK.rathaus=pz;for(const i of own)occ[i]=b.ix+1}return{ok,why,nx,ny}}
 function canRot(b,r,x=b.x,y=b.y){const gp=G.place,gm=G.mv,pf=G.pfp,own=[];for(let i=0;i<N;i++)if(occ[i]===b.ix+1){own.push(i);occ[i]=0}G.place=b.type;G.mv=b;G.pfp=fpOf(b);let ok=false,why='';try{ok=canPlace(x,y,r);if(!ok)why=canWhy(x,y,r)}finally{G.place=gp;G.mv=gm;G.pfp=pf;for(const i of own)occ[i]=b.ix+1}return ok||why}
 function ownHit(b,x,y,r){const R=fpR({x,y,r,t:b.type,fp:b.fp});for(let dy=0;dy<R[1];dy++)for(let dx=0;dx<R[0];dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<W&&yy<H&&occ[yy*W+xx]===b.ix+1)return true}return false}
