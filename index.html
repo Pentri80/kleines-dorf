@@ -263,7 +263,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 4.34</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 4.35</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -1082,7 +1082,7 @@ function hofScan(){const vis=new Uint8Array(N),Q=[];for(let x=0;x<W;x++)for(cons
 
 function townTick(){let ch=false;for(const b of G.b){if(b.dead||!b.built||!isTB(b))continue;const F=fpOf(b);let ec=0;
  [[-1,0],[F[0],1]].forEach(([lx,bit])=>{let blk=false,str=false;for(let ly=0;ly<=F[1];ly++){const i=LT(b,lx,ly);if(i<0){blk=true;continue}if(ly<F[1]&&occ[i]&&occ[i]!==b.ix+1)blk=true;if(pave[i]||rplan[i])str=true}if(!blk)ec|=1<<bit;if(str)ec|=4<<bit});
-  if(b.type==='eckhaus'){ec|=b.eb||0;let nl=0;for(let ly=-1;ly<=F[1];ly++)for(let lx=-1;lx<=F[0];lx++){if(lx>=0&&lx<F[0]&&ly>=0&&ly<F[1])continue;const i=LT(b,lx,ly);const o=i>=0&&occ[i]?G.b[occ[i]-1]:null;if(o&&o!==b&&isTB(o)&&o.built)nl=Math.max(nl,Math.min(3,o.lvl||1))}ec|=nl<<6}
+  if(b.type==='eckhaus'){[[-1,0],[F[0],1]].forEach(([lx,sd])=>{for(let ly=0;ly<Math.min(2,F[1]);ly++){const i=LT(b,lx,ly);if(i>=0&&!(occ[i]&&occ[i]!==b.ix+1))ec|=256<<(sd*2+ly)}});ec|=b.eb||0;let nl=0;for(let ly=-1;ly<=F[1];ly++)for(let lx=-1;lx<=F[0];lx++){if(lx>=0&&lx<F[0]&&ly>=0&&ly<F[1])continue;const i=LT(b,lx,ly);const o=i>=0&&occ[i]?G.b[occ[i]-1]:null;if(o&&o!==b&&isTB(o)&&o.built)nl=Math.max(nl,Math.min(3,o.lvl||1))}ec|=nl<<6}
  if((b.ec||0)!==ec){b.ec=ec;if(V&&V.rebuild)V.rebuild(b);ch=true}}if(V)V.fillDirty=true;try{hofScan()}catch(e){console.warn('hof',e)}}
 function growFit(b,F1){const[nx,ny]=growAt(b,F1),gp=G.place,gm=G.mv,pf=G.pfp,pz=PLZOK[b.type],own=[];for(let i=0;i<N;i++)if(occ[i]===b.ix+1){own.push(i);occ[i]=0}G.place=b.type;G.mv=b;G.pfp=F1;if(b.type==='rathaus')PLZOK.rathaus=1;let ok=false,why='';try{ok=canPlace(nx,ny,b.r|0);if(!ok)why=canWhy(nx,ny,b.r|0)}finally{G.place=gp;G.mv=gm;G.pfp=pf;if(b.type==='rathaus')PLZOK.rathaus=pz;for(const i of own)occ[i]=b.ix+1}return{ok,why,nx,ny}}
 function canRot(b,r,x=b.x,y=b.y){const gp=G.place,gm=G.mv,pf=G.pfp,own=[];for(let i=0;i<N;i++)if(occ[i]===b.ix+1){own.push(i);occ[i]=0}G.place=b.type;G.mv=b;G.pfp=fpOf(b);let ok=false,why='';try{ok=canPlace(x,y,r);if(!ok)why=canWhy(x,y,r)}finally{G.place=gp;G.mv=gm;G.pfp=pf;for(const i of own)occ[i]=b.ix+1}return ok||why}
@@ -1970,7 +1970,7 @@ function eckModelB(L,right,seed){let q=seed*41+11;const r=()=>{q=(q*16807)%21474
  a.push(bx(.13,.34,.13,'#8a6f5a',.25,top+.17,.25),bx(.17,.04,.17,'#6b5a4a',.25,top+.35,.25));
  if(!right)for(const o2 of[...a,...wins,...RP]){o2.x=-o2.x;o2.ry=-(o2.ry||0);o2.rz=-(o2.rz||0)}
  a.push(...RP);return{a,wins,chim:new TH.Vector3(right?.25:-.25,top+.4,.25)}}
-function eckModel(L,right,seed){let q=seed*41+7;const r=()=>{q=(q*16807)%2147483647;return q/2147483647},pk=A=>A[Math.floor(r()*A.length)];const a=[],wins=[],y0=.08;
+function eckModel(L,right,seed,fm){let q=seed*41+7;const r=()=>{q=(q*16807)%2147483647;return q/2147483647},pk=A=>A[Math.floor(r()*A.length)];const a=[],wins=[],y0=.08;
  const col=pk(['#efe3c8','#e9d6a8','#f1e9dc','#e8c9a6','#e6a7a2','#a9cfc0','#b7c9e2','#f0dcc4']),FR=pk(['#f6f1e4','#efe6d2']),sh=pk(['#3f6b4a','#34506e','#7a2e24','#4f6a3a']),Rf=pk(['#9a3b2a','#8a3426','#a5452f','#7d3226']),EGc=pk(['#d6cdbd','#cfc5b2','#ddd3c0']),FL=['#d84a5a','#e8a03a','#c94a9a','#e8d24a','#ffffff'];
  const fl=Math.min(3,Math.max(1,L)),eg=.56,oh=.44,yt=y0+eg+fl*oh,ys=Array.from({length:fl},(_,f)=>y0+eg+f*oh+oh*.55);
  // Baukörper: voller Block über Eck (v231)
@@ -1982,7 +1982,7 @@ function eckModel(L,right,seed){let q=seed*41+7;const r=()=>{q=(q*16807)%2147483
  {const sx=.38,sw=.5;a.push(bx(sw+.06,.32,.03,FR,sx,y0+.28,fz+.006),bx(sw,.28,.035,'#3d4f5e',sx,y0+.28,fz+.01),bx(sw+.1,.04,.12,'#8d8579',sx,y0+.1,fz+.05),bx(sw+.12,.025,.26,pk(['#b24a3a','#3f6b4a','#34506e']),sx,y0+.5,fz+.12,.5,0,0));for(let k=0;k<4;k++)a.push(bx(.06,.11,.27,k%2?'#fff':pk(['#b24a3a','#3f6b4a']),sx-.18+k*.12,y0+.49,fz+.125,.5,0,0));for(let k=1;k<3;k++)a.push(bx(.015,.28,.04,FR,sx-sw/2+k*sw/3,y0+.28,fz+.014));for(let k=0;k<4;k++)a.push(P(sph(.035,8,6),pk(['#c48a3a','#a8682a','#d8a85a','#b03a2a']),sx-.18+k*.12,y0+.17,fz+.03,1.3,.8,1))}
  ys.forEach(yy=>{for(let k=0;k<5;k++){const x=-.8+k*.4;tsWin(a,wins,x,yy,fz+.006,.15,.22,FR,sh)}});
  // Seitenstraße (+x): Fenster beider Flügel, Nebentür
- const sx=.99+.006;ys.forEach(yy=>{for(const z of[.75,.3,-.25,-.7])xWin(a,wins,sx,yy,z,.15,.22,1,FR,sh,r()<.7?pk(FL):null)});
+ const sx=.99+.006,fS=fm==null?3:right?(fm>>2)&3:fm&3,fO=fm==null?0:right?fm&3:(fm>>2)&3,hz=(m,z)=>m&(z>0?2:1);ys.forEach(yy=>{for(const z of[.75,.3,-.25,-.7]){if(hz(fS,z))xWin(a,wins,sx,yy,z,.15,.22,1,FR,sh,r()<.7?pk(FL):null);if(hz(fO,z))xWin(a,wins,-sx,yy,z,.15,.22,-1,FR,sh,r()<.6?pk(FL):null)}});for(const z of[.55,-.55])if(hz(fO,z))xWin(a,wins,-sx,y0+eg*.55,z,.2,.24,-1,FR,sh,null);
  for(const z of[.6])xWin(a,wins,sx,y0+eg*.55,z,.2,.24,1,FR,sh,pk(FL));a.push(bx(.02,.44,.26,'#4a2e17',sx,y0+.22,-.45),bx(.025,.4,.2,pk(['#6b4423','#5a3a22']),sx+.008,y0+.2,-.45),bx(.14,.04,.36,'#8d8579',sx+.07,.05,-.45),P(PR,Rf,sx+.1,y0+.47,-.45,.22,.1,.4,0,Math.PI/2,0),bx(.1,.04,.4,'#7a5a3a',sx+.12,.15,.25),bx(.03,.12,.03,'#5a3a22',sx+.12,.08,.08),bx(.03,.12,.03,'#5a3a22',sx+.12,.08,.42));
  // Rückseite (Hof/Nachbar): schlichte Fenster
  ys.forEach(yy=>{for(const x of[-.55,.45]){a.push(bx(.19,.26,.02,FR,x,yy,-.99-.006));wins.push(bx(.15,.22,.025,'#fff',x,yy,-.99-.01))}});
@@ -2165,7 +2165,7 @@ function model(type,lvl=1,big=false,sd=1,tw=0,fpx=null,ec=0){LV=lvl;TSEC=ec;cons
   for(let k=0;k<5;k++)a.push(P(sph(.06,6,5),k%2?'#7a9a4a':'#9a6ad0',-.95+k*.18,.1,.75));a.push(bx(.4,.03,.12,'#6b4423',.4,.18,.75),bx(.36,.02,.1,'#d8d0c0',.4,.2,.75));break}
  case'badhaus':{r=house({w:1.5,d:1.05,h:.72,rh:.5,timber:1,wall:'#e6d6b4',roof:'#6b4a3a',shut:'#34506e',dw:.3,win:[-.42,.42],noLv:1,chim:.35});
   a.push(...barrel(.95,.4),...barrel(.95,.15),...logs(-.95,.2,3,.45),bx(.34,.14,.22,'#8a6038',-.9,.07,.62),bx(.3,.02,.18,'#6ab0d8',-.9,.15,.62),bx(.22,.16,.015,'#e8dcc4',0,.98,.535),P(cyl(.05,.05,.02,10),'#6ab0d8',0,.98,.545,1,1,1,Math.PI/2,0,0));break}
- case'eckhaus':{const LQ=Math.max(lvl,(ec>>6)&3),e=ec&48?eckModelB(LQ,!!(ec&16),sd):eckModel(LQ,!(ec&4)||!!(ec&8),sd);a.push(...e.a);wins.push(...e.wins);chim=e.chim;break}
+ case'eckhaus':{const LQ=Math.max(lvl,(ec>>6)&3),e=ec&48?eckModelB(LQ,!!(ec&16),sd):eckModel(LQ,!(ec&4)||!!(ec&8),sd,(ec>>8)&15);a.push(...e.a);wins.push(...e.wins);chim=e.chim;break}
  case'stadthaus':case'buergerhaus':{const wide=type==='buergerhaus',w=wide?1.98:.99;let q=sd*7+3;const rr=()=>{q=(q*16807)%2147483647;return q/2147483647},pk=A=>A[Math.floor(rr()*A.length)];
   const COL=['#efe3c8','#e9d6a8','#f1e9dc','#e8c9a6','#e4d8bf','#d9c7a5','#f0dcc4'],PC=['#e9c46a','#a9cfc0','#e6a7a2','#f0e3c6','#b7c9e2','#e8b77a'];
   if(lvl>=3)a.push(...tsB({w,d:1.85,fl:3,col:pk(PC),sh:rr()<.5?pk(['#3f6b4a','#34506e','#7a2e24']):null,top:rr()<.35?1:0},wins));
