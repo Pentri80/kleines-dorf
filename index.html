@@ -160,7 +160,7 @@ h3{font-size:18px;color:var(--gold)}
 .intro{margin:2px 0 10px;padding:8px 10px;border-radius:10px;background:rgba(226,182,100,.1);border:1px solid rgba(226,182,100,.3);font-size:14px;line-height:1.35}
 </style>
 <div id="tut"></div>
-<div id="awy" style="position:fixed;inset:0;z-index:11;background:rgba(10,7,4,.72);display:none;align-items:center;justify-content:center;padding:16px"><div style="background:var(--glass2);border:1px solid var(--gold);border-radius:16px;max-width:380px;width:100%;padding:20px 18px;text-align:center"><div style="font-size:40px"><i class="ico ico-hourglass"></i></div><p id="awyt" style="font-size:15.5px;margin:8px 0 14px"></p><div style="height:10px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden"><div id="awyb" style="height:100%;width:0;background:var(--gold);transition:width .15s"></div></div></div></div>
+<div id="awy" style="position:fixed;inset:0;z-index:11;background:rgba(10,7,4,.72);display:none;align-items:center;justify-content:center;padding:16px"><div style="background:var(--glass2);border:1px solid var(--gold);border-radius:16px;max-width:380px;width:100%;padding:20px 18px;text-align:center"><div style="font-size:40px"><i class="ico ico-hourglass"></i></div><p id="awyt" style="font-size:15.5px;margin:8px 0 14px"></p><div style="height:10px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden"><div id="awyb" style="height:100%;width:0;background:var(--gold);transition:width .15s"></div></div><button class="btn" id="awys" style="display:none;margin-top:14px">Sofort weiterspielen</button></div></div>
 <div id="dlg" role="dialog" aria-modal="true"><div class="box" id="dlgb"></div></div>
 
 <style>
@@ -266,7 +266,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="rgd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.08)"></div>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 5.2</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 5.3</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -2993,7 +2993,7 @@ function frame(t,dt){lvlTick();if(DEMO.length)demoTick(dt*Math.max(.5,Math.min(4
  const rb=G.place&&G.ghost?{type:G.place,x:G.ghost.x,y:G.ghost.y,r:G.ghost.r|0}:G.sel&&!G.sel.dead?G.sel:null;
  const rr=rb?(B[rb.type].r||(G.place&&(rb.type==='scheune'||rb.type==='lager')?STR:0)):0;if(rr){radRing.scale.set(rr,rr,1);radRing.position.set(bcx(rb),hAt(bcx(rb),bcy(rb))+.3,bcy(rb));const stR=rr===STR&&!B[rb.type].r;radRing.material.color.set(stR?0x5aa8ff:0xfff2c8);radRing.visible=true;radDisc.visible=stR;if(stR){radDisc.scale.set(rr,rr,1);radDisc.position.copy(radRing.position)}}else{radRing.visible=false;radDisc.visible=false}
  updGhost();updAnimals(t,dt);updFall(sd);updParticles(dt);
- R.render(scene,camera)}
+ if(!AWAY||!(V.awR=(V.awR+1||0)%8))R.render(scene,camera)}
 
 /* ---------- Symbole fürs Baumenü ---------- */
 function icons(types){const sc=new TH.Scene(),c=new TH.PerspectiveCamera(30,116/100,.1,50);sc.add(new TH.HemisphereLight(0xffffff,0x8a7a5a,.75));const dl=new TH.DirectionalLight(0xffffff,.7);dl.position.set(-3,6,5);sc.add(dl);
@@ -3528,14 +3528,15 @@ if(canSync){if(SY.get().id)syncPull().catch(e=>{syncErr=e.message});setInterval(
 try{if(sessionStorage.getItem('kd_pulled')){sessionStorage.removeItem('kd_pulled');setTimeout(()=>toast('Neuester Spielstand aus der Cloud geladen'),1200)}}catch(e){}
 
 // ===== Abwesenheit: Dorf lebt weiter (v187) =====
-const AWMIN=300,AWCAP=SEASON,AWSTEP=.2;let awHid=null;
+const AWMIN=300,AWCAP=SEASON,AWSTEP=.5,AWBUD=4500;let awHid=null;
 {const b=$('awb'),u=()=>b.textContent='Wenn du weg bist: '+(AWAY_ON?'Dorf lebt weiter':'Dorf ruht');u();b.onclick=()=>{AWAY_ON=!AWAY_ON;try{localStorage.setItem('kd_away',AWAY_ON?'1':'0')}catch(e){}u()}}
 function awDur(sec){const m=sec/60,h=m/60;return m<90?`${Math.max(5,Math.round(m/5)*5)} Minuten`:h<36?`${Math.round(h)} Stunden`:`${Math.round(h/24)} Tage`}
 function awSnap(){const bs=new Set(G.b.filter(b=>!b.dead&&b.built).map(b=>b));return{time:G.time,stock:{...G.stock},names:new Set(G.s.map(s=>s.name+'|'+s.ix)),births:G.st.births||0,wed:G.st.wed||0,built:bs,cl:(G.chron||[]).length,pride:G.pride||0,pop:G.s.length}}
 function awayRun(sec){if(AWAY||!G||!AWAY_ON||!G.baseOK||!(sec>=AWMIN))return;const gt=sec*TS;if(gt<1)return;
- const S0=awSnap();G.awH=0;G.awC=0;AWAY=true;try{cancelPlace()}catch(e){}const ov=$('awy');ov.style.display='flex';$('awyb').style.width='0%';$('awyt').textContent=`Du warst ${awDur(sec)} weg – dein Dorf holt die Zeit nach …`;let done=0;
- const t0=G.time,fin=()=>done>=gt||G.time-t0>=AWCAP,chunk=()=>{const e=performance.now()+45;try{while(!fin()&&performance.now()<e){const d=Math.min(AWSTEP,gt-done);update(d);done+=d}}catch(err){console.error(err);done=gt}$('awyb').style.width=Math.round(Math.min(1,Math.max(done/gt,(G.time-t0)/AWCAP))*100)+'%';if(!fin()){requestAnimationFrame(chunk);return}
-  AWAY=false;ov.style.display='none';for(const o of G.ord||[])o.dl=Math.max(o.dl,G.time+DAY*.5);try{awLetter(S0,sec,gt)}catch(err){console.error(err)}try{V.syncAnimals()}catch(e){}save()};requestAnimationFrame(chunk)}
+ const S0=awSnap();G.awH=0;G.awC=0;AWAY=true;try{cancelPlace()}catch(e){}const ov=$('awy');ov.style.display='flex';$('awyb').style.width='0%';$('awyt').textContent=`Du warst ${awDur(sec)} weg – dein Dorf holt die Zeit nach …`;let done=0,skip=false;const sk=$('awys');if(sk){sk.style.display='inline-block';sk.onclick=()=>{skip=true}}
+ const t0=G.time,tgt=Math.min(gt,AWCAP),r0=performance.now(),fin=()=>skip||done>=gt||G.time-t0>=AWCAP||performance.now()-r0>AWBUD,chunk=()=>{const e=performance.now()+120;try{while(!fin()&&performance.now()<e){const d=Math.min(AWSTEP,gt-done);update(d);done+=d}}catch(err){console.error(err);done=gt}$('awyb').style.width=Math.round(Math.min(1,Math.max((G.time-t0)/tgt,(performance.now()-r0)/AWBUD))*100)+'%';if(!fin()){requestAnimationFrame(chunk);return}
+  {const sim=G.time-t0,rest=tgt-sim;if(rest>5&&sim>20){const k=rest/sim;for(const g of GOODS){const dv=((G.stock[g]||0)-(S0.stock[g]||0))*k;if(!dv)continue;G.stock[g]=Math.max(0,Math.min(capG(g),(G.stock[g]||0)+(dv<0?dv*.5:dv)))}G.awEst=1}else G.awEst=0}
+  AWAY=false;if(sk)sk.style.display='none';ov.style.display='none';for(const o of G.ord||[])o.dl=Math.max(o.dl,G.time+DAY*.5);try{awLetter(S0,sec,gt)}catch(err){console.error(err)}try{V.syncAnimals()}catch(e){}save()};requestAnimationFrame(chunk)}
 function awLetter(S0,sec,gt){const L=[],li=(i,t)=>L.push(`<p>${i} ${t}</p>`),days=Math.round((G.time-S0.time)/DAY*10)/10,dT=t=>`${SEAS[Math.floor(t/SEASON)%4]} im Jahr ${Math.floor(t/YEAR)+1}`;
  const born=(G.st.births||0)-S0.births,wed=(G.st.wed||0)-S0.wed,newP=G.s.filter(s=>!S0.names.has(s.name+'|'+s.ix)).length,imm=Math.max(0,newP-born);
  const pp=[];if(born)pp.push(born===1?'ein Kind wurde geboren':`${born} Kinder wurden geboren`);if(wed)pp.push(wed===1?'es gab eine Hochzeit':`es gab ${wed} Hochzeiten`);if(imm)pp.push(imm===1?'jemand ist zugezogen':`${imm} Leute sind zugezogen`);
@@ -3543,7 +3544,7 @@ function awLetter(S0,sec,gt){const L=[],li=(i,t)=>L.push(`<p>${i} ${t}</p>`),day
  const nb=G.b.filter(b=>!b.dead&&b.built&&!S0.built.has(b));if(nb.length){const c={};for(const b of nb)c[nm(b.type)]=(c[nm(b.type)]||0)+1;li('<i class="ico ico-hammer"></i>',`Fertig geworden: ${Object.entries(c).map(([n,k])=>k>1?`${k}× ${n}`:n).join(', ')}.`)}
  const dl=GOODS.map(g=>[g,Math.round((G.stock[g]||0)-(S0.stock[g]||0))]).filter(([,v])=>Math.abs(v)>=3),up=dl.filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,4),dn=dl.filter(x=>x[1]<0).sort((a,b)=>a[1]-b[1]).slice(0,3);
  if(up.length)li('<i class="ico ico-box"></i>',`Ins Lager kam: ${up.map(([g,v])=>`+${v} ${gN(g)}`).join(', ')}.`);if(dn.length)li('<i class="ico ico-down"></i>',`Verbraucht wurde: ${dn.map(([g,v])=>`${v} ${gN(g)}`).join(', ').replace(/-/g,'−')}.`);
- if(G.awH)li('<i class="ico ico-berry"></i>','Das Essen wurde knapp – die Leute haben sich mit Wurzeln und Beeren aus dem Wald beholfen. <b>Sorg für mehr Essen</b>, sonst wird gehungert, wenn du wieder da bist.');
+ if(G.awEst)li('<i class="ico ico-hourglass"></i>','Einen Teil der Zeit hat das Dorf im Schnellgang verbracht – die Vorräte dafür sind geschätzt.');if(G.awH)li('<i class="ico ico-berry"></i>','Das Essen wurde knapp – die Leute haben sich mit Wurzeln und Beeren aus dem Wald beholfen. <b>Sorg für mehr Essen</b>, sonst wird gehungert, wenn du wieder da bist.');
  if(G.awC)li('<i class="ico ico-log"></i>','Das Brennholz ging aus – man ist in den Stuben zusammengerückt. <b>Mehr Holz einlagern!</b>');
  const ev=(G.chron||[]).slice(S0.cl).map(e=>e.t).filter(t=>!/^Neuer Auftrag/.test(t)),evs=ev.slice(-5);if(evs.length)L.push(`<h4>Aus der Chronik</h4>${evs.map(t=>`<p style="font-size:14.5px">· ${t}</p>`).join('')}${ev.length>5?`<p class="sub">… und ${ev.length-5} weitere Einträge in der Chronik</p>`:''}`);
  const nx=[],od=(G.ord||[]).length,dm=G.b.filter(b=>!b.dead&&b.built&&b.dmg).length,si=G.b.filter(b=>!b.dead&&!b.built).length;
