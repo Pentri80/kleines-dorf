@@ -267,7 +267,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="rgd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.08)"></div>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 6.5</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 6.6</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -287,7 +287,7 @@ const B={
  stadthaus:{n:'Stadthaus',cost:{Bretter:8,Stein:4},cap:4,d:'Schmales Haus an der Straße, Wand an Wand mit den Nachbarn – bis 4 Personen, ausgebaut mehr. Die Tür muss an einer Straße liegen. Jedes Haus sieht anders aus; ausgebaut bekommt es ein Geschoss mehr und auf Stufe 3 einen bunten Putz mit Laubengang.'},
  buergerhaus:{n:'Bürgerhaus',cost:{Bretter:12,Stein:6},cap:6,d:'Breites Haus an der Straße, Wand an Wand mit den Nachbarn – bis 6 Personen, ausgebaut mehr. Die Tür muss an einer Straße liegen. Ausgebaut wächst es um ein Geschoss, auf Stufe 3 wird es ein stattlicher Putzbau mit Laubengang.'},
  eckhaus:{n:'Eckhaus',cost:{Bretter:16,Stein:8},cap:8,d:'Haus über Eck – schließt die Ecke eines Häuserblocks. An einer Außenecke liegt es an zwei Straßen, die Zeilen schließen an. In einer Innenecke füllt es die Lücke zwischen zwei Zeilen, dann zeigt nur die schmale Ecke zur Kreuzung, der Rest zum Hof. Ist der Block rundum zu, entsteht in der Mitte ein Innenhof. Bis 8 Personen, ausgebaut mehr.'},
- wohnhaus:{n:'Wohnhaus',cost:{Bretter:6,Stein:1},cap:6,d:'Zuhause für Familien – bis 6 Personen, ausgebaut mehr. Handwerker wohnen hier und gehen morgens zur Arbeit. Nur auf Höfen (Bauernhof, Schweinezucht, Mühle, Schäferei, Forsthaus, Gasthaus, Schule, Kirche) wohnt das Paar mit kleinen Kindern direkt.'},
+ wohnhaus:{n:'Wohnhaus',cost:{Bretter:6,Stein:1},cap:6,d:'Zuhause für Familien – bis 6 Personen, ausgebaut mehr. Handwerker wohnen hier und gehen morgens zur Arbeit. Auf Höfen wohnt die Familie dagegen direkt im Betrieb.'},
  holz:{n:'Holzfäller',cost:{Bretter:4},w:1,out:['Holz'],d:'Läuft zum nächsten großen Baum und fällt ihn.'},
  foerster:{n:'Förster',cost:{Bretter:4},w:1,r:11,d:'Pflanzt bei jedem Gang 3 junge Bäume im großen Kreis – reicht für 2–3 Holzfäller.'},
  saege:{n:'Sägewerk',cost:{Bretter:4,Stein:2},w:1,inp:['Holz'],out:['Bretter'],d:'Holz → Bretter'},
@@ -310,7 +310,7 @@ brunnen:{n:'Brunnen',cost:{Stein:2},out:['Wasser'],d:'Die Leute schöpfen hier s
  schweine:{n:'Schweinezucht',f:1,cost:{Bretter:6,Stein:1},w:1,inp:['Getreide','Wasser'],out:['Schwein'],d:'Getreide + Wasser → Schwein'},
  metzger:{n:'Metzgerei',f:1,cost:{Bretter:4,Stein:2},w:1,inp:['Schwein'],out:['Wurst'],d:'Schwein → 3 Wurst'},
  rathaus:{n:'Rathaus',cost:{Bretter:20,Stein:12},w:1,d:'Sitz des Bürgermeisters (am liebsten ein erfahrener Senior oder Meister): +4 Stimmung, 3 statt 2 Aufträge mit mehr Lohn, Feste auf dem Dorfplatz. Markt, Zierbrunnen und Denkmal in der Nähe bringen jede Jahreszeit Stolz. Für den Marktort nötig.'},
- kirche:{n:'Kapelle',f:1,cost:{Bretter:10,Stein:6},w:1,d:'Kleine Kapelle mit Pfarrer: Andachten und Hochzeiten, mehr Paare, bessere Stimmung. Ab Marktflecken wird sie zur Kirche ausgebaut.'},
+ kirche:{n:'Kapelle',f:1,cost:{Bretter:10,Stein:6},w:1,d:'Kleine Kapelle mit Pfarrer: Andachten und Hochzeiten, mehr Paare, bessere Stimmung.'},
  lehmgrube:{n:'Lehmgrube',f:1,cost:{Bretter:4,Stein:1},w:1,out:['Lehm'],d:'Steht am rotbraunen Lehmboden (Ufer, Senken). Der Lehmstecher sticht Lehm für Ziegel und Geschirr.'},
  ziegelei:{n:'Ziegelei',f:1,cost:{Bretter:6,Stein:4},w:1,inp:['Lehm','Holz'],out:['Ziegel'],d:'Lehm + Holz → Ziegel. Ab Fachwerk braucht jeder Ausbau Ziegel fürs Dach.'},
  koehler:{n:'Köhlerei',f:1,cost:{Bretter:3,Stein:1},w:1,inp:['Holz'],out:['Holzkohle'],d:'Holz → Holzkohle im Meiler. Holzkohle wird heißer: Die Schmiede arbeitet damit doppelt so schnell.'},
@@ -754,7 +754,7 @@ const sameChain=(a,b)=>a!==b&&CHAINS.some(([,c])=>c.includes(a)&&c.includes(b));
 const myB=s=>G.b.filter(b=>!b.dead&&b.worker===s);
 function stepState(t){const all=G.b.filter(b=>!b.dead&&b.type===t);if(!all.length)return'miss';const done=all.filter(b=>b.built);if(!done.length)return'build';if(!B[t].w)return'ok';if(done.some(b=>b.worker&&!b.worker.multi))return'ok';if(done.some(b=>b.worker))return'shared';return'noW'}
 const STL={miss:'fehlt',build:'im Bau',noW:'ohne Arbeiter',shared:'Kettenarbeit',ok:'läuft'};
-function chainGaps(t){const out=[];for(const[,c]of CHAINS){if(!c.includes(t))continue;for(const x of c){if(x===t)continue;const st=stepState(x);if(st==='miss'||st==='noW'||st==='build')out.push(`${B[x.type||x]?B[x].n:x} ${STL[st]}`)}}return[...new Set(out)]}
+function chainGaps(t){const out=[];for(const[,c]of CHAINS){if(!c.includes(t)||!c.every(x=>unlocked(x)))continue;for(const x of c){if(x===t)continue;const st=stepState(x);if(st==='miss'||st==='noW'||st==='build')out.push(`${B[x.type||x]?B[x].n:x} ${STL[st]}`)}}return[...new Set(out)]}
 function multiScore(s,b,bs){const d=B[b.type],o=d.out&&d.out[0];if(isFull(b))return .05;
  if(o&&(b.out[o]||0)>=3)return 1.5;
  if(d.inp){const ok=d.inp.every(g=>b.inp[g]>0||avG(g)>0||bs.some(x=>x!==b&&(x.out[g]||0)-(x.outR[g]||0)>0));return ok?3+Math.random()*.3:-1}
@@ -3356,7 +3356,7 @@ function ovRender(){const c=$('ovc');let h='';
   const food=foodSum();
   const ml=G.b.reduce((a,b)=>a+(!b.dead&&b.type==='gasthaus'?b.meals||0:0),0);h+=`<p class="sum">Essen im Lager: <b>${food}</b>${ml?` · warme Mahlzeiten im Gasthaus: <b>${ml}</b>`:''}.${G.hungry?' <span class="bad">Das Dorf hungert!</span>':''}</p>${season()<3?(()=>{const nd=winterNeed(),ok=food>=nd;return`<p class="sum"><i class="ico ico-snow"></i> <b>Wintervorrat:</b> <span class="${ok?'ok':'bad'}">${food} von etwa ${nd}</span> Essen ${season()===2?'bis zum Frühling':'für einen ganzen Winter'}${ok?' – ihr seid gerüstet.':` – im Winter fangen nur Jäger und Eisfischer noch etwas. ${SEAS[season()]==='Herbst'?'Jetzt vorsorgen!':'Rechtzeitig vorsorgen.'}`}</p>`})():''}${GC}`}
  else if(ovTab==='g'){const types=Object.keys(B);let warn=0,pr='';
-  {const col={ok:'var(--good)',shared:'var(--gold)',build:'var(--mut)',noW:'var(--bad)',miss:'var(--bad)'};let ch='';for(const[n,c]of CHAINS){const st=c.map(x=>[x,stepState(x)]);if(st.every(([,v])=>v==='miss'))continue;const gaps=st.filter(([,v])=>v==='miss'||v==='noW').length;
+  {const col={ok:'var(--good)',shared:'var(--gold)',build:'var(--mut)',noW:'var(--bad)',miss:'var(--bad)'};let ch='';for(const[n,c]of CHAINS){if(!c.every(x=>unlocked(x)))continue;const st=c.map(x=>[x,stepState(x)]);if(st.every(([,v])=>v==='miss'))continue;const gaps=st.filter(([,v])=>v==='miss'||v==='noW').length;
    ch+=`<div style="margin:8px 0"><b>${n}</b> <span class="${gaps?'bad':'ok'}">${gaps?gaps+' Lücke'+(gaps>1?'n':''):'vollständig'}</span><div style="display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:4px;font-size:13.5px">${st.map(([x,v],k)=>`<span style="border:1px solid ${col[v]};color:${col[v]};border-radius:6px;padding:2px 7px">${B[x].n}: ${STL[v]}</span>${k<st.length-1?'<span style="opacity:.5">→</span>':''}`).join('')}</div></div>`}
    if(ch)h+=`<h4>Produktionsketten</h4>${ch}`;h+=`<h4>Alle Gebäude</h4>`}
   const ord=[['Lager',['lager']],...CATS],seenT=new Set(ord.flatMap(c=>c[1]));ord.push(['Sonstiges',types.filter(t=>!seenT.has(t))]);
@@ -3628,7 +3628,7 @@ window.__away={run:awayRun,get on(){return AWAY}};
 let last=performance.now();
 function loop(now){requestAnimationFrame(loop);const rdt=Math.min(.1,(now-last)/1000);last=now;try{if(!G.paused&&!dlgOn&&!AWAY){let g=rdt*G.speed*TS;while(g>0){const d=Math.min(.05,g);update(d);g-=d}}}catch(e){console.error(e);if(!loop.err){loop.err=1;toast('Kleiner Fehler im Spiel – läuft weiter')}}try{V.frame(now/1000,rdt)}catch(e){console.error(e)}}
 requestAnimationFrame(loop);
-window.__wear=wear;window.__pave=pave;window.__road={rplan,proad,get n(){return rpN},tiles:rdTiles,ok:i=>rdOk(i)};window.__wall={wl,wq,clr,get n(){return wqN},ok:i=>wOk(i)};window.__lv={NEEDS,TIERS};window.__reveal=(x,y,r)=>{revealAt(x+.5,y+.5,r);FOGD=true;poiCheck()};window.__seenCount=()=>seen.reduce((a,v)=>a+v,0);window.__dorf={occupy,growFit,fpFor,doorT,save:()=>save(),rd:()=>RD,wlA:()=>wl,wlDirty:()=>{WLD=true},waterA:()=>water,gateOk:i=>gateOk(i),shoreClear,noPave,beach:()=>beach,CATS,FP,doorTurn,churchGround,jamCheck,leisure,marketGround,bestStore,stSave,gardenAdjust,farmRoom,canWhy,YX,get G(){return G},showInfo:()=>showInfo(),slots:()=>SLOTS,calcSlots:(x,y)=>calcSlots(x,y),fp:(a,b)=>findPath(a,b),fenceE,FEDGE,yard,occ,resWarn,mkS,die,kin,capOf,update,B,mkB,canPlace,V,field,fOwn,tree,rock,startMove,showPlace,townTick,canRot,clearOre:()=>{for(let i=0;i<N;i++)ore[i]=0},lehm,gold,seen,isMt,wallClosed,oreSum:()=>ore.reduce((a,v)=>a+v,0)};
+window.__wear=wear;window.__pave=pave;window.__road={rplan,proad,get n(){return rpN},tiles:rdTiles,ok:i=>rdOk(i)};window.__wall={wl,wq,clr,get n(){return wqN},ok:i=>wOk(i)};window.__lv={NEEDS,TIERS};window.__reveal=(x,y,r)=>{revealAt(x+.5,y+.5,r);FOGD=true;poiCheck()};window.__seenCount=()=>seen.reduce((a,v)=>a+v,0);window.__dorf={tierOf,B,occupy,growFit,fpFor,doorT,save:()=>save(),rd:()=>RD,wlA:()=>wl,wlDirty:()=>{WLD=true},waterA:()=>water,gateOk:i=>gateOk(i),shoreClear,noPave,beach:()=>beach,CATS,FP,doorTurn,churchGround,jamCheck,leisure,marketGround,bestStore,stSave,gardenAdjust,farmRoom,canWhy,YX,get G(){return G},showInfo:()=>showInfo(),slots:()=>SLOTS,calcSlots:(x,y)=>calcSlots(x,y),fp:(a,b)=>findPath(a,b),fenceE,FEDGE,yard,occ,resWarn,mkS,die,kin,capOf,update,B,mkB,canPlace,V,field,fOwn,tree,rock,startMove,showPlace,townTick,canRot,clearOre:()=>{for(let i=0;i<N;i++)ore[i]=0},lehm,gold,seen,isMt,wallClosed,oreSum:()=>ore.reduce((a,v)=>a+v,0)};
 }
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});</script>
