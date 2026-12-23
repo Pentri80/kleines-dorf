@@ -266,7 +266,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="rgd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.08)"></div>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 5.3</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 5.4</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -3544,7 +3544,7 @@ function awLetter(S0,sec,gt){const L=[],li=(i,t)=>L.push(`<p>${i} ${t}</p>`),day
  const nb=G.b.filter(b=>!b.dead&&b.built&&!S0.built.has(b));if(nb.length){const c={};for(const b of nb)c[nm(b.type)]=(c[nm(b.type)]||0)+1;li('<i class="ico ico-hammer"></i>',`Fertig geworden: ${Object.entries(c).map(([n,k])=>k>1?`${k}× ${n}`:n).join(', ')}.`)}
  const dl=GOODS.map(g=>[g,Math.round((G.stock[g]||0)-(S0.stock[g]||0))]).filter(([,v])=>Math.abs(v)>=3),up=dl.filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,4),dn=dl.filter(x=>x[1]<0).sort((a,b)=>a[1]-b[1]).slice(0,3);
  if(up.length)li('<i class="ico ico-box"></i>',`Ins Lager kam: ${up.map(([g,v])=>`+${v} ${gN(g)}`).join(', ')}.`);if(dn.length)li('<i class="ico ico-down"></i>',`Verbraucht wurde: ${dn.map(([g,v])=>`${v} ${gN(g)}`).join(', ').replace(/-/g,'−')}.`);
- if(G.awEst)li('<i class="ico ico-hourglass"></i>','Einen Teil der Zeit hat das Dorf im Schnellgang verbracht – die Vorräte dafür sind geschätzt.');if(G.awH)li('<i class="ico ico-berry"></i>','Das Essen wurde knapp – die Leute haben sich mit Wurzeln und Beeren aus dem Wald beholfen. <b>Sorg für mehr Essen</b>, sonst wird gehungert, wenn du wieder da bist.');
+ if(G.awH)li('<i class="ico ico-berry"></i>','Das Essen wurde knapp – die Leute haben sich mit Wurzeln und Beeren aus dem Wald beholfen. <b>Sorg für mehr Essen</b>, sonst wird gehungert, wenn du wieder da bist.');
  if(G.awC)li('<i class="ico ico-log"></i>','Das Brennholz ging aus – man ist in den Stuben zusammengerückt. <b>Mehr Holz einlagern!</b>');
  const ev=(G.chron||[]).slice(S0.cl).map(e=>e.t).filter(t=>!/^Neuer Auftrag/.test(t)),evs=ev.slice(-5);if(evs.length)L.push(`<h4>Aus der Chronik</h4>${evs.map(t=>`<p style="font-size:14.5px">· ${t}</p>`).join('')}${ev.length>5?`<p class="sub">… und ${ev.length-5} weitere Einträge in der Chronik</p>`:''}`);
  const nx=[],od=(G.ord||[]).length,dm=G.b.filter(b=>!b.dead&&b.built&&b.dmg).length,si=G.b.filter(b=>!b.dead&&!b.built).length;
