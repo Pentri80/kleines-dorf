@@ -267,7 +267,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="rgd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.08)"></div>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 6.17</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 6.18</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -3095,10 +3095,12 @@ function frame(t,dt){lvlTick();if(DEMO.length)demoTick(dt*Math.max(.5,Math.min(4
 /* ---------- Symbole fürs Baumenü ---------- */
 function icons(types){const sc=new TH.Scene(),c=new TH.PerspectiveCamera(30,116/100,.1,50);sc.add(new TH.HemisphereLight(0xffffff,0x8a7a5a,.75));const dl=new TH.DirectionalLight(0xffffff,.7);dl.position.set(-3,6,5);sc.add(dl);
  const out={};R.setSize(116,100,false);R.setClearColor(0x000000,0);
- for(const t of types){const m=model(t);sc.add(m.g);c.position.set(2.6,3.2,4.6);c.lookAt(0,.62,0);R.render(sc,c);out[t]=R.domElement.toDataURL();sc.remove(m.g)}
+ for(const t of types){M5=B[t]&&(B[t].w||HOME[t])&&t!=='scheune'&&!TOWN[t]?1:0;const m=model(t);M5=0;sc.add(m.g);c.position.set(2.6,3.2,4.6);c.lookAt(0,.62,0);R.render(sc,c);out[t]=R.domElement.toDataURL();sc.remove(m.g)}
  R.setClearColor(0x9cc7e0,1);resize();return out}
+const ICB={};function iconB(b){const st=FIVE(b)?lvS(b):0,k=b.type+'|'+(b.lvl??1)+'|'+st+(b.tw?'|tw':'');if(ICB[k])return ICB[k];if(b.tw)return icons[b.type];const sc=new TH.Scene(),c=new TH.PerspectiveCamera(30,116/100,.1,50);sc.add(new TH.HemisphereLight(0xffffff,0x8a7a5a,.75));const dl=new TH.DirectionalLight(0xffffff,.7);dl.position.set(-3,6,5);sc.add(dl);
+ R.setSize(116,100,false);R.setClearColor(0x000000,0);M5=st;const m=model(b.type,b.lvl??1);M5=0;sc.add(m.g);c.position.set(2.6,3.2,4.6);c.lookAt(0,.62,0);R.render(sc,c);ICB[k]=R.domElement.toDataURL();R.setClearColor(0x9cc7e0,1);resize();return ICB[k]}
 
-return{model,setSigns:on=>{for(const m of bm.values())if(m.sign)m.sign.visible=on&&!m.cut},rebuild,graves,delS,R,scene,camera,cam,world:s=>{buildWorld(s);initFauna()},addB,builtB,delB,addS,clear,center,resize,frame,pick,pickArr,ground,fall,chips,icons,syncAnimals,falling,hAt,terrDirty:false,deepW:[],tuft:[],flower:[]};
+return{model,iconB,setSigns:on=>{for(const m of bm.values())if(m.sign)m.sign.visible=on&&!m.cut},rebuild,graves,delS,R,scene,camera,cam,world:s=>{buildWorld(s);initFauna()},addB,builtB,delB,addS,clear,center,resize,frame,pick,pickArr,ground,fall,chips,icons,syncAnimals,falling,hAt,terrDirty:false,deepW:[],tuft:[],flower:[]};
 })();
 
 /* =================== BEDIENUNG =================== */
@@ -3400,7 +3402,7 @@ function ovRender(){const c=$('ovc');let h='';
     const rs=resStat(b);let prob=b.built&&B[t].w&&!w?'ohne Arbeiter':(bn&&!calmN?bn:'')||(b.dmg?`Braucht Ausbesserung (${Object.entries(upkOf(b)).map(([g,n])=>n+' '+gN(g)).join(', ')}) – ${hasW('bauhuette')?'die Bauhütte kommt':'wird zum Jahreszeitwechsel erledigt'}`:'')||(rs&&rs.lv!=='ok'?rs.txt:'')||(k===0?tnote:''),nrT=b.built&&b.noRoad>G.time&&!NOROAD[t]&&!rl?'Kein Weg zur Tür möglich – Gärten, Felder oder Wasser versperren ihn. Im Gebäudefenster drehen oder versetzen':'';if(nrT)prob=prob?prob+' · '+nrT:nrT;if(prob)warn++;
     const mvN=rl?`<span class="tlup"><i class="ico ico-tools"></i> zieht um – neuer Platz ${Math.round((rl.prog||0)*100)} %</span>`:'';const ok=prob?mvN:[mvN,up,st,calmN?bn.replace(/ – [^–]*$/,' – hilft solange woanders'):'',b.built&&w&&!hasTool(w,t)&&toolKnown()?'<span class="tlup"><i class="ico ico-tools"></i> mit Werkzeug schneller</span>':''].filter(Boolean).join(' · ')||(b.built?'läuft':'');
     const res=(homeW(b)||t==='wohnhaus')&&b.built?` <span style="color:var(--mut)">· <i class="ico ico-house"></i> ${G.s.filter(x=>x.home===b.ix).length}/${capOf(b)}</span>`:'';
-    const row=`<button class="rowb" data-go="${t}" data-bi="${b.ix}">${icons[t]?`<img src="${icons[t]}" alt="">`:'<span style="grid-row:span 2"></span>'}<b>${t==='lager'?bName(b):B[t].n}${multi?` <small style="color:var(--mut)">${k+1}</small>`:''}${w?` <small style="color:var(--mut);font-weight:400">· ${w.name}</small>`:''}</b><span class="c" style="font-size:13px;font-weight:700">${b.built&&lvS(b)>=2?stTxt(b):''}</span><small class="${prob?'bad':'ok'}">${prob?`${prob}${up?' · '+up:''}${mvN?' · '+mvN:''}`:ok}${res}</small></button>`;h+=row;if(prob)pr+=row})}}
+    const row=`<button class="rowb" data-go="${t}" data-bi="${b.ix}"><img src="${V.iconB(b)}" alt=""><b>${t==='lager'?bName(b):B[t].n}${multi?` <small style="color:var(--mut)">${k+1}</small>`:''}${w?` <small style="color:var(--mut);font-weight:400">· ${w.name}</small>`:''}</b><span class="c" style="font-size:13px;font-weight:700">${b.built&&lvS(b)>=2?stTxt(b):''}</span><small class="${prob?'bad':'ok'}">${prob?`${prob}${up?' · '+up:''}${mvN?' · '+mvN:''}`:ok}${res}</small></button>`;h+=row;if(prob)pr+=row})}}
   {const fb=farB();if(fb.length)h+=`<h4>Lange Wege</h4><p class="sum">Weit vom nächsten Lager: ${fb.slice(0,6).map(([b,d])=>`${B[b.type].n} (${Math.round(d)} Felder)`).join(', ')}. Eine Scheune dazwischen spart Laufwege – beim Bauen zeigt sie dir den besten Platz.</p>`}
   const miss=['holz','saege','stein','fischer','bauer','muehle','brunnen','baecker','wohnhaus','foerster'].filter(t=>!G.b.some(b=>!b.dead&&b.type===t));
   if(miss.length)h+=`<h4>Noch nicht gebaut</h4><p class="sum">${miss.map(t=>B[t].n).join(', ')}</p>`;
