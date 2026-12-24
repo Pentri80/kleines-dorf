@@ -129,7 +129,7 @@ h3{font-size:18px;color:var(--gold)}
 .ixb{flex:none;font-size:15px;line-height:1;margin-left:2px}.ixh .ixb{position:absolute;right:6px;top:4px}
 .panel .sub{color:var(--mut);font-size:14px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
-.row.brow{flex-wrap:nowrap;gap:6px}.row.brow .btn{flex:1 1 0;min-width:0;padding-left:4px;padding-right:4px;white-space:nowrap;font-size:15px}
+.row.brow{flex-wrap:nowrap;gap:6px}.dembox{margin-top:10px;padding:10px 12px;border:1px solid #a84a3f;border-radius:12px;background:rgba(122,46,38,.18)}.dembox p{margin:4px 0 8px}.btn.dng{background:#8a3328;color:#fbe9e4;border-color:#b5564a}.row.brow .btn{flex:1 1 0;min-width:0;padding-left:4px;padding-right:4px;white-space:nowrap;font-size:15px}
 .kv{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14.5px;color:var(--mut)}
 .kv b{font-weight:700;color:var(--txt)}
 .note{color:var(--bad);font-weight:600}
@@ -267,7 +267,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="rgd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.08)"></div>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 7.5</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 7.6</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -3315,7 +3315,7 @@ function showInfo(){if(G.upPrev&&G.sel!==G.upPrev.b)upClear();const p=$('info'),
   if(b.upg){const u=b.upg;h+=`<p style="margin-top:6px">Ausbau auf Stufe ${u.L5||u.L}: <b>${Math.round(u.prog*100)} %</b> · ${u.builder?u.builder.name+' baut':'wartet auf Material/Bauarbeiter'}</p><div class="kv">${Object.entries(u.cost).map(([g,v])=>`<span>${g} <b>${u.have[g]||0}/${v}</b></span>`).join('')}</div>`}
   else if(canUp(b)){const c=upCost(b);dt+=`<p class="sub">${b.type==='lager'&&(b.lvl??1)<1?'':`${stTxt(b)} · `}Ausbau: ${upTxt5(b)}</p>${costHtml(c)}<p class="sub">Träger liefern das Material, ein Bauarbeiter baut – der Betrieb läuft weiter.</p>`}else if(canUp0(b)&&upLock(b))h+=upWhy(b)==='T'?'':`<p class="sub">${stTxt(b)} · ${upWhy(b)}</p>`;else if(b.built&&(B[b.type].w||HOME[b.type]))dt+=`<p class="sub">Stufe ${lvS(b)} – voll ausgebaut</p>`;
   {const rs=b.built&&relocOf(b);if(rs)h+=`<p class="tlup"><i class="ico ico-tools"></i> Umzug läuft: neuer Platz ${Math.round(rs.prog*100)} % fertig. Bis dahin arbeitet ${B[b.type].n} hier weiter.</p>`}
-  h+=`<div class="row brow">${canUp(b)?`<button class="btn pri" data-a="up">${b.type==='lager'&&(b.lvl??1)<1?'Lagerhaus bauen':'Ausbauen'}</button>`:''}${!(b.type==='lager'&&(b.lvl??1)<1)?(relocOf(b)?`<button class="btn" data-a="gomv">Zum neuen Platz ›</button>`:`<button class="btn" data-a="mov">${b.reloc?'Anderen Platz wählen':'Versetzen'}</button>`+(b.built&&!b.reloc&&!DTSKIP[b.type]&&!WATERB[b.type]?`<button class="btn" data-a="rot">↻ Drehen</button>`:'')):''}${b.type!=='lager'?`<button class="btn" data-a="dem">${demoArm?(b.reloc&&!b.built?'Wirklich abbrechen?':'Wirklich abreißen?'):(b.reloc&&!b.built?'Umzug abbrechen':'Abreißen')}</button>`:''}</div>`+sec('info:Details','Details',dt)}
+  h+=`<div class="row brow">${canUp(b)?`<button class="btn pri" data-a="up">${b.type==='lager'&&(b.lvl??1)<1?'Lagerhaus bauen':'Ausbauen'}</button>`:''}${!(b.type==='lager'&&(b.lvl??1)<1)?(relocOf(b)?`<button class="btn" data-a="gomv">Zum neuen Platz ›</button>`:`<button class="btn" data-a="mov">${b.reloc?'Anderen Platz wählen':'Versetzen'}</button>`+(b.built&&!b.reloc&&!DTSKIP[b.type]&&!WATERB[b.type]?`<button class="btn" data-a="rot">↻ Drehen</button>`:'')):''}${b.type!=='lager'&&!demoArm?`<button class="btn" data-a="dem">${b.reloc&&!b.built?'Umzug abbrechen':'Abreißen'}</button>`:''}</div>`+(b.type!=='lager'&&demoArm?`<div class="dembox"><b>${b.reloc&&!b.built?'Umzug wirklich abbrechen?':bName(b)+' wirklich abreißen?'}</b><p>${b.built?'Die Hälfte des Baumaterials kommt zurück ins Lager.':'Das gelieferte Material kommt zurück ins Lager.'}</p><div class="row brow"><button class="btn dng" data-a="dem">${b.reloc&&!b.built?'Ja, abbrechen':'Ja, abreißen'}</button><button class="btn" data-a="demno">Nein, behalten</button></div></div>`:'')+sec('info:Details','Details',dt)}
  else if(G.selP){const q=G.selP,P=POIT[q.t],got={ruine:'Gefunden: 10 Bretter und 8 Stein',truhe:'Gefunden: 3 Werkzeuge und 4 Eisen',familie:'Die Familie ist ins Dorf gezogen',beeren:'Gefunden: 15 Beeren',grab:'Dorfstolz +3'}[q.t];
   h=`<div class="hd"><h3>${P.n}</h3></div><p>${P.d}</p><p class="sub">${got}</p>`;
   if(q.t==='ruine'){const opts=['wohnhaus','bauer','scheune'].filter(t=>unlocked(t));h+=`<p class="sub" style="margin-top:8px">Wiederaufbauen zum halben Preis:</p><div class="row">${opts.map(t=>`<button class="btn${t==='wohnhaus'?' pri':''}" data-a="reb" data-v="${t}">${B[t].n} · ${Object.entries(B[t].cost).map(([g,v])=>Math.ceil(v/2)+' '+gN(g)).join(', ')}</button>`).join('')}</div>`}}
@@ -3331,7 +3331,7 @@ $('info').onclick=e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=
  else if(a==='prv'||a==='nxt'){const d=a==='nxt'?1:-1;choose=null;demoArm=false;if(S){const L=G.s,i=L.indexOf(S),n=L[(i+d+L.length)%L.length];G.selS=n;if(G.follow)G.follow=n;V.cam.tx=n.x/T;V.cam.tz=n.y/T}else if(Bb){const L=navB(Bb),i=L.indexOf(Bb),n=L[(i+d+L.length)%L.length];G.sel=n;V.cam.tx=bcx(n);V.cam.tz=bcy(n)+.6}}
  else if(a==='gomv'&&Bb){const rs=relocOf(Bb);if(rs)goB(rs)}else if(a==='mov'&&Bb){startMove(Bb);return}else if(a==='sh'&&Bb){shiftB(Bb,+t.dataset.v);showInfo();return}else if(a==='rot'&&Bb){rotB(Bb)}
  else if(a==='share'){const w=sharePartner(Bb);if(w){shareInto(Bb,w);toast(`${w.name} übernimmt zusätzlich ${B[Bb.type].n}`)}}
- else if(a==='dem'){if(demoArm){demolish(Bb);demoArm=false}else demoArm=true}
+ else if(a==='dem'){if(demoArm){demolish(Bb);demoArm=false}else demoArm=true}else if(a==='demno'){demoArm=false}
  else if(a==='up'&&canUp(Bb)){const L5=lvS(Bb)+1,L=FIVE(Bb)?OL[L5]:(Bb.lvl??1)+1,rw=resWarn(Bb.type==='lager'?'lager':null,upCost(Bb));if(rw){toast(rw);return}const F0=fpOf(Bb),T1=fpFor(Bb.type,L),F1=[Math.max(F0[0],T1[0]),Math.max(F0[1],T1[1])];if(F1[0]!==F0[0]||F1[1]!==F0[1]){G.upPrev={b:Bb,L,L5,plan:upPlan(Bb,F1)};V.upDirty=true;V.cam.tx=bcx(Bb);V.cam.tz=bcy(Bb)+.6}else upStart(Bb,L,null,0,0,L5)}
  else if(a==='upgo'&&G.upPrev&&G.upPrev.b===Bb&&canUp(Bb)){upGo(G.upPrev)}
  else if(a==='upx'){upClear()}
