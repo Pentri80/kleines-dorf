@@ -267,7 +267,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="rgd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.08)"></div>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 6.22</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 6.23</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -367,7 +367,7 @@ function applyMtn(fresh){for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;
 const hour=()=>((G.time/DAY)%1)*24;
 const nightNow=()=>{const h=hour();return h<6||h>=20.5};
 const nightF=()=>{const h=hour();return h<3.5?1:h<5.5?(5.5-h)/2:h<20?0:h<22?(h-20)/2:1};
-const hm=()=>G.hungry?1.6:1;const woodLow=()=>season()>=2&&G.stock.Holz<woodNeed(),avG=g=>G.stock[g]-G.lres[g]-(g==='Holz'&&season()>=2?woodNeed():0),woodNeed=()=>Math.ceil(G.s.length*.37*SD*(season()===3?1-((G.time/SEASON)%1):season()===2?1+(1-((G.time/SEASON)%1)):2))+2,MEDN=['','Bronze','Silber','Gold'],MI=m=>`<i class="ico ico-medal_${['','bronze','silver','gold'][m]}"></i>`,MEDD=['','Überlebt','Niemand hat gehungert','Kein Hunger, keine Kälte und noch Vorrat übrig'];const eatN=()=>G.s.reduce((a,s)=>a+(s.age<15?.5:1),0)*demF(),winterNeed=()=>Math.ceil(eatN()*2.2*SD*(season()===2?1+(1-((G.time/SEASON)%1)):1.5));const xpOf=(s,j)=>(s.xp&&s.xp[j||s.job])||0,LVL=(x,f)=>x<.25?'Lehrling':x<.6?(f?'Gesellin':'Geselle'):(f?'Meisterin':'Meister');const wbL=s=>{const b=G.b.find(b=>b.worker===s);return b?(FIVE(b)?1+(lvS(b)-1)/2:(b.lvl||1)):1};const hs=s=>(dmgW(s)?1.4:1)*(hasTool(s)?1:2)*(1-.1*(wbL(s)-1))/hlpFs(s)*hm()*(1-.2*(s.edu||0))*(1-.3*xpOf(s))*(1.12-(G.happy??50)*.0024)*(s.sick>0?1.8:1);
+const hm=()=>G.hungry?1.6:1;const woodLow=()=>season()>=2&&G.stock.Holz<woodNeed(),avG=g=>G.stock[g]-G.lres[g]-(g==='Holz'&&season()>=2?woodNeed():0),woodNeed=()=>Math.ceil(G.s.length*.37*SD*(season()===3?1-((G.time/SEASON)%1):season()===2?1+(1-((G.time/SEASON)%1)):2))+2,MEDN=['','Bronze','Silber','Gold'],MI=m=>`<i class="ico ico-medal_${['','bronze','silver','gold'][m]}"></i>`,MEDD=['','Überlebt','Niemand hat gehungert','Kein Hunger, keine Kälte und noch Vorrat übrig'];const eatN=()=>G.s.reduce((a,s)=>a+(s.age<15?.5:1),0)*demF(),winterNeed=()=>{const C=eatN()*SEASON/200,P=G.b.filter(b=>!b.dead&&b.built&&b.worker!=null&&(b.type==='jaeger'||b.type==='fischer')).length*13,w=Math.max(0,C-P);return Math.ceil(season()===3?w*(1-((G.time/SEASON)%1)):w)};const xpOf=(s,j)=>(s.xp&&s.xp[j||s.job])||0,LVL=(x,f)=>x<.25?'Lehrling':x<.6?(f?'Gesellin':'Geselle'):(f?'Meisterin':'Meister');const wbL=s=>{const b=G.b.find(b=>b.worker===s);return b?(FIVE(b)?1+(lvS(b)-1)/2:(b.lvl||1)):1};const hs=s=>(dmgW(s)?1.4:1)*(hasTool(s)?1:2)*(1-.1*(wbL(s)-1))/hlpFs(s)*hm()*(1-.2*(s.edu||0))*(1-.3*xpOf(s))*(1.12-(G.happy??50)*.0024)*(s.sick>0?1.8:1);
 
 // Personal (v223): Gesellen/Lehrlinge bzw. Knechte/Mägde je Ausbaustufe, aus den freien Tagelöhnern
 const HLPX={schule:1,kirche:1,rathaus:1,wachstube:1,spaeher:1,geologe:1,lager:1,brunnen:1,spital:1,badhaus:1,zunfthaus:1};
