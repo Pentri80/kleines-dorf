@@ -267,7 +267,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="rgd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.08)"></div>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 7.8</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 7.9</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -1346,6 +1346,7 @@ const smC=new WeakMap();function smooth(geo){if(smC.has(geo))return smC.get(geo)
  for(let k=0;k<p.count;k++){const a=acc.get(key(k)),l=Math.hypot(a[0],a[1],a[2])||1;n.setXYZ(k,a[0]/l,a[1]/l,a[2]/l)}g.deleteAttribute('color');smC.set(geo,g);return g}
 function outline(m,th){const o=new TH.Mesh(smooth(m.geometry),olMat(th));o.userData.ol=1;m.add(o);return m}
 const GB=new TH.BoxGeometry(1,1,1),gc={};
+const lath=(k,pts,sg)=>gc['l'+k]||(gc['l'+k]=new TH.LatheGeometry(pts.map(([x,y])=>new TH.Vector2(x,y)),sg||16));
 const cyl=(rt,rb,h,s,ts,tl)=>gc['c'+[rt,rb,h,s,ts,tl]]||(gc['c'+[rt,rb,h,s,ts,tl]]=new TH.CylinderGeometry(rt,rb,h,s||8,1,false,ts||0,tl||Math.PI*2));
 const sph=(r,w,h,ts,tl)=>gc['s'+[r,w,h,ts,tl]]||(gc['s'+[r,w,h,ts,tl]]=new TH.SphereGeometry(r,w||8,h||6,0,Math.PI*2,ts||0,tl||Math.PI));
 const ico=(r,d)=>gc['i'+[r,d]]||(gc['i'+[r,d]]=new TH.IcosahedronGeometry(r,d||0));
@@ -2548,13 +2549,13 @@ function model(type,lvl=1,big=false,sd=1,tw=0,fpx=null,ec=0){LV=lvl;TSEC=ec;cons
  case'denkmal':{a.push(bx(1.3,.14,1.3,'#8e8a80',0,.07,0),bx(1,.18,1,'#a6a29a',0,.23,0),bx(.56,.72,.56,'#b4b0a6',0,.68,0),bx(.64,.08,.64,'#a6a29a',0,1.08,0),bx(.32,.18,.02,'#c9a227',0,.72,.29),
   P(cyl(.12,.17,.5,10),'#5f7a5a',0,1.37,0),P(sph(.1,8,6),'#5f7a5a',0,1.72,0),bx(.06,.4,.06,'#5f7a5a',.17,1.68,0,0,0,-.5),bx(.06,.32,.06,'#5f7a5a',-.15,1.38,0,0,0,.25),bx(.08,.22,.02,'#d9443b',.27,1.95,0),bx(.01,.3,.01,'#6b4423',.24,1.9,0));
   for(const[x,z]of[[-.55,.55],[.55,.55],[-.55,-.55],[.55,-.55]])a.push(P(sph(.1,6,5),'#4f8f3c',x,.2,z),P(sph(.04,5,4),'#e2643a',x+.05,.29,z));r={a:[],wins:[],chim:null};break}
- case'brunnen':{const L=lvl||1,ring=(h)=>{a.push(P(cyl(.38,.42,h,14),'#8f959a',0,h/2,0),P(cyl(.4,.4,.04,14),'#a6acb1',0,h+.01,0),P(cyl(.3,.3,.01,14),'#1e3d55',0,h-.01,0));for(let k=0;k<8;k++){const an=k/8*Math.PI*2;a.push(bx(.16,.08,.04,k%2?'#9aa0a5':'#80868b',Math.sin(an)*.41,.1+(k%2)*.12,Math.cos(an)*.41,0,an,0))}};
+ case'brunnen':{const L=lvl||1,ring=(h)=>{a.push(P(lath('wr'+h,[[.43,0],[.41,h],[.4,h+.03],[.3,h+.03],[.29,h],[.29,h-.32]],18),'#8f959a',0,0,0),P(lath('wi'+h,[[.287,h-.01],[.287,h-.32]],18),'#3b4146',0,0,0),P(cyl(.29,.29,.01,18),'#14293a',0,h-.24,0),P(cyl(.12,.12,.002,10),'#2c5470',.06,h-.233,.05));for(let k=0;k<8;k++){const an=k/8*Math.PI*2;a.push(bx(.16,.08,.04,k%2?'#9aa0a5':'#80868b',Math.sin(an)*.41,.1+(k%2)*.12,Math.cos(an)*.41,0,an,0))}};
   if(L===1){// Schöpfbrunnen: niedriger Steinkranz, Dreibein mit Rolle
    ring(.26);for(const an of[.4,2.5,4.6]){const rr=.46,hh=.92,th=Math.atan2(rr,hh);a.push(bx(.045,Math.hypot(rr,hh),.045,'#6b4a2e',Math.sin(an)*rr/2,hh/2,Math.cos(an)*rr/2,0,an-Math.PI/2,th))}a.push(P(cyl(.05,.05,.04,10),'#5a3a22',0,.9,0,1,1,1,Math.PI/2,0,0),P(cyl(.05,.06,.08,8),'#7a5230',.45,.04,.25),bx(.12,.08,.2,'#8a6a42',-.5,.04,.3));
-   const bk=mesh(merge([P(cyl(.07,.055,.12,8),'#7a5230',0,0,0),P(cyl(.06,.06,.01,8),'#5cc8e6',0,.055,0),bx(.006,.5,.006,'#c9b48a',0,.3,0)]));bk.position.set(0,.45,0);anim.bucket=bk}
+   const bk=mesh(merge([P(lath('bk',[[.05,-.06],[.055,-.06],[.07,.06],[.06,.06],[.047,-.045]],10),'#7a5230',0,0,0),P(cyl(.054,.054,.004,10),'#4fb6d8',0,.025,0),bx(.006,.5,.006,'#c9b48a',0,.3,0)]));bk.position.set(0,.45,0);anim.bucket=bk}
   else if(L===2){// Ziehbrunnen mit Dach und Winde
    ring(.34);a.push(bx(.06,.8,.06,'#5a3a22',-.38,.5,0),bx(.06,.8,.06,'#5a3a22',.38,.5,0),P(PR,'#8e3b2a',0,.86,0,1.0,.32,.66),bx(.82,.03,.03,'#6b4423',0,.72,0),bx(.03,.15,.03,'#6b4423',.45,.66,0),bx(.1,.03,.03,'#6b4423',.48,.6,0),P(cyl(.05,.06,.08,8),'#7a5230',.5,.04,.3),P(cyl(.05,.06,.08,8),'#7a5230',.58,.04,.18),bx(.3,.05,.1,'#7a5a3a',-.45,.2,.5),bx(.04,.18,.04,'#5a3a22',-.58,.09,.5),bx(.04,.18,.04,'#5a3a22',-.32,.09,.5));
-   const bk=mesh(merge([P(cyl(.07,.055,.12,8),'#7a5230',0,0,0),P(cyl(.06,.06,.01,8),'#5cc8e6',0,.055,0),bx(.006,.6,.006,'#c9b48a',0,.35,0)]));bk.position.set(0,.45,0);anim.bucket=bk}
+   const bk=mesh(merge([P(lath('bk',[[.05,-.06],[.055,-.06],[.07,.06],[.06,.06],[.047,-.045]],10),'#7a5230',0,0,0),P(cyl(.054,.054,.004,10),'#4fb6d8',0,.025,0),bx(.006,.6,.006,'#c9b48a',0,.35,0)]));bk.position.set(0,.45,0);anim.bucket=bk}
   else{// Laufbrunnen: achteckiger Steintrog, Säule mit Speiern
    for(let k=0;k<8;k++){const an=k/8*Math.PI*2+Math.PI/8;a.push(bx(.36,.3,.07,k%2?'#b8b2a4':'#aaa496',Math.sin(an)*.52,.15,Math.cos(an)*.52,0,an,0))}a.push(P(cyl(.5,.5,.24,8),'#4a8fb8',0,.14,0,1,1,1,0,Math.PI/8,0));for(let k=0;k<8;k++){const an=k/8*Math.PI*2+Math.PI/8;a.push(bx(.4,.04,.12,'#c8c2b4',Math.sin(an)*.53,.32,Math.cos(an)*.53,0,an,0))}a.push(P(cyl(.08,.1,.85,10),'#c8c2b4',0,.55,0),P(cyl(.13,.13,.06,10),'#b8b2a4',0,.97,0),P(cone(.1,.16,10),'#b8b2a4',0,1.08,0),P(sph(.04,8,6),GOLD,0,1.18,0));
    for(const an of[0,Math.PI/2,Math.PI,Math.PI*1.5]){a.push(bx(.03,.03,.14,'#8a8a8a',Math.sin(an)*.1,.78,Math.cos(an)*.1,0,an,0),bx(.02,.36,.02,'#7ec8ec',Math.sin(an)*.18,.6,Math.cos(an)*.18))}a.push(bx(.3,.04,.12,'#9a948a',0,.04,.72),P(cyl(.05,.06,.08,8),'#7a5230',.62,.04,.4))}
