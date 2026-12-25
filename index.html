@@ -267,7 +267,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="rgd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.08)"></div>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.11</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.12</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -785,7 +785,8 @@ const GBASE={Holz:30,Bretter:50,Stein:40,Wasser:30,Getreide:30,Mehl:20,Schwein:1
 function goalG(g){const F=G.flL||G.fl,c=F?(F.c[g]||0):0;let t=GBASE[g]||25;if(FOODS.includes(g)){const np=Math.max(1,FOODS.filter(f=>G.b.some(b=>!b.dead&&b.built&&(B[b.type].out||[]).includes(f))).length);t=Math.max(25,Math.ceil(winterNeed()/np*1.2))}t=Math.max(t,Math.ceil(c*3));
  if(g==='Holz')t+=woodNeed();if(g==='Bretter'||g==='Stein'||g==='Eisen'||g==='Werkzeug')for(const b of G.b){if(b.dead)continue;const so=siteOf(b);if(so&&so.cost[g])t+=Math.max(0,so.cost[g]-((so.o.have||{})[g]||0));if(b.dmg&&(g==='Bretter'||g==='Stein'))t+=upkOf(b)[g]||0}
  return Math.min(capG(g),t)}
-function updFull(){G.sn={};for(const x of G.b){if(x.dead)continue;const so=siteOf(x);if(!so)continue;const st=so.o;for(const g in so.cost){const nd=so.cost[g]-((st.have||{})[g]||0)-((st.inb||{})[g]||0);if(nd>0)G.sn[g]=(G.sn[g]||0)+nd}}G.goal={};G.full=G.full||{};for(const g of GOODS){G.goal[g]=goalG(g);let n=G.stock[g];for(const b of G.b)if(!b.dead&&b.built&&!isSt(b))n+=b.out[g]||0;G.amt=G.amt||{};G.amt[g]=n;const hold=G.sn&&Object.keys(G.sn).length>0,cp=capG(g),c=hold?Math.min(G.goal[g],cp*.95):cp*.95;if(n>=c)G.full[g]=true;else if(n<c*(hold?.75:.88))G.full[g]=false}}
+const GOALG={Ziegel:1,Lehm:1};
+function updFull(){G.sn={};for(const x of G.b){if(x.dead)continue;const so=siteOf(x);if(!so)continue;const st=so.o;for(const g in so.cost){const nd=so.cost[g]-((st.have||{})[g]||0)-((st.inb||{})[g]||0);if(nd>0)G.sn[g]=(G.sn[g]||0)+nd}}G.goal={};G.full=G.full||{};for(const g of GOODS){G.goal[g]=goalG(g);let n=G.stock[g];for(const b of G.b)if(!b.dead&&b.built&&!isSt(b))n+=b.out[g]||0;G.amt=G.amt||{};G.amt[g]=n;const hold=G.sn&&Object.keys(G.sn).length>0||GOALG[g],cp=capG(g),c=hold?Math.min(G.goal[g],cp*.95):cp*.95;if(n>=c)G.full[g]=true;else if(n<c*(hold?.75:.88))G.full[g]=false}}
 const siteHold=g=>{const n=G.sn&&G.sn[g];return!!n&&((G.amt?G.amt[g]:G.stock[g])||0)-(G.lres[g]||0)<n};
 const isFull=b=>{const o=B[b.type].out;if(b.type==='holz'&&clrN())return false;if(b.tw&&SHOPG[b.type]&&(b.out[SHOPG[b.type]]||0)<shopK())return false;return!!(o&&o.length&&G.full&&o.every(g=>G.full[g]))},clrN=()=>{const t=G.time|0;if(clrN.t!==t){clrN.t=t;let n=0;for(let i=0;i<N;i++)if(clr[i]&&tree[i]>0){n=1;break}clrN.v=n}return clrN.v};
 const OPENG={friedhof:1,jahrmarkt:1,badestelle:1,angelplatz:1,bootssteg:1};const NOROAD={brunnen:1,zierbrunnen:1,denkmal:1,bootssteg:1,badestelle:1,angelplatz:1};
