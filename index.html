@@ -267,7 +267,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="rgd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.08)"></div>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.8</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.9</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -824,7 +824,7 @@ function* paveTry(s,b){if((G.tier||1)<4)return false;const KS=(G.tier||1)<6,PV=K
 function* helpOut(s,b){if(b.type==='stein'&&avG('Stein')>=8&&(yield* paveTry(s,b)))return;
  {const vac=G.b.filter(x=>!x.dead&&x.built&&B[x.type].w&&x.worker==null&&!isFull(x)&&sameChain(x.type,b.type)&&s.age<RA(s));if(vac.length&&myB(s).length<3){const v=vac.reduce((a,c)=>Math.hypot(c.x-b.x,c.y-b.y)<Math.hypot(a.x-b.x,a.y-b.y)?c:a);shareInto(v,s);toast(`${B[b.type].out.map(gN).join('/')} reicht – ${s.name} hilft solange in: ${B[v.type].n}`);return}}
  if(b.type!=='stein'&&avG('Stein')>=10&&Math.random()<.4&&G.b.some(x=>!x.dead&&x.built&&x.type==='stein')&&(yield* paveTry(s,b)))return;
- if(yield* leisure(s,.55))return;const g=B[b.type].out.join('/'),full=B[b.type].out.every(o=>(G.stock[o]||0)>=capG(o)-1);b.note=full?`Lager voll (${gN(g)}) – ${s.name} hilft solange beim Tragen und Bauen`:`Baustellen brauchen Hände – ${s.name} hilft beim Tragen und Bauen`;const t=pickTask(s,{site:1})||pickTask(s);
+ if(yield* leisure(s,.55))return;const g=B[b.type].out.join('/'),full=B[b.type].out.every(o=>(G.stock[o]||0)>=capG(o)-1);const t=pickTask(s,{site:1})||pickTask(s);b.note=t?(full?`Lager voll (${gN(g)}) – ${s.name} hilft solange beim ${t.k==='b'?'Bauen':'Tragen'}`:`${gN(g)} reicht – ${s.name} hilft solange beim ${t.k==='b'?'Bauen':'Tragen'}`):(full?`Lager voll (${gN(g)}) – ${s.name} ruht sich aus`:`${gN(g)} reicht – ${s.name} ruht sich aus`);
  if(t){s.act=`${gN(g)} reicht – hilft beim ${t.k==='b'?'Bauen':'Tragen'}`;s.task=t;s.tAi=s.ai;if(t.k==='b')yield* doBuild(s,t.site);else yield* doCarry(s,t);s.task=null}else{s.act=`${gN(g)} reicht – ruht sich aus`;yield* enter(s,b);yield* wait(s,4)}}
 function* offSeason(s,b,why){
  const hz=(G.amt&&G.amt.Holz)||G.stock.Holz;
