@@ -267,7 +267,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="rgd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.08)"></div>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.2</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.3</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -1012,7 +1012,7 @@ const GOALS=[
  {id:'w1',n:'Erste Hochzeit',d:'Zwei Siedler werden ein Paar',p:()=>[G.st.wed,1],r:'ein Dorffest',f:()=>{freeFest()}},
  {id:'fk',n:'Gedeckter Tisch',d:'Brot, Fisch und Wurst gleichzeitig im Lager',p:()=>[['Brot','Fisch','Wurst'].filter(g=>G.stock[g]>0).length,3],r:'ein Dorffest',f:()=>{freeFest()}},
  {id:'k5',n:'Kinderreich',d:'5 Kinder im Dorf geboren',p:()=>[G.st.births,5],r:'Ein Paar zieht zu',f:()=>{G.immQ.push('p')}},
- {id:'kw',n:'Kirchliche Trauung',d:'Eine Hochzeit in der Kirche',p:()=>[G.st.cwed,1],r:'ein Dorffest',f:()=>{freeFest()}},
+ {id:'kw',n:'Kirchliche Trauung',d:'Eine Hochzeit in der Kapelle',p:()=>[G.st.cwed,1],r:'ein Dorffest',f:()=>{freeFest()}},
  {id:'p20',n:'Wachsendes Dorf',d:'20 Einwohner',p:()=>[G.s.length,20],r:'4 Werkzeuge',f:()=>{G.stock.Werkzeug+=4}},
  {id:'g3',n:'Drei Generationen',d:'Großeltern, Eltern und Enkel leben gleichzeitig im Dorf',p:()=>[gen3()?1:0,1],r:'Ein gelernter Handwerker zieht zu',f:()=>{G.immQ.push('1')}},
  {id:'m1',n:'Ein Kind des Dorfes',d:'Ein im Dorf geborenes Kind wird Meister',p:()=>[G.s.some(s=>s.bv&&isMeister(s))?1:0,1],r:'ein Dorffest',f:()=>{freeFest()}},
@@ -1021,7 +1021,7 @@ const GOALS=[
  {id:'js',n:'Jäger und Sammler',d:'Jäger, Sammlerin und Fischer arbeiten gleichzeitig',p:()=>[['jaeger','sammler','fischer'].filter(hasW).length,3],r:'ein Dorffest',f:()=>{freeFest()}},
  {id:'t2',n:'Ein Weiler',d:'Dorfstufe 2 erreicht',p:()=>[Math.min(2,G.tier||1),2],r:'ein Dorffest',f:()=>{freeFest()}},
  {id:'t3',n:'Ein richtiges Dorf',d:'Dorfstufe 3 erreicht',p:()=>[Math.min(3,G.tier||1),3],r:'8 Werkzeuge',f:()=>{G.stock.Werkzeug+=8}},
- {id:'t5',n:'Marktort',d:'Höchste Dorfstufe erreicht',p:()=>[Math.min(5,G.tier||1),5],r:'ein Dorffest',f:()=>{freeFest()}},
+ {id:'t5',n:'Marktort',d:'Dorfstufe 5 erreicht',p:()=>[Math.min(5,G.tier||1),5],r:'ein Dorffest',f:()=>{freeFest()}},
  {id:'kw2',n:'Dorfkinder heiraten',d:'Zwei im Dorf geborene Kinder heiraten',p:()=>[G.s.some(x=>x.bv&&x.partner&&x.partner.bv)?1:0,1],r:'ein Dorffest',f:()=>{freeFest()}},
  {id:'m5',n:'Meisterhaft',d:'5 Meister gleichzeitig im Dorf',p:()=>[G.s.filter(isMeister).length,5],r:'ein Dorffest',f:()=>{freeFest()}},
  {id:'ch',n:'Alles aus einer Hand',d:'Jede Produktionskette einmal vollständig',p:()=>[CHAINS.filter(([,c])=>c.every(x=>stepState(x)==='ok'||stepState(x)==='shared')).length,CHAINS.length],r:'Ein Paar zieht zu',f:()=>{G.immQ.push('p')}},
@@ -3501,7 +3501,7 @@ function ovRender(){const c=$('ovc');let h='';
   const wk=Object.entries(f.why);if(wk.length)h+=`<p class="sum">Warum diese Paare gerade keine Kinder bekommen:</p>`+wk.map(([k,v])=>`<p class="${k==='Frau über 42'||k==='schon 4 Kinder'?'sum':'note'}" style="margin:2px 0">${v} ${v>1?'Paare':'Paar'}: ${TIP[k]}</p>`).join('');
   if(!(f.sf&&f.sm))h+=`<p class="sum">Neue Paare: es fehlen ledige ${!f.sf&&!f.sm?'Frauen und Männer':!f.sf?'Frauen':'Männer'} (18–50). Zuzug oder Kinder helfen.</p>`;
   h+=`<p class="sum">Kinderwunsch hängt an der Lebensqualität: Essen ${L.fk.length}/3 ${L.fk.length?'('+L.fk.map(gN).join(', ')+')':''}${unlocked('gasthaus')?` · Gasthaus mit Essen ${Y(L.gh)}`:''}${unlocked('schule')?` · Schule ${Y(L.sch)}`:''}${unlocked('kirche')?` · ${G.b.some(b=>!b.dead&&b.type==='kirche'&&lvS(b)>=3)?'Kirche':'Kapelle'} ${Y(L.kir)}`:''} · Stimmung ${Math.round(G.happy)}</p>`;
-  const dn=GOALS.filter(g=>G.goals.includes(g.id)).length,gl=g=>{const d=G.goals.includes(g.id),[a,b]=g.p(),x=Math.min(1,a/b);return`<div class="gl${d?' done':''}"><b>${d?'✓ ':''}${g.n}</b><span style="font-size:13px">${d?'<span class="ok">erreicht</span>':`${Math.min(a,b)}/${b}`}</span><small>${g.d} · Belohnung: ${g.r}</small>${d?'':`<small>${xbar(x,'var(--gold)')}</small>`}</div>`};h+=`<h4>Offene Ziele <small style="color:var(--mut)">${GOALS.length-dn}</small></h4>`+GOALS.filter(g=>!G.goals.includes(g.id)).sort((a,b)=>{const[x1,y1]=a.p(),[x2,y2]=b.p();return x2/y2-x1/y1}).map(gl).join('')+(dn?`<h4>Erreicht <small style="color:var(--mut)">${dn}</small></h4>`+GOALS.filter(g=>G.goals.includes(g.id)).map(gl).join(''):'');
+  const dn=GOALS.filter(g=>G.goals.includes(g.id)).length,gl=g=>{const d=G.goals.includes(g.id),[a,b]=g.p(),x=Math.min(1,a/b);return`<div class="gl${d?' done':''}"><b>${d?'✓ ':''}${g.n}</b><span style="font-size:13px">${d?'<span class="ok">erreicht</span>':`${Math.min(a,b)}/${b}`}</span><small>${g.d} · Belohnung: ${g.r}</small>${d?'':`<small>${xbar(x,'var(--gold)')}</small>`}</div>`};const GVIS={fk:()=>unlocked('metzger'),kw:()=>unlocked('kirche'),t3:()=>(G.tier||1)>=2,t5:()=>(G.tier||1)>=4,ch:()=>CHAINS.every(([,c])=>c.every(unlocked)),ge:()=>unlocked('geologe')},og=GOALS.filter(g=>!G.goals.includes(g.id)&&(!GVIS[g.id]||GVIS[g.id]()));h+=`<h4>Offene Ziele <small style="color:var(--mut)">${og.length}</small></h4>`+og.sort((a,b)=>{const[x1,y1]=a.p(),[x2,y2]=b.p();return x2/y2-x1/y1}).map(gl).join('')+(dn?`<h4>Erreicht <small style="color:var(--mut)">${dn}</small></h4>`+GOALS.filter(g=>G.goals.includes(g.id)).map(gl).join(''):'');
 }
  else if(ovTab==='c'){const L=(G.chron||[]).slice().reverse();h+=`<h4>Dorfchronik</h4>`+(L.length?L.map(e=>`<div class="chr${e.p?' chp':''}"${e.p?` data-cp="${e.p[0]},${e.p[1]}"`:''}><small>${e.y?`${SEAS[e.s]} · Jahr ${e.y}`:`Jahr ${e.d}`}</small><span>${e.t}${e.p?' <b style="color:var(--gold)">›</b>':''}</span></div>`).join(''):'<p class="sum">Noch nichts geschehen. Geburten, Hochzeiten, Zuzüge, Todesfälle und Bauten werden hier festgehalten.</p>')}
  else{const car=G.s.filter(s=>s.job==='traeger'),busy=car.filter(s=>s.task||s.carry),bau=car.filter(s=>s.role==='bau'),freeC=car.length-busy.length,open=openTasks(),noW=G.b.filter(b=>!b.dead&&b.built&&B[b.type].w&&b.worker==null);
