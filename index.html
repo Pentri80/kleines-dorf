@@ -267,7 +267,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="rgd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.08)"></div>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.1</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.2</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -1207,7 +1207,7 @@ function zunftTick(){if((G.tier||1)<6)return;if(G.zq){const b=G.b[G.zq.bi];if(!b
  if(G.time<(G.zT||0))return;G.zT=G.time+DAY*(1.5+Math.random())*(hasW('zunfthaus')?.6:1);const C=G.b.filter(b=>!b.dead&&b.built&&ZT[b.type]&&!b.tw&&!relocOf(b));if(!C.length)return;const b=C[Math.random()*C.length|0];G.zq={bi:b.ix,until:G.time+SEASON*2};toast(`Die ${ZG[b.type]} möchte mit der ${B[b.type].n} in die Stadt – Fortschritt → Ziele`);chron(`Anfrage der ${ZG[b.type]}: ${B[b.type].n} soll in ein Stadthaus an der Straße`,b)}
 function zunftCard(){const q=G.zq;if(!q)return'';const b=G.b[q.bi];if(!b||b.dead)return'';const rs=relocOf(b);return`<h4>Zunft-Anfrage</h4><div class="ordc"><img src="${icons[b.type]||''}" alt=""><div class="ot">Die <b>${ZG[b.type]}</b> möchte in die Stadt: <b>${nm(b.type)}</b> soll in ein Stadthaus an der Straße.<div class="om">Lohn: ${ZT[b.type]==='schau'?'Schaufenster':ZT[b.type]==='tor'?'Werkstatt-Tor':'Laden'} unten an der Straße</div><div class="om">${rs?`Umzug läuft – neuer Platz ${Math.round((rs.prog||0)*100)} %`:`Die Zunft wartet etwa ${Math.max(1,Math.round((q.until-G.time)/DAY))} Tage auf deine Antwort`}</div></div>${rs?'':'<div style="display:grid;gap:6px"><button class="btn pri" data-zm="1">Platz wählen</button><button class="btn" data-zn="1">Ablehnen</button></div>'}</div>`}
 function zunftMove(){const q=G.zq;if(!q)return;const b=G.b[q.bi];if(!b||b.dead)return;$('ov').style.display='none';typeof navSync==='function'&&navSync();G.ptwNext=1;startMove(b);toast(`Neuen Platz für die ${B[b.type].n} wählen: Tür an einer Straße – Wand an Wand ist erlaubt`)}
-function deliverOrd(id){const o=(G.ord||[]).find(x=>x.id===id);if(!o||G.stock[o.g]-G.lres[o.g]<o.n)return;G.stock[o.g]-=o.n;flow(o.g,'c',o.n);G.ord=G.ord.filter(x=>x!==o);G.ordOk=(G.ordOk||0)+1;const r=o.rw;(G.st.nh=G.st.nh||[]).push([G.time,r.t==='p'?2:1]);ansLog(`Auftrag für ${o.w} erfüllt`);
+function deliverOrd(id){const o=(G.ord||[]).find(x=>x.id===id);if(!o||G.stock[o.g]-G.lres[o.g]<o.n)return;G.stock[o.g]-=o.n;flow(o.g,'c',o.n);G.ord=G.ord.filter(x=>x!==o);G.ordOk=(G.ordOk||0)+1;const r=o.rw;(G.st.nh=G.st.nh||[]).push([G.time,r.t==='p'?2:1]);ansLog(`Auftrag erfüllt: ${o.w[0].toUpperCase()+o.w.slice(1)}`);
  if(r.t==='p')G.pride+=r.v;else{G.pride+=r.p||0;if(r.t==='fam')G.immQ.push('p');else G.stock[r.t]=(G.stock[r.t]||0)+r.v}toast(`Geliefert! ${o.w} bedankt sich: ${rwTxt(r)}`);chron(`${o.n} ${gN(o.g)} an ${o.w} geliefert`);checkRank&&checkRank()}
 function evTick(){if(G.time<YEAR*.9)return;if(G.evT==null){G.evT=G.time+YEAR*(.3+Math.random()*.7);return}if(G.time<G.evT)return;G.evT=G.time+YEAR*(.7+Math.random()*.6);
  const bl=G.b.filter(b=>!b.dead&&b.built&&b.type!=='lager'&&Object.keys(upkOf(b)).length),hit=()=>{const b=rnd(bl);if(b){b.dmg=true}return b};
@@ -3492,7 +3492,7 @@ function ovRender(){const c=$('ovc');let h='';
    +(nx?pb((A-R.p)/(nx.p-R.p),'linear-gradient(90deg,#c9963e,#f0cc7a)')+`<p class="sum">Nächster Rang <b>${nx.n}</b> – ${nx.u}</p>`:'<p class="sum">Höchster Rang erreicht – euer Dorf ist unvergessen.</p>')
    +pil('s','Schönes Dorf',q.s,'#8cc46e','Ausgebaute Häuser, gepflegte Gebäude'+(q.T>=2?', Kapelle':'')+(q.T>=5?' und Schmuck':'')+' machen euer Dorf schöner.')
    +(q.T>=2?pil('n','Gute Nachbarn',q.n,'#e2b664','Erfüllte Aufträge – die Nachbardörfer erzählen von euch.'):'')
-   +pil('f','Fürsorge',q.f,'#e07a6a',(q.T>=2?'Feste – an Kapelle oder Gasthaus selbst ausrichten – und':'Betten und')+' gut versorgte Leute.'+(q.hw?' Ein Hungerwinter wirkt ein Jahr nach.':''))
+   +pil('f','Fürsorge',q.f,'#e07a6a',(q.T>=2?`Feste, die du ${['an der Kapelle',unlocked('gasthaus')&&'am Gasthaus',unlocked('rathaus')&&'am Rathaus'].filter(Boolean).join(', ').replace(/, ([^,]*)$/,' oder $1')} ausrichtest, und`:'Betten und')+' gut versorgte Leute.'+(q.hw?' Ein Hungerwinter wirkt ein Jahr nach.':''))
    +((G.st.al||[]).length?`<h5 class="alh">Zuletzt</h5>`+G.st.al.map(e=>`<div class="aev"><b class="${e.d<0?'bad':'ok'}">${e.d?(e.d>0?'+':'−')+Math.abs(e.d):'·'}</b>${e.x}</div>`).join(''):'')}
   {const M=G.medals||[];h+=`<h4>Vergangene Winter</h4><p class="sum">${M.length?M.map(x=>`Jahr ${x.y}: ${WINL(x.m,x.t??1)}`).join('<br>'):'Noch kein Winter überstanden.'}</p>`}
   h+=`<h4>Nachwuchs</h4>`;if(f.warn)h+=`<p class="bad">Achtung: Das Dorf vergreist. Ohne Kinder stirbt es irgendwann aus.</p>`;
