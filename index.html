@@ -267,7 +267,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="rgd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.08)"></div>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.17</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.18</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -2432,8 +2432,14 @@ function fhModel(a,F,L){let sd=7+F[0]*3+F[1];const rn=()=>(sd=(sd*16807)%2147483
  for(const sx of[-1,1])a.push(bx(.1,.62,.1,'#5a3a22',sx*.26,.31,Hz),bx(.14,.06,.14,'#8e9196',sx*.26,.03,Hz),bx(.1,.62,.1,'#5a3a22',sx*.26,.31,Hz-.3));
  a.push(bx(.62,.06,.4,'#4e3220',0,.64,Hz-.15),P(PR,'#4a3226',0,.67,Hz-.15,.78,.17,.56),bx(.8,.02,.02,'#3e2818',0,.9,Hz-.15),bx(.3,.03,.12,'#7a5434',-.18,.16,Hz-.15),bx(.03,.14,.1,'#5a3a22',-.3,.07,Hz-.15));
  // geschwungener Kiesweg zum Wegkreuz
- for(let t=0;t<=1.001;t+=.05){const z=Hz-.2-(Hz-.2-zc-.2)*t,x=Math.sin(t*Math.PI)*.12;a.push(bx(.26,.012,.11,'#9a8f78',x,.026,z,0,Math.cos(t*Math.PI)*.25,0));if(rn()<.7)a.push(bx(.03+rn()*.03,.01,.03,rn()<.5?'#b3a88f':'#857c68',x+(rn()-.5)*.18,.034,z+(rn()-.5)*.08,0,rn()*3,0))}
- a.push(bx(.5,.012,.5,'#9a8f78',0,.026,zc));
+ {const N=24,pt=t=>[Math.sin(t*Math.PI)*.12,Hz+.02-(Hz+.02-zc-.2)*t],L=[],R=[],W=t=>.13-.02*Math.sin(t*Math.PI);for(let k=0;k<=N;k++){const t=k/N,[x,z]=pt(t),[x2,z2]=pt(Math.min(1,t+.01)),[x1,z1]=pt(Math.max(0,t-.01)),dx=x2-x1,dz=z2-z1,l=Math.hypot(dx,dz)||1,nx=-dz/l,nz=dx/l,w=W(t);L.push([x+nx*w,z+nz*w]);R.push([x-nx*w,z-nz*w])}
+  const mk=(pts,y,col)=>{const sh=new TH.Shape();sh.moveTo(pts[0][0],-pts[0][1]);for(const q of pts.slice(1))sh.lineTo(q[0],-q[1]);const g=new TH.ShapeGeometry(sh);g.rotateX(-Math.PI/2);g.translate(0,y,0);a.push(P(g,col,0,0,0))};
+  const ring=(cx,cz,r,y,col)=>{const g=new TH.CircleGeometry(r,20);g.rotateX(-Math.PI/2);a.push(P(g,col,cx,y,cz))};
+  const ed=(f)=>[...L.map(q=>q),...R.slice().reverse()].map(f);
+  mk(ed(q=>q),.024,'#6f6553');
+  {const Lw=[],Rw=[];for(let k=0;k<=N;k++){const lx=L[k],rx=R[k],cx=(lx[0]+rx[0])/2,cz=(lx[1]+rx[1])/2;Lw.push([cx+(lx[0]-cx)*.82,cz+(lx[1]-cz)*.82]);Rw.push([cx+(rx[0]-cx)*.82,cz+(rx[1]-cz)*.82])}mk([...Lw,...Rw.reverse()],.027,'#8f8570')}
+  ring(0,zc,.27,.024,'#6f6553');ring(0,zc,.235,.027,'#8f8570');
+}
  // Wegkreuz
  a.push(bx(.2,.08,.2,'#8e9196',0,.07,zc),bx(.14,.06,.14,'#9b9a92',0,.14,zc),bx(.06,.7,.06,'#6b4a2c',0,.5,zc),bx(.34,.06,.06,'#6b4a2c',0,.68,zc),P(PR,'#4e3220',0,.86,zc,.16,.07,.12),bx(.03,.1,.02,'#c9a227',0,.62,zc+.035),P(sph(.035,6,4),'#d9443b',-.07,.2,zc+.08),P(sph(.03,6,4),'#f2e6c8',.07,.2,zc+.08));
  // alte Linde über die Mauer, Eiben, Bank, Totenleuchte
@@ -2910,12 +2916,26 @@ function updAnimals(t,dt){const nf=nightF();
 
 /* ---------- Gebäude verwalten ---------- */
 const bG=new TH.Group();scene.add(bG);const bm=new Map();window.__bm=bm;
-const graveMound=(fc)=>[P(sph(.1,8,5,0,Math.PI/2),'#5a4632',0,.0,.13,.8,.35,1.35),bx(.15,.015,.24,'#6a7a3a',0,.035,.13),P(sph(.022,5,4),fc,.03,.05,.1),P(sph(.02,5,4),fc,-.035,.05,.17),P(sph(.018,5,4),'#f2e6c8',.0,.05,.22)];
+const grvE=(w,d,c)=>{const z0=.05,cz=z0+d/2,a=[bx(w,.03,.025,c,0,.02,z0),bx(w,.03,.025,c,0,.02,z0+d),bx(.025,.03,d,c,-w/2,.02,cz),bx(.025,.03,d,c,w/2,.02,cz)];return a},
+ grvB=(w,d,ivy,fl)=>{const cz=.05+d/2,a=[bx(w-.03,.022,d-.03,ivy?'#3d5f30':'#4e3d2c',0,.024,cz)];if(ivy)for(let k=0;k<5;k++)a.push(P(sph(.022,5,3),k%2?'#4a7038':'#365a2c',((k*37)%7-3)/3*(w*.32),.036,.05+d*(.18+k*.16)));(fl||[]).forEach((c,k)=>a.push(P(sph(.02,5,4),c,((k*53)%5-2)/2*(w*.3),.045,.07+d*(.25+.22*(k%3)))));return a},
+ grvM=(w,d)=>[P(sph(.1,9,5,0,Math.PI/2),'#5e4a34',0,.012,.05+d/2,w/.2,.32,d/.2),P(sph(.1,7,4,0,Math.PI/2),'#4f6e34',0,.02,.05+d/2,w/.2*.85,.34,d/.2*.8)],
+ grvL=(x,z)=>[P(cyl(.018,.02,.04,7),'#b0302a',x,.04,z),P(cyl(.021,.021,.008,7),'#3a3530',x,.064,z)];
 const graveGeos=[
- merge([...graveMound('#d9443b'),bx(.15,.2,.05,'#a6acb1',0,.1,0),P(sph(.075,8,4,0,Math.PI/2),'#a6acb1',0,.2,0,1,.5,.33)]),
- merge([...graveMound('#e8a92c'),bx(.035,.3,.035,'#6b4a2c',0,.15,0),bx(.16,.035,.035,'#6b4a2c',0,.22,0),P(PR,'#4e3220',0,.3,0,.07,.04,.06)]),
- merge([...graveMound('#9a6fc0'),bx(.04,.26,.04,'#9b9a92',0,.13,0),bx(.15,.04,.04,'#9b9a92',0,.19,0)]),
- merge([...graveMound('#d9443b'),bx(.16,.14,.06,'#8a8d86',0,.07,0),bx(.12,.04,.05,'#7f8489',0,.16,0)])];
+ // 0 Erdhügel mit Holzkreuz
+ merge([...grvM(.18,.26),bx(.03,.3,.03,'#6b4a2c',0,.15,.03),bx(.16,.03,.03,'#6b4a2c',0,.22,.03),bx(.05,.012,.035,'#4e3220',0,.3,.03),P(sph(.02,5,4),'#d9443b',.04,.06,.2),P(sph(.02,5,4),'#f2e6c8',-.04,.06,.26)]),
+ // 1 Rundbogen-Grabstein, Einfassung, Efeu
+ merge([...grvE(.2,.28,'#9a9c98'),...grvB(.2,.28,1,['#d9443b','#f2e6c8']),bx(.16,.17,.045,'#a3a59f',0,.1,.02),P(cyl(.08,.08,.045,12),'#a3a59f',0,.185,.02,1,1,1,Math.PI/2,0,0),bx(.18,.03,.06,'#8a8d86',0,.015,.02),bx(.08,.006,.004,'#6c6f6a',0,.17,.045)]),
+ // 2 Steinkreuz, Einfassung, Blumenbeet
+ merge([...grvE(.2,.28,'#8f918b'),...grvB(.2,.28,0,['#e8a92c','#c94a9a','#f2e6c8','#e8a92c']),bx(.1,.05,.06,'#8a8d86',0,.025,.02),bx(.04,.28,.04,'#9b9d97',0,.17,.02),bx(.16,.04,.04,'#9b9d97',0,.24,.02)]),
+ // 3 liegende Grabplatte mit Grablicht
+ merge([...grvE(.2,.28,'#8a8d86'),bx(.16,.03,.24,'#8e908a',0,.045,.19,.12,0,0),bx(.012,.004,.08,'#6c6f6a',0,.068,.16,.12,0,0),bx(.05,.004,.012,'#6c6f6a',0,.07,.13,.12,0,0),...grvL(.07,.06)]),
+ // 4 schmiedeeisernes Kreuz, Erdhügel, Grablicht
+ merge([...grvM(.18,.26),bx(.02,.3,.02,'#2e2b2a',0,.15,.03),bx(.14,.02,.02,'#2e2b2a',0,.22,.03),P(new TH.TorusGeometry(.035,.006,4,10),'#2e2b2a',0,.22,.03),P(sph(.012,5,4),'#c9a227',0,.3,.03),...grvL(-.05,.08),P(sph(.02,5,4),'#9a6fc0',.04,.06,.22)]),
+ // 5 Familiengrab, breit, Giebelstein
+ merge([...grvE(.27,.3,'#9a9c98'),...grvB(.27,.3,1,['#d9443b','#f2e6c8','#e8a92c']),bx(.24,.2,.05,'#9fa19b',0,.1,.02),P(PR,'#9fa19b',0,.2,.02,.26,.06,.05),bx(.26,.03,.07,'#8a8d86',0,.015,.02),bx(.14,.006,.004,'#6c6f6a',0,.14,.046),bx(.1,.006,.004,'#6c6f6a',0,.11,.046)]),
+ // 6 Kindergrab, kleines weißes Kreuz
+ merge([...grvM(.12,.17),bx(.022,.19,.022,'#f2ead8',0,.095,.04),bx(.1,.022,.022,'#f2ead8',0,.14,.04),P(sph(.018,5,4),'#f2a0b8',.025,.05,.15),P(sph(.016,5,4),'#f2e6c8',-.025,.05,.18)])];
+
 
 const FENCE={latte:(L,c)=>{const a=[bx(1,.03,.02,'#e9dfc8',0,.12,0),bx(1,.03,.02,'#e9dfc8',0,.25,0)];for(let k=0;k<6;k++)a.push(bx(.05,.34,.02,'#f2ead8',-.42+k*.168,.17,0));return a},
  zaun:(L,c)=>[bx(.06,.36,.06,'#6b4e30',-.47,.18,0),bx(.06,.36,.06,'#6b4e30',.47,.18,0),bx(1,.04,.035,'#8a6a44',0,.14,0,0,0,.03),bx(1,.04,.035,'#8a6a44',0,.28,0,0,0,-.03)],
@@ -2996,7 +3016,7 @@ function plotGeo(b,anl){const dtt=doorT(b),r=rngF(b.x*7919+b.y*104729+b.type.len
  return parts.length?merge(parts):null}
 function plots(){PLOTD=false;for(const[b,m]of bm){if(m.plot){bG.remove(m.plot);m.plot.geometry.dispose();for(const q of m.pa||[])q.o.traverse(o=>{if(o.isMesh&&o.geometry)o.geometry.dispose()});m.plot=null;m.pa=null}if(!b.built||b.dead||!(b.tw?0:ysOf(b.type)))continue;const anl=[],g=plotGeo(b,anl);if(!g)continue;const pm=mesh(g,vc,true,.01);pm.position.set(bcx(b),hAt(bcx(b),bcy(b)),bcy(b));pm.raycast=()=>{};bG.add(pm);m.plot=pm;
  m.pa=anl.map(q=>{const A=ANI[q.key],o=new TH.Group(),pv=new TH.Group(),mm=q.key==='fahne'?mkFlag(.36,.22,['#d9443b','#4f7fb8','#e2b23a'][rngF(q.sd)()*3|0],'#f2e6c8'):mesh(merge(A.p(rngF(q.sd))),vc,true,.008);if(q.key==='fahne')mm.position.x=.02;mm.raycast=()=>{};o.position.set(q.x,q.y,q.z);o.rotation.y=-q.ry;pv.position.set(...A.pv);pv.add(mm);o.add(pv);pm.add(o);return{o,pv,A,ph:(q.sd%97)/15}});if(m.pg==null)m.pg=b.bt!=null&&G.time-b.bt<60?0:1;if(m.pg<1)pm.scale.set(1,.02+.98*(1-Math.pow(1-m.pg,3)),1)}}
-function graves(b){const m=bm.get(b);if(!m)return;if(!m.gr){m.gr=new TH.Group();m.g.add(m.gr)}m.gr.clear();const GP=fhPos(fpOf(b),b.lvl||1);for(let k=0;k<Math.min(b.graves||0,GP.length);k++){const h=(k*7+b.ix*3)%4,g=mesh(graveGeos[h],vc,true,.01);g.position.set(GP[k][0]+((k*37)%7-3)*.006,.02,GP[k][1]-.06);g.rotation.y=((k*53)%9-4)*.012;m.gr.add(g)}}
+function graves(b){const m=bm.get(b);if(!m)return;if(!m.gr){m.gr=new TH.Group();m.g.add(m.gr)}m.gr.clear();const GP=fhPos(fpOf(b),b.lvl||1);for(let k=0;k<Math.min(b.graves||0,GP.length);k++){const h=(k*5+b.ix*3+(k>>2))%graveGeos.length,g=mesh(graveGeos[h],vc,true,.01);g.position.set(GP[k][0]+((k*37)%7-3)*.006,.02,GP[k][1]-.06);g.rotation.y=((k*53)%9-4)*.012;m.gr.add(g)}}
 function rebuild(b){const m=bm.get(b);if(!m)return;if(b.type==='schaefer'||b.type==='schweine')setTimeout(syncAnimals,0);if(b._demo){demoStart(m.g,m.y,b._demo[0],b._demo[1]);b._demo=null}else bG.remove(m.g);if(m.boats)for(const bt of m.boats)bG.remove(bt);if(m.plot)bG.remove(m.plot);PLOTD=true;if(m.ss)bG.remove(m.ss);if(m.sc)bG.remove(m.sc,m.pile);if(m.usc)bG.remove(m.usc);bm.delete(b);addB(b);if(b.graves)graves(b)}
 function addB(b){M5=FIVE(b)?lvS(b):0;const m=model(b.type,b.lvl??1,bigF(fpOf(b)),(b.x*7919+b.y*104729)%99991+1,b.tw?fpOf(b)[0]:0,fpOf(b),b.ec||0);let y=hAt(bcx(b),bcy(b));if(b.type==='friedhof'){const F=fpOf(b);for(let dz=-.45;dz<=.451;dz+=.15)for(let dx=-.45;dx<=.451;dx+=.15)y=Math.max(y,hAt(bcx(b)+dx*F[0],bcy(b)+dz*F[1]))}M5=0;m.g.position.set(bcx(b),y,bcy(b));if(b.type==='badestelle'||isTB(b))V.terrDirty=true;if(b.type==='bootssteg'||b.type==='badestelle'){const jp=jettyParts(b,y);if(jp.length)m.g.add(mesh(merge(jp)))}if(m.anim&&m.anim.boat){m.boats=['boat','boat1','boat2'].map(k=>m.anim[k]).filter(Boolean);for(const bt of m.boats){m.g.remove(bt);bG.add(bt);bt.visible=false;bt.position.set(0,-.12,0);noShadow(bt,.2,.42)}m.bsA=[]}m.g.rotation.y=RTH[b.r|0];m.st.userData.b=b;bG.add(m.g);m.y=y;
  if(!b.built){m.sc=mesh(scaffoldGeo);m.sc.position.copy(m.g.position);m.sc.rotation.y=RTH[b.r|0];bG.add(m.sc);m.pile=new TH.Group();{const[a,c]=rxz(b.r|0,.75,.95);m.pile.position.set(bcx(b)+a,y,bcy(b)+c)}bG.add(m.pile);
