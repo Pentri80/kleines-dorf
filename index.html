@@ -267,7 +267,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="rgd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.08)"></div>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.12</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.13</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -2211,7 +2211,7 @@ function gRoofX(a,x0,x1,zc,d,y,rh,col,wall,ov=.09){const ey=y-ov*rh/(d/2),z0=zc-
 function gRoofZ(a,z0,z1,xc,w,y,rh,col,wall,ov=.09){const ey=y-ov*rh/(w/2),x0=xc-w/2-ov,x1=xc+w/2+ov,dk=new TH.Color(col).multiplyScalar(.62).getStyle();roofPlane(a,[x1,ey,z0-ov],[x1,ey,z1+ov],[xc,y+rh,z1+ov],[xc,y+rh,z0-ov],col);roofPlane(a,[x0,ey,z0-ov],[x0,ey,z1+ov],[xc,y+rh,z1+ov],[xc,y+rh,z0-ov],col);
  for(const[z,sz]of[[z1,1],[z0,-1]])quad3(a,[[xc-w/2,y,z],[xc+w/2,y,z],[xc,y+rh,z],[xc,y+rh,z]],wall,[0,0,sz]);a.push(bx(.07,.05,z1-z0+2*ov,dk,xc,y+rh+.015,(z0+z1)/2))}
 function farmHof(kind,L){const a=[],wins=[],sch=kind==='schaefer',y0=.07,two=L>=3,FL=['#d84a5a','#e8a03a','#c94a9a','#e8d24a','#fff'];
- const wall=sch?'#ece0c4':'#efe4cc',roof=sch?'#6e5a40':'#c9a35a',sh=sh0=>sh0,SH=sch?'#3f5f7a':'#4f6b3a',egH=.5,ogH=.46,hT=y0+egH+(two?ogH:0);
+ const wall=sch?'#ece0c4':'#efe4cc',roof=(M5||0)>=3?'#a8452e':(M5||0)===2?'#6e5a40':(M5||0)===1?'#c9a35a':sch?'#6e5a40':'#c9a35a',sh=sh0=>sh0,SH=sch?'#3f5f7a':'#4f6b3a',egH=.5,ogH=.46,hT=y0+egH+(two?ogH:0);
  // Wohnhaus hinten
  const hx0=-.55,hx1=1.4,hcx=(hx0+hx1)/2,hw=hx1-hx0,hz=-.92,hd=.86,hf=hz+hd/2;
  a.push(bx(hw+.05,.12,hd+.05,'#8d8579',hcx,.03,hz),bx(hw,egH,hd,two?'#d9cdb4':wall,hcx,y0+egH/2,hz));if(two){a.push(bx(hw+.04,ogH,hd+.04,wall,hcx,y0+egH+ogH/2,hz));const t=[];lgFrame(t,hw+.04,hd+.04,y0+egH,ogH);a.push(...offP(t,hcx,hz))}else{const t=[];lgFrame(t,hw,hd,y0+.02,egH-.02);a.push(...offP(t,hcx,hz))}
