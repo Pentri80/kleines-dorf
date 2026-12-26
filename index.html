@@ -267,7 +267,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="rgd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.08)"></div>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.52</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.53</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -3370,9 +3370,9 @@ function showWall(){if(!RD)return;$('dock').style.display='none';const p=$('plac
  $('rOk').onclick=()=>onOk&&onOk();const un=$('rUn');if(un)un.onclick=()=>{RD.strokes.pop();rdPrev()};$('rNo').onclick=endRoad}
 function gateTap(px,py){const p=V.ground(px,py);if(!p)return;const x0=Math.floor(p.x),z0=Math.floor(p.z);let best=-1,bd=9;for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const x=x0+dx,z=z0+dz;if(x<0||z<0||x>=W||z>=H)continue;const i=z*W+x;if(!wAny(i))continue;const d=Math.hypot(x+.5-p.x,z+.5-p.z)+(pave[i]||GQ[i]?.35:0);if(d<bd){bd=d;best=i}}
  if(best<0){toast('Tipp direkt auf die Mauer, wo das Tor hin soll');return}const i=best,L2=wl[i]||wq[i];
- if(pave[i]||GQ[i]){pave[i]=0;proad[i]=0;GQ[i]=0;RD.gp=null;WLD=true;PLD=true;V.terrDirty=true;toast(`${TGN[L2]} entfernt – hier wird wieder ${WN[L2]} gebaut`);showWall();return}
+ if(pave[i]||GQ[i]){const gb=G.st.gb||[],k=gb.indexOf(i);if(GQ[i]&&k>=0){if(!wl[i])wl[i]=wq[i];gb.splice(k,1);wqN=wqCount()}pave[i]=0;proad[i]=0;GQ[i]=0;RD.gp=null;WLD=true;PLD=true;V.terrDirty=true;toast(`${TGN[L2]} entfernt – hier wird wieder ${WN[L2]} gebaut`);showWall();return}
  if(!gateOk(i)){toast('Hier geht kein Tor – nur in einem geraden Mauerstück, nicht an Ecken oder Abzweigungen');return}
- const cost=wl[i]?{...WG[wl[i]]}:{};if(!canPay(cost)){RD.gp=i;WLD=true;PLD=true;toast(`Für das ${TGN[L2]} fehlt noch Material: ${Object.entries(cost).map(([g,n])=>`${n} ${gN(g)}`).join(', ')}`);showWall();return}
+ const cost=wl[i]?{...WG[wl[i]]}:{};if(!canPay(cost)){wq[i]=wl[i];wl[i]=0;GQ[i]=1;(G.st.gb=G.st.gb||[]).push(i);wqN=wqCount();RD.gp=null;WLD=true;PLD=true;V.terrDirty=true;chron(`${TGN[L2]} geplant`,i);toast(`${TGN[L2]} als Baustelle markiert – die Bauarbeiter bauen es, sobald ${Object.entries(cost).map(([g,n])=>`${n} ${gN(g)}`).join(', ')} im Lager sind`);showWall();return}
  for(const[g,n]of Object.entries(cost)){G.stock[g]-=n;flow(g,'c',n)}pave[i]=1;proad[i]=1;if(!wl[i])GQ[i]=1;chron(`${TGN[L2]} ${wl[i]?'gebaut':'geplant'}`,i);RD.gp=null;WLD=true;PLD=true;V.terrDirty=true;toast(wl[i]?`${TGN[L2]} gebaut – hier kommen alle wieder durch`:`${TGN[L2]} geplant – die Bauarbeiter bauen es mit dem Zaun`);showWall()}
 
 function endRoad(){if(RD&&RD.gate)WLD=true;RD=null;PLD=true;$('place').style.display='none';$('dock').style.display='';placePanels()}
