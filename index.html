@@ -267,7 +267,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="rgd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.08)"></div>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.55</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.56</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -469,10 +469,11 @@ function fenceRebuild(){fenceE.fill(0);FEDGE.clear();if(!G||!G.b)return;
     if(j>=0&&yard[j]){const o=G.b[yard[j]-1];if(fenced(o)&&o.ix<b.ix)continue}
     E.push([i,k,j]);if(j>=0&&!yard[j]&&pass(j)&&!door[j])cand.push([i,k,j])}}
   {const j=frontT(b),kd=KD[b.r|0];if(j>=0&&dt>=0&&!own(j)&&!(yard[j]&&fenced(G.b[yard[j]-1]))){E.push([dt,kd,j]);if(pass(j)&&!yard[j]&&!door[j])cand.push([dt,kd,j])}}
+  if(!cand.length){for(const e of E){const j=e[2];if(j>=0&&pass(j)&&!door[j]&&!occ[j])cand.push(e)}}
   if(cand.length){const L=G.b.find(x=>!x.dead&&x.type==='lager'),tx=L?bcx(L)+.5:W/2,ty=L?L.y+3.5:H/2,dx0=frontT(b)%W+.5,dy0=(frontT(b)/W|0)+.5,
     sc=([,,j])=>{const x=j%W+.5,y=(j/W|0)+.5;return Math.hypot(x-tx,y-ty)+.6*Math.hypot(x-dx0,y-dy0)-(wear[j]>=100?6:0)},key=e=>e[0]*4+e[1];
    let best=cand[0];for(const c of cand)if(sc(c)<sc(best))best=c;const old=GATE.get(b.ix),oc=cand.find(c=>key(c)===old);if(oc&&sc(oc)<=sc(best)+1.5)best=oc;
-   GATE.set(b.ix,key(best));const gi=E.findIndex(e=>e[0]===best[0]&&e[1]===best[1]);if(gi>=0)E.splice(gi,1)}
+   GATE.set(b.ix,key(best));const gi=E.findIndex(e=>e[0]===best[0]&&e[1]===best[1]);if(gi>=0)E.splice(gi,1);{const j=best[2],o=j>=0&&yard[j]?G.b[yard[j]-1]:null,E2=o&&FEDGE.get(o.ix);if(E2){const ok=FDIR.findIndex(f=>f[0]===-FDIR[best[1]][0]&&f[1]===-FDIR[best[1]][1]),k2=E2.findIndex(e=>e[0]===j&&e[1]===ok);if(k2>=0)E2.splice(k2,1)}}}
   FEDGE.set(b.ix,E)}
  for(const E of FEDGE.values())for(const[i,k,j]of E){fenceE[i]|=FDIR[k][2];if(j>=0)fenceE[j]|=FDIR[k][3]}}
 const WATERB={bootssteg:1,badestelle:1,angelplatz:1};
@@ -597,7 +598,7 @@ function* cartDeliver(s,b){{let g0=null,m=0;for(const g in b.out){const av=(b.ou
 function* selfDeliver(s,b,g){let av=(b.out[g]||0)-(b.outR[g]||0)-shopKeep(b,g);if(av<=0){const[dx,dy]=doorPx(b),near=G.s.some(c=>c!==s&&c.task&&c.task.k==='c'&&c.task.from===b&&c.task.g===g&&!c.carry&&Math.hypot(c.x-dx,c.y-dy)<T*2.5);av=near?0:(b.out[g]||0)-shopKeep(b,g);if(av<=0){b.note='';s.act='übergibt dem Träger';return false}}const cart=(b.lvl||1)>=2||xpOf(s,s.job)>=.6,mx=cart?6:3,ld=n=>{if(cart)s.cart={[g]:n};else{s.carry=g;s.cn=n}},un=()=>{s.carry=null;s.cart=null},how=cart?'mit dem Handwagen':'selbst';
  {const cd=chainDest(g,b);if(cd){const n=Math.min(mx,av,cart?cd.nd+2:cd.nd);b.note='';b.out[g]-=n;cd.b.inb[g]=(cd.b.inb[g]||0)+n;ld(n);s.act=`bringt ${n>1?n+'× ':''}${gN(g)} ${how} ${zum(cd.b)}`;yield* enter(s,cd.b);cd.b.inb[g]=Math.max(0,(cd.b.inb[g]||0)-n);if(!cd.b.dead)putIn(cd.b,g,n);else G.stock[g]+=n;un();return true}}
  const n=Math.min(mx,av);b.note='';b.out[g]-=n;ld(n);s.act=`bringt ${n>1?n+'× ':''}${gN(g)} ${how} ins Lager`;yield* enter(s,nearSt(s.x,s.y));G.stock[g]+=n;un();return true}
-function* gather(s,b,i,t,anim,good,after,acts,face){rsv(s,i);s.act=acts[0];const ok=yield* walkTile(s,i);if(!ok){unrsv(s,i);return false}
+function* gather(s,b,i,t,anim,good,after,acts,face){rsv(s,i);s.act=acts[0];const ok=yield* walkTile(s,i);if(!ok){unrsv(s,i);(G.unr=G.unr||{})[i]=G.time+DAY;s.act='findet keinen Weg dorthin';b.note='Kein Weg zum Ziel – fehlt ein Tor im Zaun oder in der Mauer?';yield* wait(s,3);return false}
  [s.tx,s.ty]=face!=null?ctr(face):ctr(i);s.act=acts[1];
  yield* wait(s,t*hs(s),anim);s.tx=null;unrsv(s,i);const got=after(i);if(got)s.carry=good;s.act=acts[2];
  yield* enter(s,b);if(s.carry&&!b.dead){b.out[good]=(b.out[good]||0)+1;flow(good,'p',1);s.carry=null}s.act='ruht kurz aus';yield* wait(s,1.2);return true}
@@ -630,7 +631,7 @@ const JOBS={
   if((b.warm||0)>G.time){s.act=['füllt heißes Wasser in die Zuber','schrubbt einen Badegast','schneidet Haare und Bärte'][Math.random()*3|0];yield* wait(s,6);return true}
   b.note='Wartet auf Holz und Wasser';s.act='wartet auf Holz und Wasser';yield* wait(s,4);return false},
  *holz(s,b){yield* enter(s,b);if((b.out.Holz||0)>=3)return yield* selfDeliver(s,b,'Holz');
-  const ic=nearest(b,tilesNear(b,44,i=>clr[i]&&tree[i]>0&&!resv[i])),i=ic>=0?ic:nearest(b,tilesNear(b,26,i=>tree[i]>=1&&!resv[i]));if(i<0){b.note='Keine großen Bäume mehr – Förster bauen';s.act='findet keinen Baum';return false}
+  const un=i=>G.unr&&G.unr[i]>G.time,ic=nearest(b,tilesNear(b,44,i=>clr[i]&&tree[i]>0&&!resv[i]&&!un(i))),i=ic>=0?ic:nearest(b,tilesNear(b,26,i=>tree[i]>=1&&!resv[i]&&!un(i)));if(i<0){b.note='Keine großen Bäume mehr – Förster bauen';s.act='findet keinen Baum';return false}
   b.note='';return yield* gather(s,b,i,5,'chop','Holz',i=>{if(tree[i]>0){const big=tree[i]>=1;tree[i]=0;clr[i]=0;PLD=true;V.fall(i);return big}clr[i]=0;return false},ic>=0?['geht zur Rodung','rodet für '+(rplan[i]?'die Straße':'die Mauer'),'trägt den Stamm heim']:['geht zum Baum','fällt einen Baum','trägt den Stamm heim'])},
  *foerster(s,b){yield* enter(s,b);const nbT=j=>{const x=j%W,y=j/W|0;let n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<W&&yy<H&&tree[yy*W+xx]>0)n++}return n},okP=j=>freeT(j)&&nbT(j)<=4&&hR(j,21)<.72;let l=tilesNear(b,11,okP);if(!l.length){b.note='';s.act=rnd(['pflegt den Wald – er ist schon dicht','schneidet junge Bäume frei','sammelt Bruchholz im Wald']);yield* wait(s,8);return true}b.note='';
   let i=l[Math.random()*l.length|0];
