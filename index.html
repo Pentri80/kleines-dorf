@@ -267,7 +267,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="rgd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.08)"></div>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.54</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.55</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -3209,7 +3209,7 @@ return{model,iconB,setSigns:on=>{for(const m of bm.values())if(m.sign)m.sign.vis
 /* =================== BEDIENUNG =================== */
 const ptr=new Map();let drag=false,pinch=null;const cv=V.R.domElement,C=V.cam;
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-let lpT=null;cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);clearTimeout(lpT);if(!G.place&&!RD){const px=e.clientX,py=e.clientY;lpT=setTimeout(()=>{if(ptr.size!==1||drag)return;const h=V.pick(px,py);const b=h&&h.b;if(b&&!b.dead&&!(b.type==='lager'&&(b.lvl??1)<1)){lpLock=true;if(navigator.vibrate)navigator.vibrate(30);V.chips(bcx(b),1,bcy(b),'#e2b664',10);startMove(b)}},550)}ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,rot:e.pointerType==='mouse'&&(e.button===2||e.button===1||e.shiftKey)});
+let lpT=null;cv.addEventListener('pointerdown',e=>{if(e.isPrimary&&ptr.size){ptr.clear();pinch=null;lpLock=false;drag=false}try{cv.setPointerCapture(e.pointerId)}catch(_){};clearTimeout(lpT);if(!G.place&&!RD){const px=e.clientX,py=e.clientY;lpT=setTimeout(()=>{if(ptr.size!==1||drag)return;const h=V.pick(px,py);const b=h&&h.b;if(b&&!b.dead&&!(b.type==='lager'&&(b.lvl??1)<1)){lpLock=true;if(navigator.vibrate)navigator.vibrate(30);V.chips(bcx(b),1,bcy(b),'#e2b664',10);startMove(b)}},550)}ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,rot:e.pointerType==='mouse'&&(e.button===2||e.button===1||e.shiftKey)});
  if(ptr.size===2){const[a,b]=[...ptr.values()];pinch={s0:[a.x,a.y,b.x,b.y],d:Math.hypot(a.x-b.x,a.y-b.y),dist:C.d,ang:Math.atan2(b.y-a.y,b.x-a.x),yaw:C.yawT,my:(a.y+b.y)/2,mx:(a.x+b.x)/2,pit:C.pitch,mode:null};drag=true}else if(ptr.size===1)drag=false;if(RD&&!RD.gate){if(ptr.size===1&&!ptr.get(e.pointerId).rot){RD.cur=[];rdAdd(e.clientX,e.clientY)}else if(RD.cur){RD.cur=null;rdPrev()}}});
 cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;if(RD&&RD.cur&&ptr.size===1){rdAdd(e.clientX,e.clientY);return}
  if(ptr.size===2&&pinch){const[a,b]=[...ptr.values()],dd=Math.hypot(a.x-b.x,a.y-b.y),lr=Math.abs(Math.log(dd/Math.max(10,pinch.d))),my=(a.y+b.y)/2-pinch.my,mx=(a.x+b.x)/2-pinch.mx;
@@ -3223,7 +3223,7 @@ function aimC(){const ip=$('info'),dk=$('dock')?.getBoundingClientRect();let t=(
 const _aV=new THREE.Vector3();function camGo(x,z){V.cam.tx=x;V.cam.tz=z;V.aimP={x,z,t:1.2}}function aimTo(x,z,f){if(!V||!V.camera)return;const[cx,cy]=aimC();_aV.set(x,.4,z).project(V.camera);const sx=(_aV.x+1)/2*innerWidth,sy=(1-_aV.y)/2*innerHeight;if(!isFinite(sx)||!isFinite(sy))return;panBy((cx-sx)*f*2.2,(cy-sy)*f*2.2)}
 function panBy(dx,dy){const k=kPx(),cy=Math.cos(C.yaw),sy=Math.sin(C.yaw);C.tx-=(dx*cy+dy*sy)*k;C.tz-=(-dx*sy+dy*cy)*k}
 let lpLock=false;const up=e=>{clearTimeout(lpT);if(RD&&RD.cur&&ptr.has(e.pointerId)){ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;rdEnd();return}if(lpLock&&ptr.size<=1){ptr.delete(e.pointerId);lpLock=false;return}const p=ptr.get(e.pointerId);ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(p&&!drag&&ptr.size===0&&e.type==='pointerup')tap(e.clientX,e.clientY)};
-cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('lostpointercapture',e=>{if(ptr.has(e.pointerId))up(Object.assign({},{pointerId:e.pointerId,type:'pointercancel',clientX:e.clientX,clientY:e.clientY}))});
 cv.addEventListener('wheel',e=>{e.preventDefault();C.d*=Math.exp(e.deltaY*.0012)},{passive:false});
 
 function tap(px,py){if(G.jamShow){G.jamShow=null;V.jamDirty=true}if(RD&&RD.gate){gateTap(px,py);return}{const ak=V.pickArr(px,py);if(ak>=0){const[dx,dy]=MVDG[ak];if(G.upPrev)upShift(dx,dy);else if(G.place&&G.ghost)gShiftD(dx,dy);return}}const h=V.pick(px,py);
