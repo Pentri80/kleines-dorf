@@ -267,7 +267,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="rgd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.08)"></div>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.56</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.57</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -584,7 +584,7 @@ function resStat(b){const R=RSRC[b.type];if(!R||!b.built||b.dead||relocOf(b))ret
  else if(R.lo&&near<R.lo&&!fo)o={lv:'warn',t:`In der Nähe nur noch wenig ${R.e} (etwa ${near}) – bald aufgebraucht. Reiches Vorkommen${where}.${b.type==='holz'?' Ein Förster pflanzt nach.':''}`};
  else o={lv:'ok',t:`${R.n[0].toUpperCase()+R.n.slice(1)} in der Nähe${R.lo?` · etwa ${near} ${R.e} im Umkreis von 10 Feldern`:''}${b.type==='holz'&&fo?' · Förster pflanzt nach':''}.`};
  b.rsC={lv:o.lv,txt:o.t,best,t:G.time};return b.rsC}
-function nearest(b,l){let bi=-1,bd=1e9;for(const i of l){const d=Math.hypot(i%W+.5-bcx(b),(i/W|0)+.5-bcy(b));if(d<bd){bd=d;bi=i}}return bi}
+function nearest(b,l){let bi=-1,bd=1e9;for(const i of l){if(G.unr&&G.unr[i]>G.time)continue;const d=Math.hypot(i%W+.5-bcx(b),(i/W|0)+.5-bcy(b));if(d<bd){bd=d;bi=i}}return bi}
 const freeT=i=>!isMt(i)&&!water[i]&&!occ[i]&&!pas[i]&&!wl[i]&&!wq[i]&&!clr[i]&&!rplan[i]&&!door[i]&&!yard[i]&&tree[i]===0&&!rock[i]&&!ore[i]&&field[i]<0&&!resv[i]&&wear[i]<120;
 const waterNb=i=>{const x=i%W,y=i/W|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx>=0&&ny>=0&&nx<W&&ny<H&&water[ny*W+nx])return ny*W+nx}return -1};
 const shore=i=>!water[i]&&!occ[i]&&waterNb(i)>=0;
@@ -599,7 +599,7 @@ function* selfDeliver(s,b,g){let av=(b.out[g]||0)-(b.outR[g]||0)-shopKeep(b,g);i
  {const cd=chainDest(g,b);if(cd){const n=Math.min(mx,av,cart?cd.nd+2:cd.nd);b.note='';b.out[g]-=n;cd.b.inb[g]=(cd.b.inb[g]||0)+n;ld(n);s.act=`bringt ${n>1?n+'× ':''}${gN(g)} ${how} ${zum(cd.b)}`;yield* enter(s,cd.b);cd.b.inb[g]=Math.max(0,(cd.b.inb[g]||0)-n);if(!cd.b.dead)putIn(cd.b,g,n);else G.stock[g]+=n;un();return true}}
  const n=Math.min(mx,av);b.note='';b.out[g]-=n;ld(n);s.act=`bringt ${n>1?n+'× ':''}${gN(g)} ${how} ins Lager`;yield* enter(s,nearSt(s.x,s.y));G.stock[g]+=n;un();return true}
 function* gather(s,b,i,t,anim,good,after,acts,face){rsv(s,i);s.act=acts[0];const ok=yield* walkTile(s,i);if(!ok){unrsv(s,i);(G.unr=G.unr||{})[i]=G.time+DAY;s.act='findet keinen Weg dorthin';b.note='Kein Weg zum Ziel – fehlt ein Tor im Zaun oder in der Mauer?';yield* wait(s,3);return false}
- [s.tx,s.ty]=face!=null?ctr(face):ctr(i);s.act=acts[1];
+ [s.tx,s.ty]=face!=null?ctr(face):ctr(i);s.act=acts[1];if(b.note&&b.note.startsWith('Kein Weg zum Ziel'))b.note='';
  yield* wait(s,t*hs(s),anim);s.tx=null;unrsv(s,i);const got=after(i);if(got)s.carry=good;s.act=acts[2];
  yield* enter(s,b);if(s.carry&&!b.dead){b.out[good]=(b.out[good]||0)+1;flow(good,'p',1);s.carry=null}s.act='ruht kurz aus';yield* wait(s,1.2);return true}
 const walkTile=(s,i)=>walkPx(s,(i%W+.5)*T+s.jx*.3,((i/W|0)+.5)*T+9);
@@ -713,7 +713,7 @@ const JOBS={
   s.act='kehrt heim und berichtet';yield* enter(s,b);yield* wait(s,4);return true},
  *markt(s,b){yield* enter(s,b);s.act=dayN()+1>=G.tradeD?'wartet auf den Händler':'ordnet die Marktstände';yield* wait(s,6);return true},
  *fischer(s,b){yield* enter(s,b);if((b.out.Fisch||0)>=3)return yield* selfDeliver(s,b,'Fisch');
-  const i=nearest(b,tilesNear(b,26,i=>shore(i)&&!resv[i]));if(i<0){b.note='Kein Ufer in der Gegend';s.act='findet kein Ufer';return false}
+  const i=nearest(b,tilesNear(b,26,i=>shore(i)&&!resv[i]&&(!yard[i]||yard[i]===b.ix+1)));if(i<0){b.note='Kein Ufer in der Gegend';s.act='findet kein Ufer';return false}
   b.note=season()===3?'Winter – Eisfischen, wenig Fang':'';return yield* gather(s,b,i,7,'fish','Fisch',()=>{const g=Math.random()<(season()===3?(G.time<YEAR?.6:.35):.8);if(g&&Math.random()<.5){b.out.Fisch=(b.out.Fisch||0)+1;flow('Fisch','p',1)}return g},['geht ans Ufer',season()===3?'hackt ein Eisloch und angelt':'angelt','bringt Fisch heim'],waterNb(i))},
  *bauer(s,b){yield* enter(s,b);if(season()===3&&!tilesNear(b,13,i=>field[i]===2&&(!fOwn[i]||fOwn[i]===b.ix+1)).length){if((b.out.Getreide||0)-(b.outR.Getreide||0)>0)return yield* selfDeliver(s,b,'Getreide');yield* offSeason(s,b,'Winter – die Felder ruhen');return true}if((b.out.Getreide||0)>=12)return yield* selfDeliver(s,b,'Getreide');const idle=function*(){if((b.out.Getreide||0)-(b.outR.Getreide||0)>0)return yield* selfDeliver(s,b,'Getreide');return false};
   const mine=i=>fOwn[i]===b.ix+1||fOwn[i]===0||G.b[fOwn[i]-1].dead;const ripe=tilesNear(b,13,i=>field[i]===2&&!resv[i]&&mine(i));
