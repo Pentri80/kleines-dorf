@@ -267,7 +267,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="rgd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.08)"></div>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.53</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.54</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -3428,7 +3428,7 @@ const jobCore=s=>{if(s.hb!=null&&G.b[s.hb])return`${hlpT(s,G.b[s.hb])} · ${B[G.
 const jobName=s=>s.age<15?(s.age<6?(s.f?'Mädchen':'Bub'):(s.f?'Schülerin':'Schüler')):jobCore(s);
 const bar=(x)=>`<span style="display:inline-block;width:54px;height:6px;border-radius:3px;background:rgba(255,255,255,.12);vertical-align:middle;margin:0 6px"><span style="display:block;height:100%;width:${Math.round(x*100)}%;border-radius:3px;background:var(--gold)"></span></span>`;
 const xpLine=(s,j)=>{const x=xpOf(s,j);return`${LVL(x)}${bar(x)}${Math.round(x*100)} %`};
-const STOR={lager:1,scheune:1};const navB=b=>G.b.filter(x=>!x.dead&&(x.type===b.type||STOR[b.type]&&STOR[x.type])).sort((a,c)=>(a.type==='lager'?-1:0)-(c.type==='lager'?-1:0)||a.ix-c.ix);
+const STOR={lager:1,scheune:1};const navB=b=>G.b.filter(x=>!x.dead&&!(x.reloc&&!x.built)&&(x.type===b.type||STOR[b.type]&&STOR[x.type])).sort((a,c)=>(a.type==='lager'?-1:0)-(c.type==='lager'?-1:0)||a.ix-c.ix);
 const navH=(n,i)=>`<div class="nav"><button class="btn" data-a="prv" aria-label="vorheriges">‹</button><small>${i+1}/${n}</small><button class="btn" data-a="nxt" aria-label="nächstes">›</button></div>`;
 function showInfo(){if(G.upPrev&&G.sel!==G.upPrev.b)upClear();const p=$('info'),b=G.sel,s=G.selS;let h='';
  if(s&&!G.s.includes(s)){G.selS=null;choose=null}
@@ -3447,7 +3447,7 @@ function showInfo(){if(G.upPrev&&G.sel!==G.upPrev.b)upClear();const p=$('info'),
    (xs.length?`<p class="sub" style="margin-top:8px">Erfahrung</p><div class="kv" style="flex-direction:column;gap:2px">${xs.map(([k,v])=>`<span>${JOBN[k][S.f?1:0]} <b>${LVL(v,S.f)}</b>${bar(v)}${Math.round(v*100)} %${k===j?' · aktuell':''}</span>`).join('')}</div>`:'')+
    (S.fixed?`<p class="sub">Fest zugewiesen – wird nicht automatisch umgesetzt.</p>`:'')+(S.pending?`<p class="sub">Wechselt nach der aktuellen Lieferung.</p>`:'')+(G.hungry?'<p class="note">Hat Hunger.</p>':'')+
    (S.fixed?`<div class="row"><button class="btn" data-a="unfix">Freigeben</button></div>`:'')}
- else if(b&&!b.dead){const d=B[b.type],nb=navB(b),TL=[];let dt=`<p class="sub">${b.type==='lager'&&b.lvl<1?'Zelte, Kisten und ein Karren – hier fängt alles an. Baue daraus ein richtiges Lagerhaus.':d.d}</p>`;h=`<div class="hd"><h3>${bName(b)}</h3>${nb.length>1?navH(nb.length,nb.indexOf(b)):''}</div>${b.built&&(B[b.type].w||HOME[b.type]||b.type==='scheune'||b.type==='lager'&&(b.lvl??1)>=1)?`<div style="margin:-4px 0 6px"><span class="lvb" style="margin-left:0">${stTxt(b)}</span></div>`:''}`;
+ else if(b&&!b.dead){const d=B[b.type],nb=navB(b),TL=[];let dt=`<p class="sub">${b.type==='lager'&&b.lvl<1?'Zelte, Kisten und ein Karren – hier fängt alles an. Baue daraus ein richtiges Lagerhaus.':d.d}</p>`;h=`<div class="hd"><h3>${bName(b)}</h3>${nb.length>1&&nb.includes(b)?navH(nb.length,nb.indexOf(b)):''}</div>${b.built&&(B[b.type].w||HOME[b.type]||b.type==='scheune'||b.type==='lager'&&(b.lvl??1)>=1)?`<div style="margin:-4px 0 6px"><span class="lvb" style="margin-left:0">${stTxt(b)}</span></div>`:''}`;
   if(!b.built){const rl=b.reloc&&!b.reloc.dead;h+=`<p>${rl?'Umzug':'Baustelle'}: <b>${Math.round(b.prog*100)} %</b> · ${b.builder?b.builder.name+' baut':'wartet auf Material/Bauarbeiter'}</p>${rl?`<p class="sub">Neuer Platz für ${B[b.type].n} – der alte arbeitet weiter, bis hier alles steht.</p>`:''}<div class="kv">${Object.entries(bCost(b)).map(([g,v])=>`<span>${g} <b>${b.have[g]||0}/${v}</b></span>`).join('')}</div>`}
   else if(b.type==='friedhof'){fhInit(b);const cp=fhCap(b),nm=b.gn.filter(Boolean);h+=`<p class="sub">Gräber: <b>${b.gt.length} von ${cp}</b>${b.gt.length>=cp?' – <span class="bad">voll</span>: ausbauen oder einen zweiten Friedhof bauen':''}</p>${nm.length?`<div class="kv">${nm.slice(-12).reverse().map(n=>`<span>${n}</span>`).join('')}</div>`:'<p class="sub">Noch niemand ruht hier.</p>'}<p class="sub">Nach etwa sechs Jahren werden alte Gräber aufgelassen${(b.lvl||1)>=2?' – ihre Namen bewahrt das Beinhaus':''}.${b.bn?` Im Beinhaus stehen ${b.bn} Namen${(b.bh||[]).length?': '+b.bh.slice(-5).reverse().join(', ')+(b.bn>5?' …':''):''}.`:''}</p>`}
   else if(b.type==='scheune'){h+=`<p class="sub">Teilt sich den Vorrat mit dem Lagerhaus – Träger nehmen das nächstgelegene Lager.</p>`}
