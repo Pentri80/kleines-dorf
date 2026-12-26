@@ -267,7 +267,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="rgd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.08)"></div>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.42</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.43</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -3325,7 +3325,9 @@ function rdTiles(P){if(!P.length)return[];const R=[P[0]];for(const p of P){const
 function rdAdd(px,py){const p=V.ground(px,py);if(!p)return;const c=RD.cur,l=c[c.length-1];if(l&&Math.hypot(p.x-l[0],p.z-l[1])<.3)return;c.push([p.x,p.z]);if(c.length>1)rdPrev()}
 function rdPrev(){const all=[...RD.strokes,...(RD.cur&&RD.cur.length>1?[RD.cur]:[])],m=new Map(),okF=RD.m==='wall'?wOk:rdOk;for(const st of all)for(const i of rdTiles(st))if(!m.has(i))m.set(i,okF(i));RD.prev=[...m];PLD=true;rdShow()}
 function rdEnd(){if(RD.cur&&RD.cur.length>1)RD.strokes.push(RD.cur);RD.cur=null;rdPrev()}
-function startRoad(m='road'){cancelPlace();closeSheet();$('info').style.display='none';G.sel=G.selS=null;G.follow=null;let lv=1;for(let L=1;L<=4;L++)if(!wLock(L))lv=L;RD={m,lv,del:false,strokes:[],cur:null,prev:[]};PLD=true;rdShow()}
+function startRoad(m='road'){cancelPlace();closeSheet();$('info').style.display='none';G.sel=G.selS=null;G.follow=null;let lv=1;for(let L=1;L<=4;L++)if(!wLock(L))lv=L;RD={m,lv,del:false,strokes:[],cur:null,prev:[]};PLD=true;rdShow();if(m==='wall'&&G.st&&!G.st.zh){G.st.zh=1;zaunHint()}}
+function zaunHint(){const nm=ts=>ts.filter(t=>canB(t)&&B[t]).map(t=>B[t].n);const IN=nm(['wohnhaus','lager','gasthaus','schule','kirche','baecker','metzger','brauerei','schmied','werkzeug','heiler','kerzen','markt','rathaus','brunnen']),OUT=nm(['bauer','schweine','schaefer','holz','foerster','stein','erzmine','lehmgrube','ziegelei','koehler','gerber','fischer','jaeger','sammler','imker','muehle']);
+ dlg(`<div class="big"><img src="${WLI}" alt="" style="width:64px;height:64px"></div><h2>Ein Zaun ums Dorf</h2><p class="sub">Ein guter Moment, die Siedlung einmal neu zu ordnen. Was einmal eingezäunt ist, lässt sich nur noch mit Mühe verschieben.</p><p><b>Innerhalb</b> – alles, was die Leute täglich brauchen und wo sie wohnen:<br>${IN.join(', ')}</p><p><b>Außerhalb</b> – alles, was viel Platz, Felder oder Rohstoffe braucht:<br>${OUT.join(', ')}</p><p class="sub">Gebäude gedrückt halten oder im Fenster „Versetzen“ – ein Umzug kostet die Hälfte. Wo ein Weg den Zaun kreuzt, entsteht von selbst ein Tor. Seen und Berge zählen als Grenze mit.</p>`,'Verstanden')}
 const rdShow=()=>RD&&(RD.m==='wall'?showWall():showRoad());
 const wAny=i=>i>=0&&i<N&&(wl[i]>0||wq[i]>0),gateOk=i=>{if(!wAny(i))return false;const x=i%W,z=i/W|0,nb=[];for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const xx=x+dx,zz=z+dz;if(xx<0||zz<0||xx>=W||zz>=H||!wAny(zz*W+xx))continue;if(dx&&dz&&(wAny(z*W+xx)||wAny(zz*W+x)))continue;nb.push([dx,dz])}return nb.length===2&&nb[0][0]===-nb[1][0]&&nb[0][1]===-nb[1][1]},
  gateT=i=>!!(pave[i]||rplan[i]||proad[i]||wear[i]>=100),wOk=i=>i>=0&&i<N&&!!seen[i]&&!pas[i]&&!water[i]&&!isMt(i)&&!occ[i]&&!door[i]&&!dfront[i]&&!(yard[i]&&!YX[i])&&!rock[i]&&!ore[i]&&!poiAt(i%W,i/W|0),wWhy=i=>!seen[i]?'Nebel':water[i]?'Wasser':isMt(i)?'Gebirge':occ[i]||door[i]||dfront[i]?'Gebäude oder Eingang':yard[i]&&!YX[i]?'Garten':field[i]>=0?'Acker':rock[i]||ore[i]?'Felsen':'Fundstelle';
