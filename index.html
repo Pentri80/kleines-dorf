@@ -267,7 +267,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="rgd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.08)"></div>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.27</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.28</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -2047,7 +2047,7 @@ function kircheS(){const a=[],wins=[],St='#c2b294',Wl='#d8cbae',Dk='#a8977a',Pl=
 
 // Anbauten bei gewachsener Grundfläche (v220). dx/dz: Hauptbau bleibt an seinem Platz, Anbau füllt die neue Fläche.
 function axHouse(o,x,z){const lv=LV;LV=1;const r=house(Object.assign({noLv:1},o));LV=lv;offP(r.a,x,z);offP(r.wins,x,z);return r}
-function axPlanks(a,x,z,len=.7,n=6,ry=0){for(let k=0;k<n;k++)a.push(bx(ry?.16:len,.025,ry?len:.16,k%2?'#c8a06a':'#b8905a',x+(ry?0:(k%2)*.02),.09+k*.03,z+(ry?(k%2)*.02:0)))}
+function axPlanks(a,x,z,len=.7,n=6,ry=0){for(let k=0;k<n;k++)a.push(bx(ry?.16:len,.03,ry?len:.16,k%2?'#c8a06a':'#b8905a',x+(ry?0:(k%2)*.02),.09+k*.03,z+(ry?(k%2)*.02:0)))}
 function axGab(a,wins,x,z,w,d,h,rh,o={}){// Baukörper mit Giebel zur Front (First entlang z)
  const wl=o.wall||'#efe1c4',rf=o.roof||'#8a4a32',y0=.07;a.push(bx(w+.08,.2,d+.08,o.base||'#8d8579',x,-.03,z),bx(w,h,d,wl,x,y0+h/2,z),P(PR,wl,x,y0+h,z,d,rh,w,0,Math.PI/2,0));const t=[];lgSlopeZ(t,y0+h,rh,w+.18,d+.16,rf);a.push(...offP(t,x,z));
  if(o.stone){const q=[];lgStones(q,w,h,d,y0,'#9b8f78','#c8bca2',18);a.push(...offP(q,x,z))}
@@ -3003,7 +3003,7 @@ const ITEM={
  zielscheibe:(r)=>[bx(.04,.4,.04,'#6b4423',-.12,.2,.06,-.3,0,0),bx(.04,.4,.04,'#6b4423',.12,.2,.06,-.3,0,0),P(cyl(.2,.2,.08,12),'#d9b24a',0,.32,0,1,1,1,Math.PI/2-.2,0,0),P(cyl(.13,.13,.085,12),'#f4f1ea',0,.32,0,1,1,1,Math.PI/2-.2,0,0),P(cyl(.06,.06,.09,10),'#d9443b',0,.32,0,1,1,1,Math.PI/2-.2,0,0)],
  hackklotz:(r)=>[P(cyl(.16,.18,.22,9),'#8a5a2b',0,.11,0),P(cyl(.15,.15,.01,9),'#c9a26b',0,.225,0),bx(.03,.3,.03,'#9a6a3a',.02,.33,0,0,0,.4),bx(.1,.05,.02,'#8a8a8a',-.04,.21,0),P(cyl(.06,.06,.3,6),'#9a6a3a',.28,.06,.12,1,1,1,0,.3,Math.PI/2),P(cyl(.06,.06,.25,6),'#8a5a2b',.24,.06,-.18,1,1,1,0,-.4,Math.PI/2)],
  saegebock:(r)=>[bx(.04,.4,.04,'#6b4423',-.25,.18,.08,.35,0,0),bx(.04,.4,.04,'#6b4423',-.25,.18,-.08,-.35,0,0),bx(.04,.4,.04,'#6b4423',.25,.18,.08,.35,0,0),bx(.04,.4,.04,'#6b4423',.25,.18,-.08,-.35,0,0),P(cyl(.07,.07,.8,7),'#9a6a3a',0,.38,0,1,1,1,0,0,Math.PI/2),P(cyl(.065,.065,.01,7),'#c9a26b',.4,.38,0,1,1,1,0,0,Math.PI/2)],
- bretter:(r)=>{const a=[bx(.08,.05,.5,'#5a3a22',-.25,.025,0),bx(.08,.05,.5,'#5a3a22',.25,.025,0)];for(let k=0;k<5;k++)a.push(bx(.8,.035,.48-k*.02,k%2?'#c9a26b':'#b88f58',(r()-.5)*.04,.07+k*.04,0));return a},
+ bretter:(r)=>{const a=[bx(.08,.05,.5,'#5a3a22',-.25,.025,0),bx(.08,.05,.5,'#5a3a22',.25,.025,0)];for(let k=0;k<5;k++)a.push(bx(.8,.035,.48-k*.02,k%2?'#c9a26b':'#b88f58',(r()-.5)*.04,.0675+k*.035,0));return a},
  steine:(r)=>[bx(.3,.2,.22,'#9a948a',-.15,.1,-.05,0,.2,0),bx(.26,.18,.2,'#8a8478',.18,.09,.08,0,-.3,0),bx(.22,.15,.18,'#a6a096',0,.27,0,0,.5,0),P(dod(.08),'#7f796e',.25,.05,-.22),P(dod(.06),'#9a948a',-.3,.04,.22)],
  korb:(r)=>{const a=[];for(let k=0;k<3;k++){const x=-.24+k*.24,c=['#7a2a4a','#d9443b','#3a3a7a'][k];a.push(P(cyl(.1,.08,.12,10),'#b08a4a',x,.06,(k%2)*.12),P(sph(.085,7,4,0,Math.PI/2),c,x,.11,(k%2)*.12,1,.5,1))}return a},
  kraeuter:(r)=>{const a=[bx(.72,.05,.4,'#5e4128',0,.025,0)];for(let k=0;k<8;k++)a.push(P(cone(.04,.14+r()*.06,5),['#5fa83a','#7cb85a','#4a8a3c','#9a6ad8'][r()*4|0],-.28+(k%4)*.19,.12,k<4?-.1:.1));return a},
