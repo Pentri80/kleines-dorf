@@ -267,7 +267,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="rgd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.08)"></div>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.50</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.51</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -2563,7 +2563,7 @@ function model(type,lvl=1,big=false,sd=1,tw=0,fpx=null,ec=0){LV=lvl;TSEC=ec;cons
  case'fischer':r=house({w:1.0,d:.85,h:.5,rh:.65,lift:.22,thatch:1,wall:'#86705a',roof:'#c9a35a',planks:1,plankC:'#6f5a46',shut:'#2e6da4',win:[-.3,.3]});
   for(const x of[.85,1.12])a.push(bx(.05,.6,.05,'#4a3420',x,.3,.2));for(let k=0;k<5;k++)a.push(bx(.3,.008,.008,'#5a4a3a',.98,.18+k*.08,.2));for(let k=0;k<5;k++)a.push(bx(.008,.38,.008,'#5a4a3a',.86+k*.06,.37,.2));
   a.push(P(cyl(.16,.16,.75,10,0,Math.PI),'#6b4a2a',-.8,.08,.6,1,1,1,0,0,Math.PI/2),bx(.02,.02,.5,'#8a6a44',-.8,.1,.6,0,.3,0));break;
- case'bauer':r=house({w:1.75,d:1.2,h:1.0,rh:.36,ov:.34,story2:1,balcony:1,wall:'#f2ead8',roof:'#7a3a2a',timber:0,dw:.3,chim:-.45,shut:'#3f6b4a',win:[-.55,-.2,.2,.55],flowers:1});a.push(bx(1.76,.47,1.21,'#7a4a2a',0,.83,0),P(cyl(.17,.17,.3,10),'#e2c25a',-1.1,.17,.55,1,1,1,0,0,Math.PI/2),P(cyl(.17,.17,.3,10),'#d9b84e',-1.1,.17,.2,1,1,1,0,0,Math.PI/2),bx(.5,.14,.32,'#8a6038',1.1,.25,.45),P(cyl(.12,.12,.03,10),'#5a3a22',.93,.12,.62,1,1,1,Math.PI/2,0,0),P(cyl(.12,.12,.03,10),'#5a3a22',.93,.12,.28,1,1,1,Math.PI/2,0,0),...fence(-1.05,-.3,1.0));break;
+ case'bauer':r=house({w:1.75,d:1.2,h:1.0,rh:.66,ov:.14,story2:1,balcony:1,wall:'#f2ead8',roof:'#7a3a2a',timber:0,dw:.3,chim:-.45,shut:'#3f6b4a',win:[-.55,-.2,.2,.55],flowers:1});a.push(bx(1.76,.47,1.21,'#7a4a2a',0,.83,0),P(cyl(.17,.17,.3,10),'#e2c25a',-1.1,.17,.55,1,1,1,0,0,Math.PI/2),P(cyl(.17,.17,.3,10),'#d9b84e',-1.1,.17,.2,1,1,1,0,0,Math.PI/2),bx(.5,.14,.32,'#8a6038',1.1,.25,.45),P(cyl(.12,.12,.03,10),'#5a3a22',.93,.12,.62,1,1,1,Math.PI/2,0,0),P(cyl(.12,.12,.03,10),'#5a3a22',.93,.12,.28,1,1,1,Math.PI/2,0,0),...fence(-1.05,-.3,1.0));break;
  case'muehle':{a.push(bx(1.2,.3,1.2,'#8d8579',0,-.08,0),P(cyl(.42,.62,1.7,10),'#e3d7be',0,.92,0),P(cyl(.63,.63,.06,10),'#b5a98c',0,.14,0),P(cyl(.5,.5,.05,10),'#b5a98c',0,1.1,0),P(cone(.55,.55,10),'#6b4a2e',0,2.03,0));
   drD(a,0,.07,.6,.24,.4,{});a.push(bx(.3,.03,.14,'#8d8579',0,.05,.72),...cr(-.6,.55,.8,'#e8dcc0'),P(sph(.11,7,5),'#e8dcc0',.6,.09,.55,1,.8,1.1),P(sph(.1,7,5),'#e8dcc0',.72,.08,.4,1,.8,1.1));
   wins.push(bx(.16,.16,.04,'#fff',0,1.2,.47));
