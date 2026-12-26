@@ -267,7 +267,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="rgd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.08)"></div>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.48</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.49</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -279,7 +279,7 @@ var GC=false,HOME={wohnhaus:1,stadthaus:1,buergerhaus:1,patrizier:1,eckhaus:1},T
 let NIGHT_ON=true;try{NIGHT_ON=localStorage.getItem('kd_night')!=='0'}catch(e){}
 const T=32,W=96,H=96,N=W*H,DAY=600,SD=3,SEASON=DAY*SD,YEAR=SEASON*4,SPEED=34,TS=.5;
 const GOODS=['Holz','Bretter','Stein','Fisch','Wild','Beeren','Getreide','Mehl','Wasser','Brot','Wurst','Honig','Bier','Erz','Eisen','Werkzeug','Schwein','Wolle','Kleidung','Kraeuter','Lehm','Ziegel','Holzkohle','Wachs','Kerzen','Felle','Leder','Schuhe','Geschirr','Faesser','Tuche','Sand','Glas','Golderz','Schmuck'];
-const GN={Kraeuter:'Kräuter',Faesser:'Fässer'},gN=g=>GN[g]||g,goodVis=g=>(G.stock[g]||0)>0||Object.keys(B).some(t=>(B[t].out||[]).includes(g)&&unlocked(t));
+const GN={Kraeuter:'Kräuter',Faesser:'Fässer'},gN=g=>GN[g]||g,goodVis=g=>(G.stock[g]||0)>0||Object.keys(B).some(t=>(B[t].out||[]).includes(g)&&unlocked(t))||Object.entries(BYP).some(([t,y])=>y[0]===g&&unlocked(t)&&unlocked(y[1]));
 const FOODS=['Brot','Fisch','Wurst','Wild','Beeren','Honig'],TOOLJ=new Set(['holz','stein','fischer','bauer','saege','foerster','metzger','erzmine','schmied','werkzeug']);const TOOLN={holz:'eine Axt',stein:'eine Spitzhacke',fischer:'eine Angel',bauer:'eine Sense',saege:'eine Säge',foerster:'einen Spaten',metzger:'ein Messer',erzmine:'eine Spitzhacke',schmied:'einen Hammer',werkzeug:'eine Zange'};const hasTool=(s,j)=>!TOOLJ.has(j||s.job)||(s.tools||[]).includes(j||s.job);
 const foodSum=()=>FOODS.reduce((a,g)=>a+G.stock[g],0);
 const B={
@@ -682,7 +682,7 @@ const JOBS={
   if((b.out.Kraeuter||0)>=3)return yield* selfDeliver(s,b,'Kraeuter');if(season()===3){yield* offSeason(s,b,'Winter – keine Kräuter');return true}
   const L=tilesNear(b,16,i=>!tree[i]&&!occ[i]&&!yard[i]&&!water[i]&&!isMt(i)&&field[i]<0&&!resv[i]&&wear[i]<20);if(!L.length)return false;b.note='';const i=L[(Math.random()*Math.min(L.length,30))|0];
   return yield* gather(s,b,i,6,'dig','Kraeuter',()=>true,['sucht Heilkräuter','schneidet Kräuter','trägt die Kräuter heim'])},
- *imker(s,b){if(season()===3){yield* enter(s,b);yield* offSeason(s,b,'Winter – die Bienen ruhen');return true}const r=yield* craft(s,b,[],'Honig',1,30,'kümmert sich um die Bienenkörbe');if(r&&unlocked('kerzen')&&Math.random()<.6&&!b.dead){b.out.Wachs=(b.out.Wachs||0)+1;flow('Wachs','p',1)}return r},
+ *imker(s,b){if(season()===3){yield* enter(s,b);yield* offSeason(s,b,'Winter – die Bienen ruhen');return true}if(G.full&&G.full.Honig&&bypNeed(b))return yield* craft(s,b,[],'Wachs',1,30,'schneidet Waben für Wachs');const r=yield* craft(s,b,[],'Honig',1,30,'kümmert sich um die Bienenkörbe');if(r&&unlocked('kerzen')&&Math.random()<.6&&!b.dead){b.out.Wachs=(b.out.Wachs||0)+1;flow('Wachs','p',1)}return r},
  *schaefer(s,b){const tg=Math.min(3,b.lvl||1);b.pl=(b.pl||[]).filter(t=>pas[t]===b.ix+1);
   if(b.pl.length<tg&&!(b.plNo>G.time)){const t=pasFind(b);if(t>=0){s.act='steckt eine neue Schafweide ab';const ok=yield* walkTile(s,t+W*2+1);if(ok){[s.tx,s.ty]=ctr(t+W+1);yield* wait(s,6*hs(s),'hammer');s.tx=null;let free=true;for(let dy=0;dy<PS;dy++)for(let dx=0;dx<PS;dx++)if(!pasOk(t+dy*W+dx))free=false;if(free){pasSet(b,t);b.note='';if(!G.st.pas1){G.st.pas1=1;toast(`${s.name} zäunt die erste Schafweide ein`);chron(`${s.name} zäunt die erste Schafweide ein`,t)}}}return true}b.plNo=G.time+DAY/3}
   if(!b.pl.length){b.note='Kein Platz für eine Weide – der Schäfer braucht 4×4 freie Felder in der Nähe';s.act='sucht Weideland für die Schafe';yield* wait(s,6);return false}
@@ -788,7 +788,8 @@ function goalG(g){const F=G.flL||G.fl,c=F?(F.c[g]||0):0;let t=GBASE[g]||25;if(FO
 const GOALG={Ziegel:1,Lehm:1};
 function updFull(){G.sn={};for(const x of G.b){if(x.dead)continue;const so=siteOf(x);if(!so)continue;const st=so.o;for(const g in so.cost){const nd=so.cost[g]-((st.have||{})[g]||0)-((st.inb||{})[g]||0);if(nd>0)G.sn[g]=(G.sn[g]||0)+nd}}G.goal={};G.full=G.full||{};for(const g of GOODS){G.goal[g]=goalG(g);let n=G.stock[g];for(const b of G.b)if(!b.dead&&b.built&&!isSt(b))n+=b.out[g]||0;G.amt=G.amt||{};G.amt[g]=n;const hold=G.sn&&Object.keys(G.sn).length>0||GOALG[g],cp=capG(g),c=hold?Math.min(G.goal[g],cp*.95):cp*.95;if(n>=c)G.full[g]=true;else if(n<c*(hold?.75:.88))G.full[g]=false}}
 const siteHold=g=>{const n=G.sn&&G.sn[g];return!!n&&((G.amt?G.amt[g]:G.stock[g])||0)-(G.lres[g]||0)<n};
-const isFull=b=>{const o=B[b.type].out;if(b.type==='holz'&&clrN())return false;if(b.tw&&SHOPG[b.type]&&(b.out[SHOPG[b.type]]||0)<shopK())return false;return!!(o&&o.length&&G.full&&o.every(g=>G.full[g]))},clrN=()=>{const t=G.time|0;if(clrN.t!==t){clrN.t=t;let n=0;for(let i=0;i<N;i++)if(clr[i]&&tree[i]>0){n=1;break}clrN.v=n}return clrN.v};
+const BYP={imker:['Wachs','kerzen'],jaeger:['Felle','gerber'],metzger:['Felle','gerber']},bypNeed=b=>{const y=BYP[b.type];return!!(y&&unlocked(y[1])&&G.full&&!G.full[y[0]])};
+const isFull=b=>{const o=B[b.type].out;if(bypNeed(b))return false;if(b.type==='holz'&&clrN())return false;if(b.tw&&SHOPG[b.type]&&(b.out[SHOPG[b.type]]||0)<shopK())return false;return!!(o&&o.length&&G.full&&o.every(g=>G.full[g]))},clrN=()=>{const t=G.time|0;if(clrN.t!==t){clrN.t=t;let n=0;for(let i=0;i<N;i++)if(clr[i]&&tree[i]>0){n=1;break}clrN.v=n}return clrN.v};
 const OPENG={friedhof:1,jahrmarkt:1,badestelle:1,angelplatz:1,bootssteg:1};const NOROAD={brunnen:1,zierbrunnen:1,denkmal:1,bootssteg:1,badestelle:1,angelplatz:1};
 const beach=new Uint8Array(N);
 function beachUpd(){beach.fill(0);for(const b of G.b){if(b.dead||b.type!=='badestelle'||(b.lvl||1)<3)continue;const F=fpOf(b);for(let ly=F[1]-1;ly<=F[1]+2;ly++)for(let lx=-1;lx<=F[0];lx++){const i=LT(b,lx,ly);if(i<0||water[i])continue;if(!nb4(i).some(j=>water[j]))continue;const h=((i*2654435761)>>>0)%7;if(h===0)continue;beach[i]=Math.max(beach[i],150+h*12)}}}
