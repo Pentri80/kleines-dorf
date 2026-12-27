@@ -267,7 +267,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="rgd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.08)"></div>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.65</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.66</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -534,6 +534,7 @@ function demolish(b){
 }
 
 let pid=0;const pg=new Float32Array(N),pc=new Int32Array(N),ps=new Int32Array(N),pcl=new Int32Array(N);
+let FPNF=false;
 function findPath(si,ti){
  if(si===ti)return[];pid++;const tx=ti%W,ty=ti/W|0,h=[];
  const push=(f,i)=>{h.push([f,i]);let k=h.length-1;while(k>0){const p=(k-1)>>1;if(h[p][0]<=h[k][0])break;[h[p],h[k]]=[h[k],h[p]];k=p}};
@@ -544,7 +545,7 @@ function findPath(si,ti){
   const x=i%W,y=i/W|0;
   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=ny*W+nx;
    if(j!==ti&&!pass(j))continue;if(dx&&dy&&(!pass(y*W+nx)||!pass(ny*W+x)))continue;
-   {const bx=dx<0?4:dx>0?8:0,by=dy<0?1:dy>0?2:0,fi=fenceE[i];if(!dy){if(fi&bx)continue}else if(!dx){if(fi&by)continue}else{const h1=y*W+nx,h2=ny*W+x;if((fi&bx)||(fi&by)||(fenceE[h1]&by)||(fenceE[h2]&bx))continue}}
+   if(!FPNF){const bx=dx<0?4:dx>0?8:0,by=dy<0?1:dy>0?2:0,fi=fenceE[i];if(!dy){if(fi&bx)continue}else if(!dx){if(fi&by)continue}else{const h1=y*W+nx,h2=ny*W+x;if((fi&bx)||(fi&by)||(fenceE[h1]&by)||(fenceE[h2]&bx))continue}}
    const ng=pg[i]+(dx&&dy?1.414:1)*(pave[j]?.42:1-Math.min(.55,wear[j]/250))*(yard[j]?1.5:1)*(field[j]>=0?1.8:1)*(pas[j]?3:1);
    if(ps[j]===pid&&ng>=pg[j])continue;ps[j]=pid;pg[j]=ng;pc[j]=i;push(ng+Math.hypot(nx-tx,ny-ty)*.7,j)}}
  return null;
@@ -554,7 +555,7 @@ function* stepTo(s,x,y){for(;;){const dx=x-s.x,dy=y-s.y,d=Math.hypot(dx,dy);if(d
  const dt=yield;const st=SPEED*dt*(s.carry?.85:1)/(G.hungry?1.3:1)*(s.age<10?.8:s.age>=60?.7:1)*(s.job==='traeger'?1+.18*xpOf(s):1)*(s.onP===2?1.25:s.onP?1.1:1);s.moving=true;
  if(st>=d){s.x=x;s.y=y}else{s.x+=dx/d*st;s.y+=dy/d*st}
  const k=tileAt(s.x,s.y);if(k!==s.lt){s.lt=k;if(s.scout)revealAt(k%W+.5,(k/W|0)+.5,4.5);s.onP=pave[k]?2:wear[k]>=100?1:0;if(!(field[k]>=0&&s.job==='bauer')&&!yard[k])wear[k]=Math.min(400,wear[k]+6)}}}
-function* walkPx(s,px,py){s.inside=false;s.at=null;s.fy=null;s.lz=null;const ti=tileAt(px,py),p=findPath(tileAt(s.x,s.y),ti);if(!p)return false;
+function* walkPx(s,px,py){s.inside=false;s.at=null;s.fy=null;s.lz=null;const ti=tileAt(px,py);let p=findPath(tileAt(s.x,s.y),ti);if(!p){FPNF=true;try{p=findPath(tileAt(s.x,s.y),ti)}finally{FPNF=false}}if(!p)return false;
  for(const j of p){if(j===ti)break;yield* stepTo(s,(j%W+.5)*T+s.jx,((j/W|0)+.5)*T+s.jy)}
  yield* stepTo(s,px,py);s.moving=false;return true}
 function* wait(s,t,anim){s.anim=anim||null;while(t>0)t-=yield;s.anim=null}
