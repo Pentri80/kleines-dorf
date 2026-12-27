@@ -267,7 +267,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="rgd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.08)"></div>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.63</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.64</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -790,7 +790,7 @@ function goalG(g){const F=G.flL||G.fl,c=F?(F.c[g]||0):0;let t=GBASE[g]||25;if(FO
 const GOALG={Ziegel:1,Lehm:1};
 function updFull(){G.sn={};for(const x of G.b){if(x.dead)continue;const so=siteOf(x);if(!so)continue;const st=so.o;for(const g in so.cost){const nd=so.cost[g]-((st.have||{})[g]||0)-((st.inb||{})[g]||0);if(nd>0)G.sn[g]=(G.sn[g]||0)+nd}}G.goal={};G.full=G.full||{};for(const g of GOODS){G.goal[g]=goalG(g);let n=G.stock[g];for(const b of G.b)if(!b.dead&&b.built&&!isSt(b))n+=b.out[g]||0;G.amt=G.amt||{};G.amt[g]=n;const hold=G.sn&&Object.keys(G.sn).length>0||GOALG[g],cp=capG(g),c=hold?Math.min(G.goal[g],cp*.95):cp*.95;if(n>=c)G.full[g]=true;else if(n<c*(hold?.75:.88))G.full[g]=false}}
 const vorB=()=>{const i=G.st&&G.st.vor;if(i==null)return null;const b=G.b[i];if(!b||b.dead||!siteOf(b)){delete G.st.vor;return null}return b},vorN=g=>{const b=vorB();if(!b)return 0;const so=siteOf(b),st=so.o;return Math.max(0,(so.cost[g]||0)-((st.have&&st.have[g])||0)-((st.inb&&st.inb[g])||0))};
-const sawTrickle=b=>b.type==='saege'&&b.built&&b.worker&&G.stock.Bretter-(G.lres.Bretter||0)<(vorB()?vorN('Bretter'):4)&&G.stock.Holz-(G.lres.Holz||0)>=1&&((b.inp.Holz||0)+(b.inb.Holz||0))<(vorN('Bretter')>0?2:1);
+const sawTrickle=b=>b.type==='saege'&&b.built&&b.worker&&G.stock.Bretter-(G.lres.Bretter||0)<(vorB()?vorN('Bretter'):4)&&G.stock.Holz-(G.lres.Holz||0)>=1&&(vorB()?((b.inp.Holz||0)+(b.inb.Holz||0))*3+((b.out.Bretter||0)-(b.outR.Bretter||0))<vorN('Bretter'):((b.inp.Holz||0)+(b.inb.Holz||0))<1);
 const siteHold=g=>{const n=G.sn&&G.sn[g];return!!n&&((G.amt?G.amt[g]:G.stock[g])||0)-(G.lres[g]||0)<n};
 const BYP={imker:['Wachs','kerzen'],jaeger:['Felle','gerber'],metzger:['Felle','gerber']},bypNeed=b=>{const y=BYP[b.type];return!!(y&&unlocked(y[1])&&G.full&&!G.full[y[0]])};
 const isFull=b=>{const o=B[b.type].out;if(bypNeed(b))return false;if(b.type==='holz'&&clrN())return false;if(b.tw&&SHOPG[b.type]&&(b.out[SHOPG[b.type]]||0)<shopK())return false;return!!(o&&o.length&&G.full&&o.every(g=>G.full[g]))},clrN=()=>{const t=G.time|0;if(clrN.t!==t){clrN.t=t;let n=0;for(let i=0;i<N;i++)if(clr[i]&&tree[i]>0){n=1;break}clrN.v=n}return clrN.v};
@@ -876,7 +876,7 @@ function* doCarry(s,t){const{g,from,to}=t,KP=s.age<15&&s.kp?`hilft ${s.kp}: `:''
 function* doBuild(s,site){const so=siteOf(site);if(!so)return;const st=so.o,tot=sum(so.cost),up=site.built;s.role='bau';s.act='geht zur Baustelle';const sp=bpx(site,(Math.random()-.5)*1.4,1.15),ok=yield* walkPx(s,sp[0],sp[1]);
  if(!ok){[s.x,s.y]=bpx(site,0,1.15)}s.tx=(bcx(site))*T;s.ty=(bcy(site))*T;s.anim='hammer';s.act=(up?'baut aus: ':'baut ')+(up?bName(site):(B[site.type].f?'die ':['wohnhaus','stadthaus','buergerhaus','eckhaus','lager','saege','gasthaus'].includes(site.type)?'das ':'den ')+B[site.type].n);
  for(;;){if(site.dead||siteOf(site)?.o!==st)break;const mx=sum(st.have)/tot;if(st.prog>=mx-1e-4)break;if(s.job==='bauhuette'){const vb=vorB();if(vb&&vb!==site){const vo=siteOf(vb).o,vt=sum(siteOf(vb).cost);if(vo.prog<sum(vo.have)/vt-1e-4&&(!vo.builder||vo.builder.job!=='bauhuette'))break}}const dt=yield;st.prog=Math.min(mx,st.prog+dt/(tot*3.2)/hs(s)*(s.job==='bauhuette'?1.6:1))}
- s.anim=null;s.role=null;s.tx=null;st.builder=null;
+ s.anim=null;s.role=null;s.tx=null;st.builder=null;s.act=st.prog<1-1e-4?'wartet auf Baumaterial':'fertig – sucht die nächste Arbeit';
  if(site.dead||st.prog<1-1e-4)return;
  siteDone(site,st,up)}
 function siteDone(site,st,up){
