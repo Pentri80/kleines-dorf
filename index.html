@@ -267,7 +267,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="rgd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.08)"></div>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.72</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.73</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -587,14 +587,14 @@ const nbT=i=>[i-1,i+1,i-W,i+W].filter(j=>j>=0&&j<N);
 const RSRC={holz:{n:'große Bäume',e:'Bäume',r:26,lo:6,f:i=>tree[i]>=1,a:()=>1},stein:{n:'Felsen',e:'Stein',r:26,lo:12,f:i=>rock[i]>0||(isMt(i)&&mtn[i]<.45&&!ore[i]),a:i=>rock[i]>0?rock[i]:3},erzmine:{n:'Erz',e:'Erz',r:30,lo:10,f:i=>ore[i]>0,a:i=>ore[i]},lehmgrube:{n:'Lehmboden',e:'Lehm',r:12,lo:3,f:i=>lehm[i]>0,a:()=>3},goldmine:{n:'Gold',e:'Golderz',r:30,lo:6,f:i=>gold[i]>0,a:i=>gold[i]},jaeger:{n:'Wald',e:'Bäume',r:22,lo:8,f:i=>tree[i]>=1,a:()=>1},sammler:{n:'Waldrand',e:'Beerensträucher',r:18,lo:4,f:i=>!tree[i]&&!occ[i]&&!water[i]&&!isMt(i)&&nbT(i).some(j=>tree[j]>=1),a:()=>1},fischer:{n:'Ufer',e:'',r:26,lo:0,f:i=>shore(i),a:()=>1}};
 const DIRS=['östlich','südöstlich','südlich','südwestlich','westlich','nordwestlich','nördlich','nordöstlich'],dirTxt=(dx,dy)=>DIRS[((Math.round(Math.atan2(dy,dx)/(Math.PI/4))%8)+8)%8];
 function resStat(b){const R=RSRC[b.type];if(!R||!b.built||b.dead||relocOf(b))return null;if(b.rsC&&G.time-b.rsC.t<6)return b.rsC;
- const cx=bcx(b),cy=bcy(b),L=tilesNear(b,42,R.f);let d=1e9,near=0;for(const i of L){const dd=Math.hypot(i%W+.5-cx,(i/W|0)+.5-cy);if(dd<d)d=dd;if(dd<=10)near+=R.a(i)}
+ const cx=bcx(b),cy=bcy(b),L=tilesNear(b,42,R.f);let d=1e9,near=0;for(const i of L){const dd=Math.hypot(i%W+.5-cx,(i/W|0)+.5-cy);if(dd<d)d=dd;if(dd<=16)near+=R.a(i)}if(b.type==='holz')for(const i of tilesNear(b,16,i=>tree[i]>=.4&&tree[i]<1))near+=.5;near=Math.round(near);
  let best=null;if(L.length){let bs=-1e9;const st=Math.max(1,Math.floor(L.length/160));for(let k=0;k<L.length;k+=st){const i=L[k],x=i%W,y=i/W|0;let m=0;for(const j of L){const ddx=j%W-x,ddy=(j/W|0)-y;if(ddx*ddx+ddy*ddy<=25)m+=R.a(j)}const sc=m-.6*Math.hypot(x-cx,y-cy);if(sc>bs){bs=sc;best={x,y,m}}}}
  const fo=b.type==='holz'&&G.b.some(x=>!x.dead&&x.built&&x.type==='foerster'&&Math.hypot(x.x-b.x,x.y-b.y)<14),nm=B[b.type].n,where=best?` ${Math.round(Math.hypot(best.x-cx,best.y-cy))} Felder ${dirTxt(best.x-cx,best.y-cy)}`:'',D=Math.round(d);let o;
  if(!L.length)o={lv:'bad',t:`Keine ${R.n} mehr in Reichweite – ${nm} an einen neuen Platz versetzen${b.type==='erzmine'?' oder einen Geologen suchen lassen':''}.`};
  else if(d>R.r)o={lv:'bad',t:`Nächste ${R.n} ${D} Felder entfernt – zu weit, hier wird nichts mehr geholt. Reiches Vorkommen${where}. ${nm} dorthin versetzen.`};
  else if(d>14&&!(b.type==='holz'&&fo)&&best&&Math.hypot(best.x-cx,best.y-cy)<d-6)o={lv:'warn',t:`Weiter Weg: nächste ${R.n} ${D} Felder entfernt. Reiches Vorkommen${where} – Versetzen spart viel Laufzeit.`};
  else if(R.lo&&near<R.lo&&!fo)o={lv:'warn',t:`In der Nähe nur noch wenig ${R.e} (etwa ${near}) – bald aufgebraucht. Reiches Vorkommen${where}.${b.type==='holz'?' Ein Förster pflanzt nach.':''}`};
- else o={lv:'ok',t:`${R.n[0].toUpperCase()+R.n.slice(1)} in der Nähe${R.lo?` · etwa ${near} ${R.e} im Umkreis von 10 Feldern`:''}${b.type==='holz'&&fo?' · Förster pflanzt nach':''}.`};
+ else o={lv:'ok',t:`${R.n[0].toUpperCase()+R.n.slice(1)} in der Nähe${R.lo?` · etwa ${near} ${R.e} im Umkreis von 16 Feldern`:''}${b.type==='holz'&&fo?' · Förster pflanzt nach':''}.`};
  b.rsC={lv:o.lv,txt:o.t,best,t:G.time};return b.rsC}
 function nearest(b,l){let bi=-1,bd=1e9;for(const i of l){if(G.unr&&G.unr[i]>G.time)continue;const d=Math.hypot(i%W+.5-bcx(b),(i/W|0)+.5-bcy(b));if(d<bd){bd=d;bi=i}}return bi}
 const freeT=i=>!isMt(i)&&!water[i]&&!occ[i]&&!pas[i]&&!wl[i]&&!wq[i]&&!clr[i]&&!rplan[i]&&!door[i]&&!yard[i]&&tree[i]===0&&!rock[i]&&!ore[i]&&field[i]<0&&!resv[i]&&wear[i]<120;
