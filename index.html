@@ -267,7 +267,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="rgd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.08)"></div>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.62</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.63</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -845,8 +845,8 @@ const bCost=b=>b.cost||B[b.type].cost,FIRSTC={holz:{Holz:2},saege:{Holz:4,Stein:
 const siteOf=b=>!b.built?{o:b,cost:bCost(b)}:b.upg?{o:b.upg,cost:b.upg.cost}:null;
 function pickTask(s,O={}){let best=null,bs=1e18;const CP=O.cap||CAP;
  const PRI=g=>g?(G.prio[g]===2?-3:G.prio[g]===0?3:0):0;const con=(p,t,b)=>{if(O.only&&(t.k!=='c'||(t.from!==O.only&&t.to!==O.only)))return;p+=PRI(t.g);const[x,y]=doorPx(b),sc=p*1e6+Math.hypot(x-s.x,y-s.y);if(sc<bs){bs=sc;best=t}};
- const pv=vorB();for(const b of G.b){if(b.dead)continue;const d=B[b.type];
-  const so=siteOf(b);if(so){const st=so.o,tot=sum(so.cost),del=sum(st.have),pen=pv?(pv===b?-2:2):0;if((st.builder==null||(pv===b&&s.job==='bauhuette'&&st.builder!==s&&st.builder.job!=='bauhuette'))&&st.prog<del/tot-1e-4)con(pen,{k:'b',site:b},b);
+ const pv=vorB(),bOnly=s.job!=='bauhuette'&&G.b.some(x=>!x.dead&&x.built&&x.type==='bauhuette'&&x.worker);for(const b of G.b){if(b.dead)continue;const d=B[b.type];
+  const so=siteOf(b);if(so){const st=so.o,tot=sum(so.cost),del=sum(st.have),pen=pv?(pv===b?-2:2):0;if(!bOnly&&(st.builder==null||(pv===b&&s.job==='bauhuette'&&st.builder!==s&&st.builder.job!=='bauhuette'))&&st.prog<del/tot-1e-4)con(pen,{k:'b',site:b},b);
    for(const g in so.cost){const nd=so.cost[g]-(st.have[g]||0)-(st.inb[g]||0);if(nd>0){if(pv&&pv!==b&&vorN(g)>0&&avG(g)-vorN(g)<1)continue;const src=findSrc(g,b,b.built&&isSt(b));if(src)con((b.type==='bauhuette'&&!b.built?.3:1)+pen,{k:'c',g,from:src,to:b,st,n:Math.max(1,Math.min(CP,nd,avS(g,src)))},src)}}if(!b.built)continue}if(O.site)continue;
   if(d.inp)for(const g of d.inp){if(g==='Holz'&&woodLow()){if(sawTrickle(b)){const st=nearSt(...doorPx(b));if(st)con(1.5,{k:'c',g,from:st,to:b,n:1},st)}continue}if(siteHold(g))continue;if(vorN(g)>0&&avG(g)-vorN(g)<1)continue;const gh=b.type==='gasthaus',tg=gh&&g!=='Wasser'&&g!=='Bier'?10:6,nd=tg-(b.inp[g]||0)-(b.inb[g]||0);if(nd>0){const src=findSrc(g,b);if(src)con((gh&&(b.inp[g]||0)+(b.inb[g]||0)<1?.4:1.2)+.8*(1-nd/tg),{k:'c',g,from:src,to:b,n:Math.max(1,Math.min(CP,nd,avS(g,src)))},src)}}
   {const g=SHOPG[b.type],sn=b.built?shelfNd(b,g):0;if(sn>=shopK()/2){const st=nearSt(...doorPx(b));if(st&&avG(g)>=2)con(2.8,{k:'c',g,from:st,to:b,n:Math.max(1,Math.min(CP,sn,avG(g)))},st)}}
