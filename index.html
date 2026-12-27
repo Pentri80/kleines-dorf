@@ -234,7 +234,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
 #menu .lead{margin:6px 0 14px;color:var(--mut);font-size:15.5px}
 #menu dl{margin:0 0 12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:14.5px}
 #menu dt{color:var(--gold);font-weight:700}
-#menu .mseg{display:flex;gap:0;margin:4px 0 14px;border:1px solid var(--line);border-radius:12px;overflow:hidden}#menu .mseg button{flex:1;padding:10px 6px;font:inherit;font-weight:700;font-size:15px;background:transparent;color:var(--mut);border:0}#menu .mseg button.on{background:linear-gradient(#e9c77d,#c99a45);color:#2a1d0c}
+#menu .mh{margin:18px 2px 6px;color:var(--gold);font-size:13px;letter-spacing:.06em;text-transform:uppercase}#menu .opt{display:flex;align-items:center;gap:12px;padding:9px 2px;border-bottom:1px solid var(--line)}#menu .opt>div{flex:1;min-width:0}#menu .opt b{display:block;font-size:16px}#menu .opt small{display:block;margin:2px 0 0;color:var(--mut);font-size:13px;line-height:1.35}#menu .opt .btn{min-width:104px;flex:none}#menu .wide{width:100%;margin:2px 0 4px}#menu .dang{border-color:#d9534f;color:#f2a49f}#menu .mseg{display:flex;gap:0;margin:4px 0 14px;border:1px solid var(--line);border-radius:12px;overflow:hidden}#menu .mseg button{flex:1;padding:10px 6px;font:inherit;font-weight:700;font-size:15px;background:transparent;color:var(--mut);border:0}#menu .mseg button.on{background:linear-gradient(#e9c77d,#c99a45);color:#2a1d0c}
 #menu dd{margin:0}
 #menu small{display:block;color:var(--mut);margin-top:12px;font-size:12.5px}
 #sync p{margin:6px 0;color:var(--mut);font-size:14.5px}#sync a{color:var(--gold)}#sync input{font:inherit;font-size:16px;width:100%;margin-top:8px;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--txt)}#sync ol{margin:6px 0 4px;padding-left:20px;font-size:14.5px;color:var(--mut)}
@@ -254,23 +254,24 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <dt>Leiste unten</dt><dd>Karte, Wirtschaft (Vorräte und Betriebe), Bauen, Leute und Fortschritt (Ziele und Chronik). Im Querformat steht sie rechts. Das (i) blendet Erklärungen ein.</dd>
     <dt>Kamera</dt><dd>iPhone: wischen verschiebt, zwei Finger zoomen und drehen. Computer: linke Maustaste verschiebt, rechte dreht und neigt, Mausrad zoomt; WASD/Pfeile, Q/E drehen, Leertaste Tempo, B Baumenü, Esc schließt. Siedler antippen, um ihnen zu folgen.</dd>
   </dl></div>
-  <div id="mto"><div class="row">
-    <button class="btn pri" id="go">Weiterspielen</button>
-    <button class="btn" id="rgb">Region – deine Dörfer</button>
-    <button class="btn" id="neu">Dieses Dorf neu beginnen</button>
-    <button class="btn" id="sgn">Schilder: an</button>
-    <button class="btn" id="ngt">Nacht: sanft</button>
-     <button class="btn" id="eco">Energiesparmodus: aus</button><p class="sub" style="margin:-2px 4px 6px;font-size:13px">Schont Akku und hält das Telefon kühler: 30 statt 60 Bilder pro Sekunde, etwas geringere Bildschärfe, einfachere Schatten. Das Spiel läuft genauso weiter.</p>
-    <button class="btn" id="awb">Wenn du weg bist: Dorf lebt weiter</button>
-    <button class="btn" id="tgl">Tipps: an</button>
-    <button class="btn" id="trs">Tutorial von vorn</button>
-  </div>
+  <div id="mto">
+    <button class="btn pri wide" id="go">Weiterspielen</button>
+    <h4 class="mh">Darstellung</h4>
+    <div class="opt"><div><b>Schilder</b><small>Namen über Gebäuden und Baustellen</small></div><button class="btn" id="sgn">an</button></div>
+    <div class="opt"><div><b>Nacht</b><small>Sanfte Dämmerung und Nacht – oder immer hell</small></div><button class="btn" id="ngt">sanft</button></div>
+    <div class="opt"><div><b>Energiesparmodus</b><small>Schont Akku, hält das Telefon kühler: 30 statt 60 Bilder pro Sekunde, etwas geringere Bildschärfe, einfachere Schatten. Das Spiel läuft genauso weiter.</small></div><button class="btn" id="eco">aus</button></div>
+    <h4 class="mh">Spiel</h4>
+    <div class="opt"><div><b>Wenn du weg bist</b><small>Das Dorf lebt weiter, während die App zu ist – höchstens eine Jahreszeit lang</small></div><button class="btn" id="awb">lebt weiter</button></div>
+    <div class="opt"><div><b>Tipps</b><small>Hinweise und Tutorial-Karten</small></div><button class="btn" id="tgl">an</button></div>
+    <div class="opt"><div><b>Tutorial</b><small>Alle Tipps noch einmal von Anfang an</small></div><button class="btn" id="trs">von vorn</button></div>
+    <h4 class="mh">Dörfer</h4>
+    <div class="row"><button class="btn" id="rgb">Region – deine Dörfer</button><button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button><button class="btn dang" id="neu">Dieses Dorf neu beginnen</button></div>
   <div id="nd" style="display:none;margin:10px 0;padding:12px;border:1px solid #d9534f;border-radius:12px;background:rgba(217,83,79,.12)"><p id="ndt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="ndx">Abbrechen</button><button class="btn" id="ndn" style="border-color:#d9534f;color:#f2a49f">Neu anfangen</button></div></div>
-    <button class="btn" id="prv" style="display:none">Vorheriges Dorf zurückholen</button>
   <div id="rgd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.08)"></div>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
-  <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.77</small></div>
+  <h4 class="mh" id="synch">Ein Dorf auf allen Geräten</h4>
+  <div id="sync"></div>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.78</small></div>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -3652,7 +3653,7 @@ for(const b of document.querySelectorAll('#dock [data-nav]'))b.onclick=()=>openO
 $('ovseg').onclick=e=>{const t=e.target.closest('[data-t]');if(!t)return;ovTab=lastT[ovGroup]=t.dataset.t;$('ovc').scrollTop=0;ovHead();ovRender()};
 $('ovi').onclick=()=>{showIntro=!showIntro;try{localStorage.setItem('kd_intro',showIntro?'1':'0')}catch(e){}ovHead();$('ovc').__h='';ovRender()};
 $('y1').onclick=()=>openOv('v',true);
-$('men').onclick=()=>{renderSync();$('menu').style.display='flex';{const rb=$('rgb');if(rb)rb.style.display=(canFound()||regGet().vs.length>1)?'':'none'};$('nd').style.display='none';$('pvd').style.display='none';$('neu').style.display='';$('prv').style.display=hasPrev()?'':'none'};
+$('men').onclick=()=>{renderSync();$('synch').style.display=$('sync').innerHTML.trim()?'':'none';$('menu').style.display='flex';{const rb=$('rgb');if(rb)rb.style.display=(canFound()||regGet().vs.length>1)?'':'none'};$('nd').style.display='none';$('pvd').style.display='none';$('neu').style.display='';$('prv').style.display=hasPrev()?'':'none'};
 $('go').onclick=()=>{$('menu').style.display='none'};$('mx').onclick=()=>$('go').click();
 let ndAt=0;const hasPrev=()=>{try{const v=localStorage.getItem('kleinesdorf1_prev');if(v&&!/^\{"v":5/.test(v)){localStorage.removeItem('kleinesdorf1_prev');return false}return!!v}catch(e){return false}};
 let ndTm=0;function ndCnt(){clearInterval(ndTm);const B=$('ndn'),f=()=>{const r=Math.ceil((3000-(Date.now()-ndAt))/1000);if(r>0){B.disabled=true;B.style.opacity=.5;B.textContent=`Neu anfangen (${r})`}else{B.disabled=false;B.style.opacity=1;B.textContent='Neu anfangen';clearInterval(ndTm)}};f();ndTm=setInterval(f,200)}
@@ -3714,14 +3715,14 @@ function renderSync(){const el=$('sync');if(!el)return;const c=SY.get();
  if(!canSync){el.innerHTML=`<h3>Abgleich zwischen Geräten</h3><p>Ein gemeinsames Dorf auf Laptop und iPhone gibt es in der Version auf <b>pentri80.github.io/kleines-dorf</b>. Hier in Claude bleibt der Spielstand auf diesem Gerät.</p>`;return}
  if(c.id){const t=c.last?new Date(c.last).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'–';el.innerHTML=`<h3>Abgleich aktiv</h3><p>Dein Dorf wird automatisch in deinem GitHub-Konto gesichert und auf deinen anderen Geräten geladen. Zuletzt abgeglichen: <b>${t}</b>${syncErr?` · <span class="bad">${syncErr}</span>`:''}</p><div class="row"><button class="btn" id="syn">Jetzt abgleichen</button><button class="btn" id="syx">Trennen</button></div>`;
   $('syn').onclick=()=>{(pulled?syncPush():syncPull()).catch(e=>{syncErr=e.message;renderSync()})};$('syx').onclick=()=>{SY.set({});pulled=false;renderSync();toast('Abgleich getrennt – Spielstand bleibt auf diesem Gerät')};return}
- el.innerHTML=`<h3>Ein Dorf auf allen Geräten</h3><p>Einmal pro Gerät einrichten, danach läuft alles von selbst im Hintergrund:</p><ol><li><a href="https://github.com/settings/tokens/new?scopes=gist&description=Kleines%20Dorf" target="_blank" rel="noopener">Schlüssel bei GitHub erstellen</a> – nur „gist“ ist angehakt, unten „Generate token“.</li><li>Den Schlüssel (beginnt mit ghp_) kopieren und hier einfügen.</li></ol><input id="syt" type="password" placeholder="ghp_…" autocomplete="off"><p class="bad" id="sye">${syncErr}</p><div class="row"><button class="btn pri" id="syc">Verbinden</button></div><p>Auf dem zweiten Gerät denselben Schlüssel eintragen – dann lädt es dein Dorf.</p>`;
+ el.innerHTML=`<p>Einmal pro Gerät einrichten, danach läuft alles von selbst im Hintergrund:</p><ol><li><a href="https://github.com/settings/tokens/new?scopes=gist&description=Kleines%20Dorf" target="_blank" rel="noopener">Schlüssel bei GitHub erstellen</a> – nur „gist“ ist angehakt, unten „Generate token“.</li><li>Den Schlüssel (beginnt mit ghp_) kopieren und hier einfügen.</li></ol><input id="syt" type="password" placeholder="ghp_…" autocomplete="off"><p class="bad" id="sye">${syncErr}</p><div class="row"><button class="btn pri" id="syc">Verbinden</button></div><p>Auf dem zweiten Gerät denselben Schlüssel eintragen – dann lädt es dein Dorf.</p>`;
  $('syc').onclick=async()=>{const v=$('syt').value.trim();if(!v)return;$('syc').disabled=true;$('syc').textContent='Verbinde …';try{await syncConnect(v);renderSync()}catch(e){syncErr=e.message;renderSync()}}}
 
 G={b:[],s:[],stock:{},time:0};mkIcons();
-const sgB=$('sgn');const sgU=()=>sgB.textContent='Schilder: '+(SIGNS_ON?'an':'aus');sgU();sgB.onclick=()=>{SIGNS_ON=!SIGNS_ON;try{localStorage.setItem('kd_signs',SIGNS_ON?'1':'0')}catch(e){}V.setSigns(SIGNS_ON);sgU()};
+const sgB=$('sgn');const sgU=()=>sgB.textContent=SIGNS_ON?'an':'aus';sgU();sgB.onclick=()=>{SIGNS_ON=!SIGNS_ON;try{localStorage.setItem('kd_signs',SIGNS_ON?'1':'0')}catch(e){}V.setSigns(SIGNS_ON);sgU()};
 {const ms=[...document.querySelectorAll('#menu .mseg button')];for(const b of ms)b.onclick=()=>{for(const x of ms)x.classList.toggle('on',x===b);$('mto').style.display=b.dataset.mt==='o'?'':'none';$('mte').style.display=b.dataset.mt==='e'?'':'none';$('menu').querySelector('.box').scrollTop=0}}
- {const eB=$('eco'),eU=()=>eB.textContent='Energiesparmodus: '+(ECO?'an':'aus');eU();eB.onclick=()=>{ECO=!ECO;try{localStorage.setItem('kd_eco',ECO?'1':'0')}catch(e){}V.applyEco();eU()}}try{V.applyEco()}catch(e){}
- {const nB=$('ngt'),nU=()=>nB.textContent='Nacht: '+(NIGHT_ON?'sanft':'aus');nU();nB.onclick=()=>{NIGHT_ON=!NIGHT_ON;try{localStorage.setItem('kd_night',NIGHT_ON?'1':'0')}catch(e){}nU()}}
+ {const eB=$('eco'),eU=()=>eB.textContent=ECO?'an':'aus';eU();eB.onclick=()=>{ECO=!ECO;try{localStorage.setItem('kd_eco',ECO?'1':'0')}catch(e){}V.applyEco();eU()}}try{V.applyEco()}catch(e){}
+ {const nB=$('ngt'),nU=()=>nB.textContent=NIGHT_ON?'sanft':'immer hell';nU();nB.onclick=()=>{NIGHT_ON=!NIGHT_ON;try{localStorage.setItem('kd_night',NIGHT_ON?'1':'0')}catch(e){}nU()}}
 let ok=false;try{ok=load()}catch(e){console.error(e)}if(!ok){try{ok=load('kleinesdorf1_bak')}catch(e){}}if(!ok){newGame();if(G_OLD)setTimeout(()=>toast('Neue, größere Karte mit Nebel – ein neues Dorf beginnt'),900)}else setTimeout(()=>toast(`Spielstand geladen – Tag ${Math.floor(G.time/DAY)+1}, ${G.s.length} Einwohner`),600);V.syncAnimals();buildBar();refreshBar();hud();placePanels();$('load').remove();
 
 /* ---------- Tutorial, Tipps & Stufenaufstieg ---------- */
@@ -3772,7 +3773,7 @@ function tutTick(){if(G.tutId!==undefined){const k=G.tutId?TUT.findIndex(t=>t.id
  const pr=st.p&&st.p(),h=`<div class="th" data-tt="1"><span><i class="ico ico-bulb"></i></span><b>${st.t}</b><small>Schritt ${G.tut+1}/${TUT.length} ${tOp?'▴':'▾'}</small></div>`+(tOp?`<p>${st.x}</p>${pr?`<p style="color:var(--mut);font-size:13.5px">${Math.min(pr[0],pr[1])} von ${pr[1]} ${pr[2]}</p><div class="pb"><i style="width:${Math.min(100,pr[0]/pr[1]*100)}%"></i></div>`:''}<div class="row"><button class="btn" data-tt="4">Überspringen ›</button><button class="btn" data-tt="2">Einklappen</button><button class="btn" data-tt="3">Tipps aus</button></div>`:'');
  if(h!==tutH){tutH=h;el.innerHTML=h}el.style.display='block'}
 $('tut').onclick=e=>{const a=e.target.closest('[data-tt]');if(!a)return;const k=a.dataset.tt;if(k==='1'||k==='2')tutOpen=!tutOpen;else if(k==='4'){const st=curTut();if(st){(G.tskip=G.tskip||[]).push(st.id);G.tut++;tutOpen=true;toast(`Übersprungen: ${st.t}`)}}else if(k==='3'){try{localStorage.setItem('kd_tips','0')}catch(e){}toast('Tipps aus – im Menü wieder einschaltbar');updTgl()}tutTick()};
-function updTgl(){$('tgl').textContent='Tipps: '+(tutOn()?'an':'aus')}
+function updTgl(){$('tgl').textContent=''+(tutOn()?'an':'aus')}
 $('tgl').onclick=()=>{try{localStorage.setItem('kd_tips',tutOn()?'0':'1')}catch(e){}updTgl();tutTick()};
 $('trs').onclick=()=>{G.tut=0;G.tf={w:1};G.hn=[];G.tskip=[];try{localStorage.setItem('kd_tips','1')}catch(e){}updTgl();$('menu').style.display='none';tutLast=-2;tutTick();toast('Tutorial startet von vorn – erledigte Schritte werden übersprungen')};
 // Dialog
@@ -3830,7 +3831,7 @@ try{if(sessionStorage.getItem('kd_pulled')){sessionStorage.removeItem('kd_pulled
 
 // ===== Abwesenheit: Dorf lebt weiter (v187) =====
 const AWMIN=300,AWCAP=SEASON,AWSTEP=.5,AWBUD=9000;let awHid=null;
-{const b=$('awb'),u=()=>b.textContent='Wenn du weg bist: '+(AWAY_ON?'Dorf lebt weiter':'Dorf ruht');u();b.onclick=()=>{AWAY_ON=!AWAY_ON;try{localStorage.setItem('kd_away',AWAY_ON?'1':'0')}catch(e){}u()}}
+{const b=$('awb'),u=()=>b.textContent=AWAY_ON?'lebt weiter':'ruht';u();b.onclick=()=>{AWAY_ON=!AWAY_ON;try{localStorage.setItem('kd_away',AWAY_ON?'1':'0')}catch(e){}u()}}
 function awDur(sec){const m=sec/60,h=m/60;return m<90?`${Math.max(5,Math.round(m/5)*5)} Minuten`:h<36?`${Math.round(h)} Stunden`:`${Math.round(h/24)} Tage`}
 function awSnap(){const bs=new Set(G.b.filter(b=>!b.dead&&b.built).map(b=>b));return{time:G.time,stock:{...G.stock},names:new Set(G.s.map(s=>s.name+'|'+s.ix)),births:G.st.births||0,wed:G.st.wed||0,built:bs,cl:(G.chron||[]).length,pride:G.pride||0,pop:G.s.length}}
 function awayRun(sec){if(AWAY||!G||!AWAY_ON||!G.baseOK||!(sec>=AWMIN))return;const gt=sec*TS;if(gt<1)return;
