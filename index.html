@@ -234,13 +234,15 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
 #menu .lead{margin:6px 0 14px;color:var(--mut);font-size:15.5px}
 #menu dl{margin:0 0 12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:14.5px}
 #menu dt{color:var(--gold);font-weight:700}
+#menu .mseg{display:flex;gap:0;margin:4px 0 14px;border:1px solid var(--line);border-radius:12px;overflow:hidden}#menu .mseg button{flex:1;padding:10px 6px;font:inherit;font-weight:700;font-size:15px;background:transparent;color:var(--mut);border:0}#menu .mseg button.on{background:linear-gradient(#e9c77d,#c99a45);color:#2a1d0c}
 #menu dd{margin:0}
 #menu small{display:block;color:var(--mut);margin-top:12px;font-size:12.5px}
 #sync p{margin:6px 0;color:var(--mut);font-size:14.5px}#sync a{color:var(--gold)}#sync input{font:inherit;font-size:16px;width:100%;margin-top:8px;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--txt)}#sync ol{margin:6px 0 4px;padding-left:20px;font-size:14.5px;color:var(--mut)}
 </style>
 <div id="menu" role="dialog" aria-modal="true"><div class="box">
   <button id="mx" aria-label="Schließen">✕</button><h2>Varmby</h2><div style="color:var(--gold);opacity:.8;font-size:15px;margin:-4px 0 8px">Vom Dorf zur Stadt</div>
-  <p class="lead">Aufbaustrategie ohne Online-Zwang. Jeder Siedler hat Namen, Beruf und Werkzeug – und trägt jedes Brett selbst.</p>
+  <div class="mseg"><button class="on" data-mt="o">Optionen</button><button data-mt="e">Erklärung</button></div>
+  <div id="mte" style="display:none"><p class="lead">Aufbaustrategie ohne Online-Zwang. Jeder Siedler hat Namen, Beruf und Werkzeug – und trägt jedes Brett selbst.</p>
   <dl>
     <dt>Bauen</dt><dd>Knopf in der Mitte der Leiste, Gebäude wählen, Platz antippen, bestätigen. Träger liefern, ein Bauarbeiter baut.</dd>
     <dt>Rohstoffe</dt><dd>Holzfäller, Steinmetz und Fischer gehen selbst zur nächsten Quelle. Ein Förster versorgt 2–3 Holzfäller.</dd>
@@ -251,8 +253,8 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <dt>Mauern und Tore</dt><dd>Ab Stufe 4 kannst du im Baumenü unter „Wege & Mauern“ eine Befestigung zeichnen – frei, wie du magst. Vier Stufen: Holzzaun (ab Stufe 4), Palisade (ab 5), Steinmauer (ab 6) und Stadtmauer mit Zinnen und Türmen (ab Stufe 7). Zieh mit einer höheren Stufe über ein vorhandenes Stück, dann wird nur dieses ausgebaut. Wo eine Straße die Mauer kreuzt, entsteht ein Tor, das mitwächst: Holzgatter, Palisadentor, Steintor, Torturm. Die Bauarbeiter bringen das Material und bauen Feld für Feld; steht Wald im Weg, rodet der Holzfäller zuerst. Mauern sind echte Grenzen – durch kommt man nur an Toren.</dd>
     <dt>Leiste unten</dt><dd>Karte, Wirtschaft (Vorräte und Betriebe), Bauen, Leute und Fortschritt (Ziele und Chronik). Im Querformat steht sie rechts. Das (i) blendet Erklärungen ein.</dd>
     <dt>Kamera</dt><dd>iPhone: wischen verschiebt, zwei Finger zoomen und drehen. Computer: linke Maustaste verschiebt, rechte dreht und neigt, Mausrad zoomt; WASD/Pfeile, Q/E drehen, Leertaste Tempo, B Baumenü, Esc schließt. Siedler antippen, um ihnen zu folgen.</dd>
-  </dl>
-  <div class="row">
+  </dl></div>
+  <div id="mto"><div class="row">
     <button class="btn pri" id="go">Weiterspielen</button>
     <button class="btn" id="rgb">Region – deine Dörfer</button>
     <button class="btn" id="neu">Dieses Dorf neu beginnen</button>
@@ -268,7 +270,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="rgd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.08)"></div>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.76</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.77</small></div>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -1065,7 +1067,7 @@ function hofN(){const S=new Set();for(let i=0;i<N;i++)if(HOF[i])S.add(HOF[i]);re
 const tierP=k=>{const N=(TIERS[k]&&TIERS[k].need)||[];return[N.filter(([,f])=>f()).length,N.length,'Bedingungen']},canB=t=>unlocked(t)&&!baseLock(t);const tierOf=t=>{for(let k=1;k<TIERS.length;k++)if(TIERS[k].un.includes(t))return k;return 1};
 const RANKS=[{n:'unbekannt',p:0},{n:'bescheiden',p:10,u:'Die Nachbardörfer kennen euch'},{n:'angesehen',p:25,u:'Zuzug kommt häufiger'},{n:'geachtet',p:45,u:'Der Händler tauscht großzügiger'},{n:'bekannt',p:70,u:'Schmuckbau: Zierbrunnen'},{n:'berühmt',p:100,u:'Schmuckbau: Denkmal'},{n:'legendär',p:140,u:'Feste dauern doppelt so lang'},{n:'sagenumwoben',p:200,u:'Ausbesserungen brauchen nur halb so viel Material'},{n:'unvergessen',p:300,u:'Der Händler kommt doppelt so oft'}];
 const rankOf=()=>{let k=0;for(let i=0;i<RANKS.length;i++)if((G.ansV||0)>=RANKS[i].p)k=i;return Math.max(k,G.rk||0)},festK=()=>rankOf()>=6?2:1;
-const ANSM=[0,10,22,40,65,95,135,190,300],VSN=['Ein Bett','Frisches Wasser','Schule','Gesundheit'];
+const ANSM=[0,10,22,40,65,95,135,190,300],VSN=['Ein Bett','Frisches Wasser','Gasthaus','Schule','Gesundheit'];
 function ansParts(){const T=G.tier||1,M=ANSM[Math.min(8,T)]||300,bs=G.b.filter(b=>!b.dead&&b.built);
  const fv=bs.filter(b=>FIVE(b));let au=1;if(fv.length){let a=0;for(const b of fv)a+=Math.min(1,lvS(b)/Math.max(1,reachMax(b)));au=a/fv.length}
  const gp=bs.length?1-bs.filter(b=>b.dmg).length/bs.length:1,sk=bs.some(b=>b.type==='kirche')?1:0,
@@ -1076,7 +1078,7 @@ function ansParts(){const T=G.tier||1,M=ANSM[Math.min(8,T)]||300,bs=G.b.filter(b
   hw=(G.medals||[]).some(x=>x.m===1&&x.y>=yearN()-1),fu=Math.max(0,.5*fe+.5*ve-(hw?.35:0));
  const wS=T>=2?.5:.6,wN=T>=2?.25:0,wF=T>=2?.25:.4,hs=[],hn=[],hf=[],up=fv.filter(b=>lvS(b)<reachMax(b)).length,dm=bs.filter(b=>b.dmg).length,nm=Math.ceil(2+2*T-yr(G.st.nh)),fm=Math.ceil((2-yr(G.st.fh))*2)/2;
  if(up)hs.push(`${up} ${up>1?'Gebäude':'Gebäude'} ausbauen`);if(dm)hs.push(`${dm} ${dm>1?'Gebäude':'Gebäude'} ausbessern`);if(T>=2&&!sk)hs.push('eine Kapelle bauen');if(T>=5&&sm<1)hs.push('Schmuck aufstellen');
- if(T>=2&&nm>0)hn.push(`noch ${nm} ${nm>1?'Aufträge':'Auftrag'} erfüllen`);if(T>=2&&fm>0)hf.push(fm>1?'noch zwei Feste feiern':'noch ein Fest feiern');for(const n of vs)if(n.f()<.98)hf.push(n.n==='Ein Bett'?'Betten für alle':n.n==='Frisches Wasser'?'Wasser für alle Häuser':n.n==='Schule'?'Schulplätze für alle Kinder':'einen Heiler');if(hw)hf.push('der Hungerwinter wirkt nach');
+ if(T>=2&&nm>0)hn.push(`noch ${nm} ${nm>1?'Aufträge':'Auftrag'} erfüllen`);if(T>=2&&fm>0)hf.push(fm>1?'noch zwei Feste feiern':'noch ein Fest feiern');for(const n of vs)if(n.f()<.98)hf.push(n.n==='Ein Bett'?'Betten für alle':n.n==='Frisches Wasser'?'Wasser für alle Häuser':n.n==='Schule'?'Schulplätze für alle Kinder':n.n==='Gasthaus'?(()=>{const sN=seatSum(),nd=seatNeed();return sN<nd?`${nd-sN} Plätze im Gasthaus`:'warmes Essen im Gasthaus'})():'einen Heiler');if(hw)hf.push('der Hungerwinter wirkt nach');
  return{M,T,s:[sch*M*wS,M*wS,hs],n:[nb*M*wN,M*wN,hn],f:[fu*M*wF,M*wF,hf],fe,ve,hw}}
 const ansT=()=>{const q=ansParts();return q.s[0]+q.n[0]+q.f[0]};
 function ansLog(x){const t=ansT(),d=Math.round(t-(G.st.aT??t));G.st.aT=t;(G.st.al=G.st.al||[]).unshift({x,d});if(G.st.al.length>6)G.st.al.length=6}
@@ -3717,7 +3719,8 @@ function renderSync(){const el=$('sync');if(!el)return;const c=SY.get();
 
 G={b:[],s:[],stock:{},time:0};mkIcons();
 const sgB=$('sgn');const sgU=()=>sgB.textContent='Schilder: '+(SIGNS_ON?'an':'aus');sgU();sgB.onclick=()=>{SIGNS_ON=!SIGNS_ON;try{localStorage.setItem('kd_signs',SIGNS_ON?'1':'0')}catch(e){}V.setSigns(SIGNS_ON);sgU()};
-{const eB=$('eco'),eU=()=>eB.textContent='Energiesparmodus: '+(ECO?'an':'aus');eU();eB.onclick=()=>{ECO=!ECO;try{localStorage.setItem('kd_eco',ECO?'1':'0')}catch(e){}V.applyEco();eU()}}try{V.applyEco()}catch(e){}
+{const ms=[...document.querySelectorAll('#menu .mseg button')];for(const b of ms)b.onclick=()=>{for(const x of ms)x.classList.toggle('on',x===b);$('mto').style.display=b.dataset.mt==='o'?'':'none';$('mte').style.display=b.dataset.mt==='e'?'':'none';$('menu').querySelector('.box').scrollTop=0}}
+ {const eB=$('eco'),eU=()=>eB.textContent='Energiesparmodus: '+(ECO?'an':'aus');eU();eB.onclick=()=>{ECO=!ECO;try{localStorage.setItem('kd_eco',ECO?'1':'0')}catch(e){}V.applyEco();eU()}}try{V.applyEco()}catch(e){}
  {const nB=$('ngt'),nU=()=>nB.textContent='Nacht: '+(NIGHT_ON?'sanft':'aus');nU();nB.onclick=()=>{NIGHT_ON=!NIGHT_ON;try{localStorage.setItem('kd_night',NIGHT_ON?'1':'0')}catch(e){}nU()}}
 let ok=false;try{ok=load()}catch(e){console.error(e)}if(!ok){try{ok=load('kleinesdorf1_bak')}catch(e){}}if(!ok){newGame();if(G_OLD)setTimeout(()=>toast('Neue, größere Karte mit Nebel – ein neues Dorf beginnt'),900)}else setTimeout(()=>toast(`Spielstand geladen – Tag ${Math.floor(G.time/DAY)+1}, ${G.s.length} Einwohner`),600);V.syncAnimals();buildBar();refreshBar();hud();placePanels();$('load').remove();
 
