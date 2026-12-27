@@ -267,7 +267,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="rgd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.08)"></div>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.66</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.67</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -584,7 +584,7 @@ function resStat(b){const R=RSRC[b.type];if(!R||!b.built||b.dead||relocOf(b))ret
  const fo=b.type==='holz'&&G.b.some(x=>!x.dead&&x.built&&x.type==='foerster'&&Math.hypot(x.x-b.x,x.y-b.y)<14),nm=B[b.type].n,where=best?` ${Math.round(Math.hypot(best.x-cx,best.y-cy))} Felder ${dirTxt(best.x-cx,best.y-cy)}`:'',D=Math.round(d);let o;
  if(!L.length)o={lv:'bad',t:`Keine ${R.n} mehr in Reichweite – ${nm} an einen neuen Platz versetzen${b.type==='erzmine'?' oder einen Geologen suchen lassen':''}.`};
  else if(d>R.r)o={lv:'bad',t:`Nächste ${R.n} ${D} Felder entfernt – zu weit, hier wird nichts mehr geholt. Reiches Vorkommen${where}. ${nm} dorthin versetzen.`};
- else if(d>9&&!(b.type==='holz'&&fo))o={lv:'warn',t:`Weiter Weg: nächste ${R.n} ${D} Felder entfernt. Reiches Vorkommen${where} – Versetzen spart viel Laufzeit.`};
+ else if(d>14&&!(b.type==='holz'&&fo)&&best&&Math.hypot(best.x-cx,best.y-cy)<d-6)o={lv:'warn',t:`Weiter Weg: nächste ${R.n} ${D} Felder entfernt. Reiches Vorkommen${where} – Versetzen spart viel Laufzeit.`};
  else if(R.lo&&near<R.lo&&!fo)o={lv:'warn',t:`In der Nähe nur noch wenig ${R.e} (etwa ${near}) – bald aufgebraucht. Reiches Vorkommen${where}.${b.type==='holz'?' Ein Förster pflanzt nach.':''}`};
  else o={lv:'ok',t:`${R.n[0].toUpperCase()+R.n.slice(1)} in der Nähe${R.lo?` · etwa ${near} ${R.e} im Umkreis von 10 Feldern`:''}${b.type==='holz'&&fo?' · Förster pflanzt nach':''}.`};
  b.rsC={lv:o.lv,txt:o.t,best,t:G.time};return b.rsC}
