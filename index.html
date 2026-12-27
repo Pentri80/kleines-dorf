@@ -258,6 +258,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
     <button class="btn" id="neu">Dieses Dorf neu beginnen</button>
     <button class="btn" id="sgn">Schilder: an</button>
     <button class="btn" id="ngt">Nacht: sanft</button>
+     <button class="btn" id="eco">Energiesparmodus: aus</button><p class="sub" style="margin:-2px 4px 6px;font-size:13px">Schont Akku und hält das Telefon kühler: 30 statt 60 Bilder pro Sekunde, etwas geringere Bildschärfe, einfachere Schatten. Das Spiel läuft genauso weiter.</p>
     <button class="btn" id="awb">Wenn du weg bist: Dorf lebt weiter</button>
     <button class="btn" id="tgl">Tipps: an</button>
     <button class="btn" id="trs">Tutorial von vorn</button>
@@ -267,7 +268,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="rgd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.08)"></div>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.74</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.75</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -277,6 +278,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
 let SIGNS_ON=true;try{SIGNS_ON=localStorage.getItem('kd_signs')!=='0'}catch(e){}
 var GC=false,HOME={wohnhaus:1,stadthaus:1,buergerhaus:1,patrizier:1,eckhaus:1},TOWN={stadthaus:1,buergerhaus:1,patrizier:1,eckhaus:1},ZT={baecker:'schau',metzger:'schau',schmied:'tor',werkzeug:'tor',weber:'klapp',brauerei:'tor',heiler:'schau'},ZN={baecker:'Bäckerladen',metzger:'Fleischerladen',schmied:'Schmiede',werkzeug:'Werkzeugladen',weber:'Tuchladen',brauerei:'Brauhaus',heiler:'Apotheke'},homeW=b=>b?(HOMEW[b.type]||(b.tw&&ZN[b.type]?3:0)):0,ZG={baecker:'Bäckerzunft',metzger:'Metzgerzunft',schmied:'Schmiedezunft',werkzeug:'Schmiedezunft',weber:'Weberzunft',brauerei:'Brauerzunft',heiler:'Krämerzunft'},isTB=b=>!!b&&!!(TOWN[b.type]||b.tw),AWAY=false,AWAY_ON=true;try{AWAY_ON=localStorage.getItem('kd_away')!=='0'}catch(e){}
 let NIGHT_ON=true;try{NIGHT_ON=localStorage.getItem('kd_night')!=='0'}catch(e){}
+let ECO=false;try{ECO=localStorage.getItem('kd_eco')==='1'}catch(e){}let INPT=0;
 const T=32,W=96,H=96,N=W*H,DAY=600,SD=3,SEASON=DAY*SD,YEAR=SEASON*4,SPEED=34,TS=.5;
 const GOODS=['Holz','Bretter','Stein','Fisch','Wild','Beeren','Getreide','Mehl','Wasser','Brot','Wurst','Honig','Bier','Erz','Eisen','Werkzeug','Schwein','Wolle','Kleidung','Kraeuter','Lehm','Ziegel','Holzkohle','Wachs','Kerzen','Felle','Leder','Schuhe','Geschirr','Faesser','Tuche','Sand','Glas','Golderz','Schmuck'];
 const GN={Kraeuter:'Kräuter',Faesser:'Fässer'},gN=g=>GN[g]||g,goodVis=g=>(G.stock[g]||0)>0||Object.keys(B).some(t=>(B[t].out||[]).includes(g)&&unlocked(t))||Object.entries(BYP).some(([t,y])=>y[0]===g&&unlocked(t)&&unlocked(y[1]));
@@ -1375,7 +1377,7 @@ function update(dt){G.tk=(G.tk||0)+1;if((G._gcT||0)<G.time||G._gcT>G.time+10){G.
 /* =================== 3D-ANSICHT =================== */
 const V=(()=>{
 const TH=THREE,v3=new TH.Vector3(),q4=new TH.Quaternion(),eu=new TH.Euler(),m4=new TH.Matrix4(),sc3=new TH.Vector3(),col=new TH.Color();
-const R=window.__R=new TH.WebGLRenderer({antialias:true,alpha:true});R.localClippingEnabled=true;R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.shadowMap.enabled=true;R.shadowMap.type=TH.PCFSoftShadowMap;
+const R=window.__R=new TH.WebGLRenderer({antialias:true,alpha:true});R.localClippingEnabled=true;R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.shadowMap.enabled=true;R.shadowMap.type=TH.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
 R.domElement.id='c';document.body.prepend(R.domElement);
 const scene=new TH.Scene();window.__scene=scene;const camera=new TH.PerspectiveCamera(42,1,.1,420);
 scene.fog=new TH.Fog(0x9cc7e0,30,80);
@@ -3208,7 +3210,10 @@ function frame(t,dt){lvlTick();vorTick(t);if(DEMO.length)demoTick(dt*Math.max(.5
  const rb=G.place&&G.ghost?{type:G.place,x:G.ghost.x,y:G.ghost.y,r:G.ghost.r|0}:G.sel&&!G.sel.dead?G.sel:null;
  const rr=rb?(B[rb.type].r||(G.place&&(rb.type==='scheune'||rb.type==='lager')?STR:0)):0;if(rr){radRing.scale.set(rr,rr,1);radRing.position.set(bcx(rb),hAt(bcx(rb),bcy(rb))+.3,bcy(rb));const stR=rr===STR&&!B[rb.type].r;radRing.material.color.set(stR?0x5aa8ff:0xfff2c8);radRing.visible=true;radDisc.visible=stR;if(stR){radDisc.scale.set(rr,rr,1);radDisc.position.copy(radRing.position)}}else{radRing.visible=false;radDisc.visible=false}
  updGhost();updAnimals(t,dt);updFall(sd);updParticles(dt);
- if(!AWAY||!(V.awR=(V.awR+1||0)%8))R.render(scene,camera)}
+ if(AWAY){if(!(V.awR=(V.awR+1||0)%8))R.render(scene,camera);return}
+  {const ck=camera.position.x.toFixed(3)+','+camera.position.y.toFixed(3)+','+camera.position.z.toFixed(3)+','+camera.quaternion.x.toFixed(4)+camera.quaternion.y.toFixed(4)+camera.quaternion.w.toFixed(4)+R.domElement.width,moved=ck!==V.ck,still=(G.paused||dlgOn)&&!moved&&performance.now()-INPT>600&&!G.ghost&&!G.mv;V.ck=ck;V.fN=(V.fN||0)+1;
+   if(still&&performance.now()-(V.lr||0)<1000)return;V.lr=performance.now();
+   if(moved||V.fN%(ECO?4:2)===0)R.shadowMap.needsUpdate=true;R.render(scene,camera)}}
 
 /* ---------- Symbole fürs Baumenü ---------- */
 function icons(types){const sc=new TH.Scene(),c=new TH.PerspectiveCamera(30,116/100,.1,50);sc.add(new TH.HemisphereLight(0xffffff,0x8a7a5a,.75));const dl=new TH.DirectionalLight(0xffffff,.7);dl.position.set(-3,6,5);sc.add(dl);
@@ -3218,7 +3223,7 @@ function icons(types){const sc=new TH.Scene(),c=new TH.PerspectiveCamera(30,116/
 const ICB={};function iconB(b){const st=FIVE(b)?lvS(b):0,k=b.type+'|'+(b.lvl??1)+'|'+st+(b.tw?'|tw':'');if(ICB[k])return ICB[k];if(b.tw)return icons[b.type];const sc=new TH.Scene(),c=new TH.PerspectiveCamera(30,116/100,.1,50);sc.add(new TH.HemisphereLight(0xffffff,0x8a7a5a,.75));const dl=new TH.DirectionalLight(0xffffff,.7);dl.position.set(-3,6,5);sc.add(dl);
  R.setSize(116,100,false);R.setClearColor(0x000000,0);M5=st;const m=model(b.type,b.lvl??1);M5=0;sc.add(m.g);c.position.set(2.6,3.2,4.6);c.lookAt(0,.62,0);R.render(sc,c);ICB[k]=R.domElement.toDataURL();R.setClearColor(0x9cc7e0,1);resize();return ICB[k]}
 
-return{model,iconB,setSigns:on=>{for(const m of bm.values())if(m.sign)m.sign.visible=on&&!m.cut},rebuild,graves,delS,R,scene,camera,cam,world:s=>{buildWorld(s);initFauna()},addB,builtB,delB,addS,clear,center,resize,frame,pick,pickArr,ground,fall,chips,icons,syncAnimals,falling,hAt,terrDirty:false,deepW:[],tuft:[],flower:[]};
+return{applyEco:()=>{R.setPixelRatio(ECO?Math.min(1.25,devicePixelRatio||1):Math.min(2,devicePixelRatio||1));const ms=ECO?1024:2048;if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}R.shadowMap.type=ECO?TH.PCFShadowMap:TH.PCFSoftShadowMap;resize();R.shadowMap.needsUpdate=true},model,iconB,setSigns:on=>{for(const m of bm.values())if(m.sign)m.sign.visible=on&&!m.cut},rebuild,graves,delS,R,scene,camera,cam,world:s=>{buildWorld(s);initFauna()},addB,builtB,delB,addS,clear,center,resize,frame,pick,pickArr,ground,fall,chips,icons,syncAnimals,falling,hAt,terrDirty:false,deepW:[],tuft:[],flower:[]};
 })();
 
 /* =================== BEDIENUNG =================== */
@@ -3712,7 +3717,8 @@ function renderSync(){const el=$('sync');if(!el)return;const c=SY.get();
 
 G={b:[],s:[],stock:{},time:0};mkIcons();
 const sgB=$('sgn');const sgU=()=>sgB.textContent='Schilder: '+(SIGNS_ON?'an':'aus');sgU();sgB.onclick=()=>{SIGNS_ON=!SIGNS_ON;try{localStorage.setItem('kd_signs',SIGNS_ON?'1':'0')}catch(e){}V.setSigns(SIGNS_ON);sgU()};
-{const nB=$('ngt'),nU=()=>nB.textContent='Nacht: '+(NIGHT_ON?'sanft':'aus');nU();nB.onclick=()=>{NIGHT_ON=!NIGHT_ON;try{localStorage.setItem('kd_night',NIGHT_ON?'1':'0')}catch(e){}nU()}}
+{const eB=$('eco'),eU=()=>eB.textContent='Energiesparmodus: '+(ECO?'an':'aus');eU();eB.onclick=()=>{ECO=!ECO;try{localStorage.setItem('kd_eco',ECO?'1':'0')}catch(e){}V.applyEco();eU()}}try{V.applyEco()}catch(e){}
+ {const nB=$('ngt'),nU=()=>nB.textContent='Nacht: '+(NIGHT_ON?'sanft':'aus');nU();nB.onclick=()=>{NIGHT_ON=!NIGHT_ON;try{localStorage.setItem('kd_night',NIGHT_ON?'1':'0')}catch(e){}nU()}}
 let ok=false;try{ok=load()}catch(e){console.error(e)}if(!ok){try{ok=load('kleinesdorf1_bak')}catch(e){}}if(!ok){newGame();if(G_OLD)setTimeout(()=>toast('Neue, größere Karte mit Nebel – ein neues Dorf beginnt'),900)}else setTimeout(()=>toast(`Spielstand geladen – Tag ${Math.floor(G.time/DAY)+1}, ${G.s.length} Einwohner`),600);V.syncAnimals();buildBar();refreshBar();hud();placePanels();$('load').remove();
 
 /* ---------- Tutorial, Tipps & Stufenaufstieg ---------- */
@@ -3850,7 +3856,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!AWAY)a
 if(ok&&G.svTs)setTimeout(()=>awayRun((Date.now()-G.svTs)/1000),900);
 window.__away={run:awayRun,get on(){return AWAY}};
 let last=performance.now();
-function loop(now){requestAnimationFrame(loop);const rdt=Math.min(.1,(now-last)/1000);last=now;try{if(!G.paused&&!dlgOn&&!AWAY){let g=rdt*G.speed*TS;while(g>0){const d=Math.min(.05,g);update(d);g-=d}}}catch(e){console.error(e);if(!loop.err){loop.err=1;toast('Kleiner Fehler im Spiel – läuft weiter')}}try{V.frame(now/1000,rdt)}catch(e){console.error(e)}}
+for(const ev of['pointerdown','pointermove','wheel','keydown'])window.addEventListener(ev,()=>{INPT=performance.now()},{passive:true,capture:true});
+function loop(now){requestAnimationFrame(loop);if(ECO&&now-last<31)return;const rdt=Math.min(.1,(now-last)/1000);last=now;try{if(!G.paused&&!dlgOn&&!AWAY){let g=rdt*G.speed*TS;while(g>0){const d=Math.min(.05,g);update(d);g-=d}}}catch(e){console.error(e);if(!loop.err){loop.err=1;toast('Kleiner Fehler im Spiel – läuft weiter')}}try{V.frame(now/1000,rdt)}catch(e){console.error(e)}}
 requestAnimationFrame(loop);
 window.__wear=wear;window.__pave=pave;window.__road={rplan,proad,get n(){return rpN},tiles:rdTiles,ok:i=>rdOk(i)};window.__wall={wl,wq,clr,get n(){return wqN},ok:i=>wOk(i)};window.__lv={NEEDS,TIERS};window.__reveal=(x,y,r)=>{revealAt(x+.5,y+.5,r);FOGD=true;poiCheck()};window.__seenCount=()=>seen.reduce((a,v)=>a+v,0);window.__dorf={gates:b=>[GATE.get(b.ix),GATE2.get(b.ix)],yardAt:i=>yard[i],awBuild:r=>awBuild(r),planDirty:()=>{PLD=true},startRoad:m=>startRoad(m),showWall:()=>showWall(),tierInfo,tierOf,occupy,growFit,fpFor,doorT,save:()=>save(),rd:()=>RD,wlA:()=>wl,wlDirty:()=>{WLD=true},waterA:()=>water,gateOk:i=>gateOk(i),shoreClear,noPave,beach:()=>beach,CATS,FP,doorTurn,churchGround,jamCheck,leisure,marketGround,bestStore,stSave,gardenAdjust,farmRoom,canWhy,YX,get G(){return G},showInfo:()=>showInfo(),slots:()=>SLOTS,calcSlots:(x,y)=>calcSlots(x,y),fp:(a,b)=>findPath(a,b),fenceE,FEDGE,yard,occ,resWarn,mkS,die,kin,capOf,update,B,mkB,canPlace,V,field,fOwn,tree,rock,startMove,showPlace,townTick,canRot,clearOre:()=>{for(let i=0;i<N;i++)ore[i]=0},lehm,gold,seen,isMt,wallClosed,oreSum:()=>ore.reduce((a,v)=>a+v,0)};
 }
