@@ -267,7 +267,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="rgd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.08)"></div>
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <div id="sync" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.68</small>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.69</small>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -380,8 +380,10 @@ const hlpT=(s,b)=>HOFT[b.type]?(s.f?'Magd':'Knecht'):xpOf(s,b.type)<.25?'Lehrlin
 const hlpF=b=>1+hlpOf(b).reduce((a,s)=>a+(HOFT[b.type]||xpOf(s,b.type)>=.25?.55:.35),0);
 const hlpFs=s=>{const b=G.b.find(b=>b.worker===s);return b?hlpF(b):1};
 function hlpRel(s){s.hb=null;s.job=jobFor(s);s.ai=aiFor(s);s.anim=null;s.tx=null}
+function* doRepair(s){const dm=G.b.filter(x=>!x.dead&&x.built&&x.dmg&&!(x.rpBy&&G.s.includes(x.rpBy)&&x.rpBy.job==='bauhuette')&&Object.entries(upkOf(x)).every(([g,v])=>avG(g)-vorN(g)>=v));if(dm.length){const x=dm.reduce((a,c)=>Math.hypot(c.x-s.x/T,c.y-s.y/T)<Math.hypot(a.x-s.x/T,a.y-s.y/T)?c:a),u=upkOf(x);x.rpBy=s;s.lr={...u};s.lAi=s.ai;for(const g in u)G.lres[g]+=u[g];s.act=`holt Material, um ${bName(x)} auszubessern`;yield* enter(s,nearSt(s.x,s.y));s.lr=null;let n=0;for(const g in u){G.lres[g]-=u[g];const k=Math.min(u[g],G.stock[g]);G.stock[g]-=k;flow(g,'c',k);n+=k}s.carry=Object.keys(u)[0]||'Bretter';s.cn=n;s.act=`bringt Material zu ${bName(x)}`;
+   const sp=bpx(x,0,fpOf(x)[1]/2+.15);yield* walkPx(s,sp[0],sp[1]);s.tx=bcx(x)*T;s.ty=bcy(x)*T;s.anim='hammer';s.act=`bessert ${bName(x)} aus`;yield* wait(s,6*hs(s),'hammer');s.tx=null;s.carry=null;s.anim=null;x.dmg=false;x.rpBy=null;return true}return false}
 function* helperAI(s,b){s.act='geht zur Arbeit';while(!b.dead&&s.hb===b.ix){yield* guard(s);if(nightNow()){yield* sleep(s);continue}if(yield* maybePub(s))continue;if(yield* maybeFest(s))continue;
- s.act=`${hlpT(s,b)} bei ${b.worker?b.worker.name:B[b.type].n}: ${HACT[b.type]||'packt mit an'}`;yield* enter(s,b);const d=14+Math.random()*16;yield* wait(s,d);if(s.hb!==b.ix)break;s.xp=s.xp||{};s.xp[b.type]=Math.min(.95,(s.xp[b.type]||0)+d*(1+.5*(s.edu||0))*(b.tw?1.5:1)/7800);
+ if(b.type==='bauhuette'&&(yield* doRepair(s)))continue;s.act=`${hlpT(s,b)} bei ${b.worker?b.worker.name:B[b.type].n}: ${HACT[b.type]||'packt mit an'}`;yield* enter(s,b);const d=14+Math.random()*16;yield* wait(s,d);if(s.hb!==b.ix)break;s.xp=s.xp||{};s.xp[b.type]=Math.min(.95,(s.xp[b.type]||0)+d*(1+.5*(s.edu||0))*(b.tw?1.5:1)/7800);
  const[dx,dy]=doorPx(b);s.act=`${hlpT(s,b)}: räumt draußen auf`;yield* walkPx(s,dx+(Math.random()-.5)*T*1.2,dy+(Math.random()*.6+.2)*T);yield* wait(s,3+Math.random()*4)}
  if(s.hb===b.ix)hlpRel(s)}
 function staffTick(){for(const s of G.s)if(s.hb!=null){const b=G.b[s.hb],L=b?hlpOf(b):[];if(!b||!okW(s,b)||s.age<15||s.age>=RA(s)||L.indexOf(s)>=hlpCap(b))hlpRel(s)}
@@ -659,10 +661,10 @@ const JOBS={
  *metzger(s,b){const r=yield* craft(s,b,['Schwein'],'Wurst',6,12,'macht Würste');if(r&&unlocked('gerber')&&Math.random()<.35&&!b.dead){b.out.Felle=(b.out.Felle||0)+1;flow('Felle','p',1)}return r},
  *kirche(s,b){yield* enter(s,b);const h=hour();s.act=h>11.8&&h<12.4?'läutet die Mittagsglocke':rnd(['hält eine Andacht','liest in der Bibel','besucht die Alten']);b.working=true;yield* wait(s,5);b.working=false;return true},
  *rathaus(s,b){yield* enter(s,b);s.act=rnd(['hält Sprechstunde im Rathaus','unterschreibt Urkunden','berät sich mit dem Gemeinderat','plant das nächste Fest']);b.working=true;yield* wait(s,6);b.working=false;return true},
- *bauhuette(s,b){const lv=b.lvl||1,cap=[0,4,6,8][lv]||4,open=G.b.filter(x=>!x.dead&&siteOf(x)).length,nh=G.b.filter(x=>!x.dead&&x.built&&x.type==='bauhuette').length;b.note=open>3*nh+1?`${open} Baustellen offen – eine weitere Bauhütte hilft`:'';
+ *bauhuette(s,b){const lv=b.lvl||1,cap=[0,4,6,8][lv]||4,open=G.b.filter(x=>!x.dead&&siteOf(x)).length,nh=G.b.filter(x=>!x.dead&&x.built&&x.type==='bauhuette').length;const ndm=G.b.filter(x=>!x.dead&&x.built&&x.dmg).length;b.note=open+ndm/3>3*nh+1?`${open} Baustellen offen${ndm?` und ${ndm} Ausbesserungen`:''} – eine weitere Bauhütte hilft`:'';
+  if(!vorB()&&G.b.filter(x=>!x.dead&&x.built&&x.dmg).length>=3&&(s.rpAlt=!s.rpAlt)&&(yield* doRepair(s)))return true;
   const t=pickTask(s,{site:1,cap});if(t&&t.k==='c'&&t.st&&isSt(t.from)){const so=siteOf(t.to);let rem=cap-(t.n||1);if(so)for(const g2 in so.cost){if(rem<=0)break;if(g2===t.g)continue;const nd=so.cost[g2]-(t.st.have[g2]||0)-(t.st.inb[g2]||0),av=avG(g2),k=Math.min(rem,nd,av);if(k>0){(t.ex=t.ex||[]).push({g:g2,n:k});G.lres[g2]+=k;t.st.inb[g2]=(t.st.inb[g2]||0)+k;rem-=k}}}if(t){s.task=t;s.tAi=s.ai;if(t.k==='b')yield* doBuild(s,t.site);else yield* doCarry(s,t);s.task=null;return true}
-  {const dm=G.b.filter(x=>!x.dead&&x.built&&x.dmg&&!(x.rpBy&&G.s.includes(x.rpBy)&&x.rpBy.job==='bauhuette')&&Object.entries(upkOf(x)).every(([g,v])=>avG(g)-vorN(g)>=v));if(dm.length){const x=dm.reduce((a,c)=>Math.hypot(c.x-s.x/T,c.y-s.y/T)<Math.hypot(a.x-s.x/T,a.y-s.y/T)?c:a),u=upkOf(x);x.rpBy=s;s.lr={...u};s.lAi=s.ai;for(const g in u)G.lres[g]+=u[g];s.act=`holt Material, um ${bName(x)} auszubessern`;yield* enter(s,nearSt(s.x,s.y));s.lr=null;let n=0;for(const g in u){G.lres[g]-=u[g];const k=Math.min(u[g],G.stock[g]);G.stock[g]-=k;flow(g,'c',k);n+=k}s.carry=Object.keys(u)[0]||'Bretter';s.cn=n;s.act=`bringt Material zu ${bName(x)}`;
-   const sp=bpx(x,0,fpOf(x)[1]/2+.15);yield* walkPx(s,sp[0],sp[1]);s.tx=bcx(x)*T;s.ty=bcy(x)*T;s.anim='hammer';s.act=`bessert ${bName(x)} aus`;yield* wait(s,6*hs(s),'hammer');s.tx=null;s.carry=null;s.anim=null;x.dmg=false;x.rpBy=null;return true}}
+  if(yield* doRepair(s))return true;
   if(rpN&&(yield* planPave(s)))return true;
   if(wqN&&(yield* wallWork(s)))return true;
   if(Math.random()<.35&&(yield* roadTidy(s)))return true;
