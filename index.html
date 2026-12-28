@@ -272,7 +272,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <h4 class="mh" id="synch">Ein Dorf auf allen Geräten</h4>
   <div id="sync"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.79</small></div>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.80</small></div>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -386,6 +386,14 @@ const hlpT=(s,b)=>HOFT[b.type]?(s.f?'Magd':'Knecht'):xpOf(s,b.type)<.25?'Lehrlin
 const hlpF=b=>1+hlpOf(b).reduce((a,s)=>a+(HOFT[b.type]||xpOf(s,b.type)>=.25?.55:.35),0);
 const hlpFs=s=>{const b=G.b.find(b=>b.worker===s);return b?hlpF(b):1};
 function hlpRel(s){s.hb=null;s.job=jobFor(s);s.ai=aiFor(s);s.anim=null;s.tx=null}
+function bhNote(open,ndm,nh){if(!(open+ndm/3>3*nh+1))return'';
+ // Was fehlt den Baustellen? Erst Material prüfen, dann erst Bauleute empfehlen
+ const need={};let ready=0;for(const x of G.b){if(x.dead)continue;const so=siteOf(x);if(!so)continue;let ok=true;for(const g in so.cost){const m=so.cost[g]-((so.o.have&&so.o.have[g])||0)-((so.o.inb&&so.o.inb[g])||0);if(m>0){need[g]=(need[g]||0)+m;ok=false}}if(ok)ready++}
+ for(const x of G.b)if(!x.dead&&x.built&&x.dmg)for(const[g,v]of Object.entries(upkOf(x)))need[g]=(need[g]||0)+v;
+ const PRD={Stein:'Steinmetz',Bretter:'Sägewerk',Holz:'Holzfäller',Ziegel:'Ziegelei',Lehm:'Lehmgrube',Eisen:'Schmiede',Werkzeug:'Werkzeugmacher'};
+ const short=Object.entries(need).filter(([g,n])=>(G.stock[g]||0)-(G.lres[g]||0)<n*.5).sort((a,c)=>c[1]-a[1]);
+ if(short.length){const[g,n]=short[0];return`${open} Baustellen offen${ndm?` und ${ndm} Ausbesserungen`:''} – es fehlt ${gN(g)} (${Math.max(0,(G.stock[g]||0)-(G.lres[g]||0))} da, ${n} gebraucht). Mehr Bauhütten helfen erst danach${PRD[g]?` – stärke den ${PRD[g]}`:''}`}
+ return ready>2*nh?`${open} Baustellen offen, ${ready} davon mit Material – eine weitere Bauhütte hilft`:''}
 function matTxt(c,h){return Object.entries(c).map(([g,v])=>{const n=(h&&h[g])||0;return`<span class="mat${n<v?' miss':''}">${gN(g)} <b>${n}/${v}</b></span>`}).join('')}
 function dmgTxt(b){const bh=G.b.some(x=>!x.dead&&x.built&&x.type==='bauhuette'&&x.worker);return`<p class="tlup"><i class="ico ico-tools"></i> Braucht Ausbesserung (${Object.entries(upkOf(b)).map(([g,v])=>v+' '+gN(g)).join(', ')}) – ${HOME[b.type]?'das kostet etwas Ansehen':'arbeitet bis dahin langsamer'}. ${bh?(b.rpBy&&G.s.includes(b.rpBy)?`${b.rpBy.name} ist schon unterwegs.`:'Die Bauhütte kommt, sobald sie Zeit und Material hat.'):'Wird zur nächsten Jahreszeit erledigt, wenn genug im Lager ist.'}</p>`}
 function* doRepair(s){const dm=G.b.filter(x=>!x.dead&&x.built&&x.dmg&&!(x.rpBy&&G.s.includes(x.rpBy)&&x.rpBy.job==='bauhuette')&&Object.entries(upkOf(x)).every(([g,v])=>avG(g)-vorN(g)>=v));if(dm.length){const x=dm.reduce((a,c)=>Math.hypot(c.x-s.x/T,c.y-s.y/T)<Math.hypot(a.x-s.x/T,a.y-s.y/T)?c:a),u=upkOf(x);x.rpBy=s;s.lr={...u};s.lAi=s.ai;for(const g in u)G.lres[g]+=u[g];s.act=`holt Material, um ${bName(x)} auszubessern`;yield* enter(s,nearSt(s.x,s.y));s.lr=null;let n=0;for(const g in u){G.lres[g]-=u[g];const k=Math.min(u[g],G.stock[g]);G.stock[g]-=k;flow(g,'c',k);n+=k}s.carry=Object.keys(u)[0]||'Bretter';s.cn=n;s.act=`bringt Material zu ${bName(x)}`;
@@ -669,7 +677,7 @@ const JOBS={
  *metzger(s,b){const r=yield* craft(s,b,['Schwein'],'Wurst',6,12,'macht Würste');if(r&&unlocked('gerber')&&Math.random()<.35&&!b.dead){b.out.Felle=(b.out.Felle||0)+1;flow('Felle','p',1)}return r},
  *kirche(s,b){yield* enter(s,b);const h=hour();s.act=h>11.8&&h<12.4?'läutet die Mittagsglocke':rnd(['hält eine Andacht','liest in der Bibel','besucht die Alten']);b.working=true;yield* wait(s,5);b.working=false;return true},
  *rathaus(s,b){yield* enter(s,b);s.act=rnd(['hält Sprechstunde im Rathaus','unterschreibt Urkunden','berät sich mit dem Gemeinderat','plant das nächste Fest']);b.working=true;yield* wait(s,6);b.working=false;return true},
- *bauhuette(s,b){const lv=b.lvl||1,cap=[0,4,6,8][lv]||4,open=G.b.filter(x=>!x.dead&&siteOf(x)).length,nh=G.b.filter(x=>!x.dead&&x.built&&x.type==='bauhuette').length;const ndm=G.b.filter(x=>!x.dead&&x.built&&x.dmg).length;b.note=open+ndm/3>3*nh+1?`${open} Baustellen offen${ndm?` und ${ndm} Ausbesserungen`:''} – eine weitere Bauhütte hilft`:'';
+ *bauhuette(s,b){const lv=b.lvl||1,cap=[0,4,6,8][lv]||4,open=G.b.filter(x=>!x.dead&&siteOf(x)).length,nh=G.b.filter(x=>!x.dead&&x.built&&x.type==='bauhuette').length;const ndm=G.b.filter(x=>!x.dead&&x.built&&x.dmg).length;b.note=bhNote(open,ndm,nh);
   if(!vorB()&&G.b.filter(x=>!x.dead&&x.built&&x.dmg).length>=3&&(s.rpAlt=!s.rpAlt)&&(yield* doRepair(s)))return true;
   const t=pickTask(s,{site:1,cap});if(t&&t.k==='c'&&t.st&&isSt(t.from)){const so=siteOf(t.to);let rem=cap-(t.n||1);if(so)for(const g2 in so.cost){if(rem<=0)break;if(g2===t.g)continue;const nd=so.cost[g2]-(t.st.have[g2]||0)-(t.st.inb[g2]||0),av=avG(g2),k=Math.min(rem,nd,av);if(k>0){(t.ex=t.ex||[]).push({g:g2,n:k});G.lres[g2]+=k;t.st.inb[g2]=(t.st.inb[g2]||0)+k;rem-=k}}}if(t){s.task=t;s.tAi=s.ai;if(t.k==='b')yield* doBuild(s,t.site);else yield* doCarry(s,t);s.task=null;return true}
   if(yield* doRepair(s))return true;
