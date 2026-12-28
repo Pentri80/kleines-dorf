@@ -272,7 +272,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <h4 class="mh" id="synch">Ein Dorf auf allen Geräten</h4>
   <div id="sync"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 9.20</small></div>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 9.21</small></div>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -3107,14 +3107,46 @@ function updFall(dt){for(const[i,f]of falling){f.t+=dt;const k=Math.min(1,f.t/1.
  for(let i=0;i<N;i++)if(stumpT[i]>0){stumpT[i]-=dt;if(stumpT[i]<=0)decoDirty=true}}
 
 /* ---------- Tiere & Kinder ---------- */
-const animals=new TH.Group();scene.add(animals);let chick=[],ducks=[],birds=[],pigs=[],sheep=[];window.__sheep=()=>sheep.map(c=>[+c.x.toFixed(1),+c.z.toFixed(1),c.f&&c.f.ix]);
+const animals=new TH.Group();scene.add(animals);let chick=[],ducks=[],birds=[],pigs=[],sheep=[];window.__birds=()=>birds;window.__sheep=()=>sheep.map(c=>[+c.x.toFixed(1),+c.z.toFixed(1),c.f&&c.f.ix]);
 const pigGeo=merge([P(sph(.09,14,10),'#f2a3a8',0,.11,0,1,.85,1.45),P(sph(.07,12,8),'#f4b0b4',0,.1,.02,1.05,.7,1.2),P(sph(.06,12,8),'#f2a3a8',0,.13,.13),P(cyl(.03,.032,.035,10),'#d9858c',0,.12,.19,1,1,1,Math.PI/2,0,0),P(sph(.006,4,3),'#8a4a52',-.01,.12,.208),P(sph(.006,4,3),'#8a4a52',.01,.12,.208),P(cone(.03,.06,5),'#e48b93',-.037,.18,.125,1,1,.5,.5,0,.5),P(cone(.03,.06,5),'#e48b93',.037,.18,.125,1,1,.5,.5,0,-.5),P(sph(.009,5,4),'#222',-.026,.152,.178),P(sph(.009,5,4),'#222',.026,.152,.178),P(sph(.025,6,5),'#c98a7a',.03,.15,-.04),...[[-1,-1],[1,-1],[-1,1],[1,1]].map(([a,c])=>P(cyl(.022,.018,.075,7),'#e48b93',a*.045,.037,c*.08)),...[[-1,-1],[1,-1],[-1,1],[1,1]].map(([a,c])=>P(cyl(.019,.019,.014,7),'#5a3a32',a*.045,.007,c*.08)),P(new TH.TorusGeometry(.016,.005,4,10,4.5),'#e48b93',0,.14,-.145,1,1,1,0,Math.PI/2,0)]);
 // Kontaktschatten unter Tieren (3.2): weicher dunkler Fleck am Boden, damit sie nicht schweben
 const aBlobG=new TH.CircleGeometry(.16,16).rotateX(-Math.PI/2),aBlobM=new TH.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.28,depthWrite:false});const addBlob=(m,sx=1,sz=1.5)=>{const b=new TH.Mesh(aBlobG,aBlobM);b.position.y=.012;b.scale.set(sx,1,sz);b.renderOrder=1;m.add(b);return m};
 const sheepGeo=merge([P(sph(.1,12,8),'#f3efe6',0,.14,0,1.05,.85,1.5),...[[-.06,.18,.06],[.06,.18,.05],[0,.21,-.02],[-.06,.17,-.08],[.06,.17,-.09],[0,.2,.09],[-.08,.12,0],[.08,.12,0],[0,.18,-.13]].map(([x,y,z],k)=>P(ico(.055,1),k%2?'#efe9de':'#f7f3ea',x,y,z)),P(sph(.045,10,8),'#2c2a28',0,.15,.18,1,.9,1.25),P(sph(.04,8,6),'#f7f3ea',0,.2,.15,1,.6,1),P(cone(.022,.06,5),'#2c2a28',-.048,.17,.155,1,1,.5,0,0,1.3),P(cone(.022,.06,5),'#2c2a28',.048,.17,.155,1,1,.5,0,0,-1.3),P(sph(.008,4,3),'#e8e0c0',-.022,.165,.215),P(sph(.008,4,3),'#e8e0c0',.022,.165,.215),P(sph(.03,6,4),'#f3efe6',0,.16,-.15),...[[-1,-1],[1,-1],[-1,1],[1,1]].map(([a,c])=>P(cyl(.014,.012,.09,6),'#2c2a28',a*.05,.045,c*.09))]);
 const chickGeo=merge([P(sph(.06,12,8),'#f4f1e8',0,.075,0,1.2,1,1.05),P(sph(.036,10,8),'#f4f1e8',0,.135,.06),P(sph(.012,5,4),'#d93b2a',0,.17,.06),P(sph(.011,5,4),'#d93b2a',0,.172,.045),P(sph(.01,5,4),'#d93b2a',0,.167,.075),P(sph(.009,5,4),'#d93b2a',0,.11,.085,1,1.4,.7),P(cone(.012,.03,5),'#e8a030',0,.13,.1,1,1,1,Math.PI/2,0,0),P(sph(.006,4,3),'#222',-.022,.142,.08),P(sph(.006,4,3),'#222',.022,.142,.08),P(sph(.04,8,6),'#e6e0d0',-.05,.08,-.01,.4,.8,1.2),P(sph(.04,8,6),'#e6e0d0',.05,.08,-.01,.4,.8,1.2),P(cone(.028,.07,5),'#e9e4d6',0,.11,-.08,1,1,.5,-1.0,0,0),P(cone(.022,.06,5),'#3a3a3a',0,.12,-.085,1,1,.4,-1.3,0,0),bx(.01,.05,.01,'#e8a030',-.02,.025,0),bx(.01,.05,.01,'#e8a030',.02,.025,0),bx(.03,.004,.03,'#e8a030',-.02,.002,.01),bx(.03,.004,.03,'#e8a030',.02,.002,.01)]);
 const duckGeo=merge([P(sph(.07,12,8),'#8a6a44',0,0,0,1.4,.8,1),P(sph(.06,10,6),'#a8a49a',0,.01,-.02,1.2,.7,1.1),P(sph(.05,8,6),'#6b5a4a',0,.025,.05,1.1,.6,.9),P(cyl(.022,.026,.05,8),'#2e6b3a',0,.05,.075),P(cyl(.027,.027,.008,10),'#f2f0e8',0,.03,.075),P(sph(.04,10,8),'#2e6b3a',0,.08,.085),bx(.03,.012,.045,'#e8b030',0,.07,.13),P(sph(.006,4,3),'#111',-.026,.09,.1),P(sph(.006,4,3),'#111',.026,.09,.1),P(sph(.03,6,4),'#3a5a9a',-.06,.03,-.02,.4,.5,1.2),P(sph(.03,6,4),'#3a5a9a',.06,.03,-.02,.4,.5,1.2),P(cone(.03,.06,5),'#2a2a2a',0,.03,-.1,1,1,.5,-1.2,0,0),P(new TH.TorusGeometry(.01,.003,4,8,4),'#2a2a2a',0,.06,-.1,1,1,1,0,Math.PI/2,0)]);
-const wingGeo=merge([P(PR,'#3a3a3a',0,0,0,.03,.02,.22,0,0,-Math.PI/2)]).translate(0,0,0);
+// Vögel 9.21 (Entwurf A+B+C): Krähen ganzjährig, Schwalben Frühling–Herbst, Storchenpaar ab Marktort (nicht im Winter)
+const VB=(()=>{
+const M={};const mat=c=>M[c]||(M[c]=new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide}));
+const shp=(pts)=>{const s=new THREE.Shape();s.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)s.lineTo(pts[i][0],pts[i][1]);const g=new THREE.ShapeGeometry(s);g.rotateX(Math.PI/2);return g};// Fläche in x/z
+const ell=(r,c,sx,sy,sz,x,y,z)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,10,7),mat(c));m.scale.set(sx,sy,sz);m.position.set(x,y,z);return m};
+const cone=(r,h,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,6),mat(c));m.rotation.x=Math.PI/2;m.position.set(x,y,z);return m};
+const KINDS={
+ kraehe:{s:.65,body:'#26262b',belly:'#34343a',beak:'#3d3a36',wing:'#222227',tip:'#1a1a1e',
+  inner:[[0,.05],[.12,.045],[.12,-.06],[0,-.05]],outer:[[0,.045],[.07,.03],[.12,-.005],[.13,-.03],[.11,-.045],[.08,-.055],[0,-.06]],
+  tail:[[-.025,0],[.025,0],[.04,-.075],[0,-.085],[-.04,-.075]],bl:.12,hz:2.6,glide:.35},
+ schwalbe:{s:.5,body:'#22304f',belly:'#f1ece0',throat:'#a8462e',beak:'#1b1b1b',wing:'#1f2b48',tip:'#18213a',
+  inner:[[0,.03],[.1,.03],[.1,-.03],[0,-.04]],outer:[[0,.03],[.08,.01],[.17,-.05],[.07,-.035],[0,-.03]],
+  tail:[[-.02,0],[.02,0],[.035,-.13],[.024,-.13],[0,-.06],[-.024,-.13],[-.035,-.13]],bl:.1,hz:5,glide:.45},
+ storch:{s:1.15,body:'#f2f0ea',belly:'#ffffff',beak:'#d2452c',wing:'#f2f0ea',tip:'#1b1b1d',neck:1,legs:1,
+  inner:[[0,.05],[.13,.05],[.13,-.06],[0,-.05]],outer:[[0,.05],[.05,.05],[.15,.03],[.16,-.02],[.13,-.06],[.04,-.065],[0,-.06]],
+  tail:[[-.03,0],[.03,0],[.035,-.06],[-.035,-.06]],bl:.13,hz:1.6,glide:.7}};
+function mkBird(kind){const K=KINDS[kind],g=new THREE.Group(),b=new THREE.Group();g.add(b);
+ b.add(ell(.04,K.body,1,.85,2.6,0,0,0));b.add(ell(.034,K.belly,.9,.7,2.2,0,-.012,0));
+ const hz=K.neck?.16:.11;if(K.neck){const n=new THREE.Mesh(new THREE.CylinderGeometry(.013,.018,.08,6),mat(K.body));n.rotation.x=Math.PI/2.3;n.position.set(0,.01,.12);b.add(n)}
+ b.add(ell(.028,K.body,1,.95,1.15,0,.012,hz));if(K.throat)b.add(ell(.02,K.throat,1,.8,1,0,-.004,hz+.008));
+ b.add(cone(K.neck?.009:.01,K.bl*(K.neck?.9:.35),K.beak,0,.008,hz+.02+K.bl*(K.neck?.45:.17)));
+ for(const sx of[-1,1]){const e=ell(.006,'#111',1,1,1,.02*sx,.02,hz+.012);b.add(e)}
+ const tl=new THREE.Mesh(shp(K.tail),mat(K.wing));tl.position.set(0,.004,-.085);b.add(tl);
+ if(K.legs){for(const sx of[-1,1]){const l=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,.16,4),mat('#c9452e'));l.rotation.x=Math.PI/2;l.position.set(.012*sx,-.01,-.15);b.add(l)}}
+ const W=[];for(const sx of[-1,1]){const sh=new THREE.Group();sh.position.set(.03*sx,.012,.02);const inn=new THREE.Mesh(shp(K.inner),mat(K.wing));inn.scale.x=sx;sh.add(inn);
+  const el=new THREE.Group();el.position.x=K.inner[1][0]*sx;sh.add(el);const out=new THREE.Mesh(shp(K.outer),mat(K.tip));out.scale.x=sx;el.add(out);
+  if(kind==='storch'){const w2=new THREE.Mesh(shp([[0,.05],[.05,.05],[.1,.035],[.1,0],[0,0]]),mat(K.wing));w2.scale.x=sx;w2.position.y=.002;el.add(w2)}
+  b.add(sh);W.push({sh,el,sx})}
+ g.scale.setScalar(K.s);
+ // Flügelschlag: ph = Phase (rad), amt 0 = gleiten, 1 = voller Schlag
+ const flap=(ph,amt)=>{const a=Math.sin(ph)*.75*amt+.08,o=Math.sin(ph-.6)*.45*amt;for(const w of W){w.sh.rotation.z=a*w.sx;w.el.rotation.z=o*w.sx}b.position.y=-Math.sin(ph)*.012*amt};
+ flap(0,0);return{g,flap,K}}
+return{mkBird,KINDS}})();
 function syncAnimals(){const farms=G.b.filter(b=>!b.dead&&b.built&&b.type==='bauer');
  while(chick.length<farms.length*3){const m=addBlob(mesh(chickGeo),.6,.8);m.scale.setScalar(.6);animals.add(m);chick.push({m,f:null,x:0,z:0,tx:0,tz:0,w:0,ph:Math.random()*6})}
  while(chick.length>farms.length*3){animals.remove(chick.pop().m)}
@@ -3129,14 +3161,19 @@ function noShadow(o,rx,rz){o.traverse(c=>{c.castShadow=false});const d=new TH.Me
 function initFauna(){animals.clear();chick=[];ducks=[];birds=[];pigs=[];sheep=[];
  const wt=[];for(let i=0;i<N;i++)if(water[i]){const x=i%W,y=i/W|0;let deep=1;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[2,0],[-2,0],[0,2],[0,-2]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H||!water[ny*W+nx])deep=0}if(deep)wt.push(i)}
  V.deepW=wt;for(let k=0;k<7&&wt.length;k++){const i=rnd(wt),m=mesh(duckGeo);m.scale.setScalar(.65);noShadow(m,.13,.08);animals.add(m);ducks.push({m,x:i%W+.5,z:(i/W|0)+.5,tx:i%W+.5,tz:(i/W|0)+.5,ph:Math.random()*6})}
- for(let k=0;k<7;k++){const g=new TH.Group(),b=mesh(merge([P(sph(.05,6,4),'#3a3a3a',0,0,0,1,.8,1.8)]),vc,false),wl=new TH.Mesh(wingGeo,vc),wr=new TH.Mesh(wingGeo,vc);wl.position.x=-.02;wr.position.x=.02;wr.scale.x=-1;g.add(b,wl,wr);animals.add(g);birds.push({g,wl,wr,r:6+Math.random()*8,c:[W/2+(Math.random()-.5)*20,H/2+(Math.random()-.5)*20],h:5+Math.random()*3,sp:.15+Math.random()*.1,ph:Math.random()*6})}}
+ {const L=G.b[0],cx=L?L.x+1:W/2,cz=L?L.y+1:H/2,mk=(k,n,o)=>{for(let q=0;q<n;q++){const B=VB.mkBird(k);B.g.rotation.order='YXZ';animals.add(B.g);birds.push(Object.assign({B,k,g:B.g,c:[cx+(Math.random()-.5)*16,cz+(Math.random()-.5)*16],a:Math.random()*6.28,d:Math.random()<.5?1:-1,ph:Math.random()*6,fl:Math.random()*3,on:1},o()))}};
+  mk('kraehe',5,()=>({r:5+Math.random()*7,h:4.5+Math.random()*2.5,v:.6+Math.random()*.2}));mk('schwalbe',6,()=>({r:3+Math.random()*5,h:2.2+Math.random()*1.6,v:1.2+Math.random()*.4}));mk('storch',2,()=>({r:9,h:8,v:.5}));const st=birds.filter(b=>b.k==='storch');if(st[1]){st[1].c=st[0].c;st[1].a=st[0].a+.5;st[1].d=st[0].d;st[1].h=8.4}}}
 function updAnimals(t,dt){const nf=nightF();
  for(const c of pigs){if(!c.f)continue;c.w-=dt;const dx=c.tx-c.x,dz=c.tz-c.z,d=Math.hypot(dx,dz);if(d>.03){const sp=d>1.2?.32:.12;c.x+=dx/d*dt*sp;c.z+=dz/d*dt*sp;c.m.rotation.y=Math.atan2(dx,dz)}else if(c.w<0){c.w=2+Math.random()*4;const f=c.f;if(f.mastT>G.time&&f.mastP){c.w=.6+Math.random();c.tx=f.mastP[0]+(Math.random()-.5)*2.6;c.tz=f.mastP[1]+(Math.random()-.5)*2.6}else{if(!c.yt||Math.random()<.08){c.yt=[];const RR=fpR(f);for(let dy=-4;dy<=RR[1]+3;dy++)for(let dx=-4;dx<=RR[0]+3;dx++){const xx=f.x+dx,yy=f.y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;const j=yy*W+xx;if(yard[j]===f.ix+1)c.yt.push(j)}}if(c.yt.length){const j=c.yt[Math.random()*c.yt.length|0];c.tx=j%W+.2+Math.random()*.6;c.tz=(j/W|0)+.2+Math.random()*.6}else{c.tx=bcx(f)+(Math.random()-.5);c.tz=bcy(f)+1.2}}}c.m.position.set(c.x,hAt(c.x,c.z),c.z);c.m.rotation.x=d<.03&&Math.sin(t*1.5+c.ph)>.7?.25:0}
  for(const c of sheep){if(!c.f)continue;c.w-=dt;const f=c.f,pl=f.pl&&f.pl.length?f.pl[(f.pa||0)%f.pl.length]:-1;if(pl>=0){const px=pl%W,pz=pl/W|0;if(c.tx<px||c.tx>px+4||c.tz<pz||c.tz>pz+4){c.w=Math.random()*2;c.tx=px+.4+Math.random()*3.2;c.tz=pz+.4+Math.random()*3.2}}const dx=c.tx-c.x,dz=c.tz-c.z,d=Math.hypot(dx,dz);if(d>.03){const sp=d>1.5?.32:.1;c.x+=dx/d*dt*sp;c.z+=dz/d*dt*sp;c.m.rotation.y=Math.atan2(dx,dz)}else if(c.w<0){c.w=2+Math.random()*5;if(pl>=0){c.tx=pl%W+.4+Math.random()*3.2;c.tz=(pl/W|0)+.4+Math.random()*3.2}else{c.tx=bcx(f)+(Math.random()-.5)*2;c.tz=bcy(f)+1.8+Math.random()*.5}}c.m.position.set(c.x,hAt(c.x,c.z),c.z);c.m.rotation.x=d<.03&&Math.sin(t*1.1+c.ph)>.4?.35:0}
  for(const c of chick){if(!c.f)continue;c.w-=dt;const dx=c.tx-c.x,dz=c.tz-c.z,d=Math.hypot(dx,dz);if(d>.03){c.x+=dx/d*dt*.35;c.z+=dz/d*dt*.35;c.m.rotation.y=Math.atan2(dx,dz)}else if(c.w<0){c.w=1+Math.random()*3;c.tx=c.f.x+1+(Math.random()-.5)*2.2;c.tz=c.f.y+2.2+Math.random()*.9}
   c.m.position.set(c.x,hAt(c.x,c.z),c.z);c.m.rotation.x=d<.03&&Math.sin(t*3+c.ph)>.6?.5:0;c.m.visible=nf<.7}
  for(const d of ducks){const dx=d.tx-d.x,dz=d.tz-d.z,dd=Math.hypot(dx,dz);if(dd>.05){d.x+=dx/dd*dt*.18;d.z+=dz/dd*dt*.18;d.m.rotation.y=Math.atan2(dx,dz)}else if(V.deepW.length){const i=rnd(V.deepW),nx=i%W+.5,nz=(i/W|0)+.5;if(Math.hypot(nx-d.x,nz-d.z)<4){d.tx=nx;d.tz=nz}}d.m.position.set(d.x,-.08+Math.sin(t*2+d.ph)*.01,d.z)}
- for(const b of birds){const a=t*b.sp+b.ph;b.g.position.set(b.c[0]+Math.cos(a)*b.r,b.h+Math.sin(a*2)*.4,b.c[1]+Math.sin(a)*b.r);b.g.rotation.y=-a;const f=Math.sin(t*9+b.ph)*.7;b.wl.rotation.z=f;b.wr.rotation.z=-f;b.g.visible=nf<.6}
+ for(const b of birds){const K=b.B.K,sn=season();b.on=nf<.6&&(b.k!=='schwalbe'||sn!==3)&&(b.k!=='storch'||(sn!==3&&(G.tier||1)>=5));b.g.visible=!!b.on;if(!b.on)continue;
+  const w=b.v/b.r;b.a+=w*b.d*dt;if(Math.random()<dt*.02){const q=G.b[(Math.random()*G.b.length)|0];if(q&&!q.dead){b.tc=[q.x+1,q.y+1]}}if(b.tc){b.c[0]+=(b.tc[0]-b.c[0])*dt*.03;b.c[1]+=(b.tc[1]-b.c[1])*dt*.03}
+  const rr=b.r*(1+(b.k==='schwalbe'?Math.sin(b.a*3+b.ph)*.25:Math.sin(b.a*.7+b.ph)*.08)),x=b.c[0]+Math.cos(b.a)*rr,z=b.c[1]+Math.sin(b.a)*rr,vx=-Math.sin(b.a)*b.d,vz=Math.cos(b.a)*b.d;
+  b.g.position.set(x,b.h+Math.sin(b.a*2+b.ph)*(b.k==='schwalbe'?.5:.25),z);b.g.rotation.y=Math.atan2(vx,vz);b.g.rotation.z=b.d*(b.k==='storch'?.18:.28);
+  b.fl-=dt;if(b.fl<0){b.gl=!b.gl;b.fl=b.gl?(1+Math.random()*2.5)*(b.k==='storch'?2.2:1):(1+Math.random()*2)/(b.k==='storch'?1.5:1)}b.am=(b.am||0)+((b.gl?0:1)-(b.am||0))*Math.min(1,dt*3);b.ph+=dt*K.hz*6.283*(.4+.6*b.am);b.B.flap(b.ph,b.am)}
 }
 
 /* ---------- Gebäude verwalten ---------- */
