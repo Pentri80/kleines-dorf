@@ -1,6 +1,7 @@
 // Entwurfsmodelle Werft + Brücke, low-poly im Spielstil (Lambert, dunkle Umrisse)
 window.WB=(()=>{const TH=THREE;const M={};const mat=c=>M[c]||(M[c]=new TH.MeshLambertMaterial({color:c}));const OL=new TH.MeshBasicMaterial({color:0x1d1611,side:TH.BackSide});
  function box(g,w,h,d,c,x,y,z,ry=0,rx=0,rz=0,ol=true){const m=new TH.Mesh(new TH.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;g.add(m);if(ol&&w*h*d>.0005){const o=new TH.Mesh(m.geometry,OL);o.scale.set(1+.02/w,1+.02/h,1+.02/d);m.add(o)}return m}
+ function prism(g,L,span,ht,c,x,y,z){const sh=new TH.Shape();sh.moveTo(-span/2,0);sh.lineTo(span/2,0);sh.lineTo(0,ht);sh.lineTo(-span/2,0);const ge=new TH.ExtrudeGeometry(sh,{depth:L,bevelEnabled:false});ge.translate(0,0,-L/2);ge.rotateY(Math.PI/2);const m=new TH.Mesh(ge,mat(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);const o=new TH.Mesh(ge,OL);o.scale.set(1.02,1.04,1.03);m.add(o);return m}
  function cyl(g,r1,r2,h,c,x,y,z,rx=0,rz=0,seg=7){const m=new TH.Mesh(new TH.CylinderGeometry(r1,r2,h,seg),mat(c));m.position.set(x,y,z);m.rotation.set(rx,0,rz);m.castShadow=true;g.add(m);return m}
  const W1='#8a6a45',W2='#6e5236',W3='#a9865a',DK='#4a3828',SH='#5a6170',ST='#8d8a80',TAR='#2c2622',RF='#7b4a32';
  // Rumpf aus Spanten/Planken (im Bau oder fertig), Länge L entlang x
@@ -15,8 +16,8 @@ window.WB=(()=>{const TH=THREE;const M={};const mat=c=>M[c]||(M[c]=new TH.MeshLa
   return h}
  function werftA(){const g=new TH.Group();// offener Schuppen über der Helling, Hütte, Holzlager
   for(const[px,pz]of[[-.8,-.5],[.8,-.5],[-.8,.5],[.8,.5],[0,-.5],[0,.5]])box(g,.1,1.05,.1,W2,px,.52,pz);
-  box(g,1.8,.08,.1,W2,0,1.05,-.5);box(g,1.8,.08,.1,W2,0,1.05,.5);
-  const r1=box(g,1.95,.05,.68,SH,0,1.27,-.27,0,.62,0);const r2=box(g,1.95,.05,.68,SH,0,1.27,.27,0,-.62,0);box(g,1.95,.06,.06,DK,0,1.47,0);
+  box(g,1.8,.08,.1,W2,0,1.05,-.5);box(g,1.8,.08,.1,W2,0,1.05,.5);for(const px of[-.8,0,.8])box(g,.08,.08,1.1,W2,px,1.07,0,0,0,0,false);
+  prism(g,2.05,1.3,.5,SH,0,1.09,0);for(let k=0;k<5;k++)for(const sd of[1,-1])box(g,2.06,.012,.02,'#454b58',0,1.13+k*.085,sd*(.6-k*.12),0,0,0,false);
   // Helling: zwei Gleitbalken schräg ins Wasser
   for(const pz of[-.18,.18])box(g,3.2,.06,.08,DK,.55,-.05,pz,0,0,-.09);for(let k=0;k<6;k++)box(g,.08,.05,.5,W2,-.6+k*.5,.0-k*.045,0,0,0,0,false);
   hull(g,1.5,false,-.05,.12,0,0);
@@ -25,13 +26,13 @@ window.WB=(()=>{const TH=THREE;const M={};const mat=c=>M[c]||(M[c]=new TH.MeshLa
   for(let k=0;k<4;k++)box(g,1,.05,.3,k%2?W3:W1,-1.3,.03+k*.055,.2,0.05*k);cyl(g,.12,.12,.28,TAR,-1.2,.14,-.75);cyl(g,.13,.13,.03,'#3a2a20',-1.2,.29,-.75);
   const f=new TH.Mesh(new TH.ConeGeometry(.08,.16,6),new TH.MeshBasicMaterial({color:0xf0a040}));f.position.set(-.85,.1,-.85);g.add(f);for(const a of[0,2.1,4.2])box(g,.24,.04,.04,DK,-.85+Math.cos(a)*.05,.03,-.85+Math.sin(a)*.05,a,0,0,false);
   // kleine Bootsbauerhütte hinten
-  const hx=-1.55,hz=-.2;box(g,.8,.62,.8,W1,hx,.31,hz);box(g,.08,.4,.22,DK,hx+.41,.2,hz);box(g,.85,.05,.52,RF,hx,.72,hz-.21,0,.7,0);box(g,.85,.05,.52,RF,hx,.72,hz+.21,0,-.7,0);box(g,.12,.3,.12,ST,hx-.2,.85,hz+.15);
+  const hx=-1.55,hz=-.2;box(g,.8,.62,.8,W1,hx,.31,hz);box(g,.08,.4,.22,DK,hx+.41,.2,hz);prism(g,.92,.95,.42,RF,hx,.62,hz);box(g,.12,.3,.12,ST,hx-.2,.85,hz+.15);
   // Steg mit vertäutem Kahn
   for(let k=0;k<5;k++)box(g,.3,.04,.55,k%2?W3:W1,1.35+k*.0,-.06,1.0+k*.0,0,0,0,false);box(g,1.4,.05,.5,W1,2.0,-.05,1.0);for(const[px,pz]of[[1.4,.78],[1.4,1.22],[2.6,.78],[2.6,1.22]])box(g,.08,.4,.08,DK,px,-.2,pz);
   hull(g,1.3,true,2.0,-.12,1.45,0);return g}
  function werftB(){const g=new TH.Group();// geschlossenes Bootshaus, Giebel zum Wasser, große Tore, Helling davor
   box(g,1.6,.85,1.3,W2,-.3,.42,0);box(g,.06,.7,1.0,DK,.51,.36,0);box(g,.04,.66,.46,W1,.56,.34,-.27,0,0,0);box(g,.04,.66,.46,W1,.56,.34,.27);
-  box(g,1.75,.05,.85,RF,-.3,1.06,-.33,0,.68,0);box(g,1.75,.05,.85,RF,-.3,1.06,.33,0,-.68,0);box(g,1.75,.07,.07,DK,-.3,1.32,0);
+  prism(g,1.8,1.5,.55,RF,-.3,.85,0);
   // Giebeldreieck
   const sh=new TH.Shape();sh.moveTo(-.66,0);sh.lineTo(.66,0);sh.lineTo(0,.5);sh.lineTo(-.66,0);const gg=new TH.Mesh(new TH.ShapeGeometry(sh),mat(W1));gg.position.set(.5,.85,0);gg.rotation.y=Math.PI/2;g.add(gg);
   box(g,.04,.14,.3,'#d8c9a0',.53,1.0,0);// Schild
