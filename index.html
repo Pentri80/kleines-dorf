@@ -272,7 +272,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <h4 class="mh" id="synch">Ein Dorf auf allen Geräten</h4>
   <div id="sync"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 9.8</small></div>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 9.9</small></div>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -2228,7 +2228,7 @@ function axHorse(a,x,z,ry=0,c='#7a4a2a'){const q=[bx(.46,.2,.17,c,0,.4,0),bx(.05
 const ANX={
  wohnhaus:{L:3,rep:1,f(a,w){// aus einem Guss: langes Fachwerkhaus mit vorspringendem Quergiebel (L-Form)
   const r=house({w:2.35,d:1.1,h:.7,rh:.72,wall:'#efe3c8',roof:'#a8432f',timber:1,chim:.75,shut:'#3f6b4a',flowers:1,win:[-.95,-.6,-.28]});a.push(...r.a);w.push(...r.wins);
-  const H=r.top?Math.min(1.1,.7*1.5):1.05,x=.66,wd=.98,dz=.3,d=1.1+dz,zc=dz/2,rh=.62,y0=.07;a.push(bx(wd+.06,.2,d+.06,'#8d8579',x,-.03,zc),bx(wd,H,d,'#efe3c8',x,y0+H/2,zc),P(PR,'#efe3c8',x,y0+H,zc,d,rh,wd,0,Math.PI/2,0));{const t=[];lgSlopeZ(t,y0+H,rh,wd+.18,d+.14,'#a8432f');a.push(...offP(t,x,zc))}
+  const H=r.top?Math.min(1.1,.7*1.5):1.05,x=.66,wd=.98,dz=.3,d=1.1+dz-.04,zc=dz/2+.02,rh=.62,y0=.07;a.push(bx(wd+.06,.2,d+.06,'#8d8579',x,-.03,zc),bx(wd,H,d,'#efe3c8',x,y0+H/2,zc),P(PR,'#efe3c8',x,y0+H,zc,d,rh,wd,0,Math.PI/2,0));{const t=[];lgSlopeZ(t,y0+H,rh,wd+.18,d+.14,'#a8432f');a.push(...offP(t,x,zc))}
   {const t=[];lgFrame(t,wd,d,y0+.02,H*.5-.02);lgFrame(t,wd,d,y0+H*.5,H*.5);a.push(...offP(t,x,zc))}const fz=zc+d/2;a.push(bx(.045,rh*.85,.02,LGtb,x,y0+H+rh*.42,fz+.006),bx(wd*.55,.04,.02,LGtb,x,y0+H+rh*.3,fz+.006));
   for(const dx of[-.24,.24]){lgWin(a,w,x+dx,y0+H*.28,fz,'#3f6b4a',.15,.17);lgWin(a,w,x+dx,y0+H*.76,fz,'#3f6b4a',.15,.17);a.push(bx(.22,.05,.08,'#7a5a3a',x+dx,y0+H*.76-.13,fz+.05));for(let k=0;k<3;k++)a.push(P(sph(.035,6,5),k%2?'#d84a5a':'#e8a03a',x+dx-.07+k*.07,y0+H*.76-.09,fz+.06))}
   lgWin(a,w,x,y0+H+rh*.45,fz,null,.12,.13);a.push(bx(.06,.05,.4,'#5a3a22',x,y0+H+rh*.82,fz+.12),bx(.42,.04,.1,'#7a5a3a',-.6,.2,.66),bx(.04,.14,.04,'#5a3a22',-.78,.1,.66),bx(.04,.14,.04,'#5a3a22',-.42,.1,.66),P(cyl(.05,.07,.45,7),'#6b4423',-1.35,.27,.55),P(sph(.22,8,6),'#5a9a43',-1.35,.62,.55));
