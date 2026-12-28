@@ -272,7 +272,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <h4 class="mh" id="synch">Ein Dorf auf allen Geräten</h4>
   <div id="sync"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 9.14</small></div>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 9.15</small></div>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -722,7 +722,10 @@ function* cartDeliver(s,b){{let g0=null,m=0;for(const g in b.out){const av=(b.ou
 function* selfDeliver(s,b,g){let av=(b.out[g]||0)-(b.outR[g]||0)-shopKeep(b,g);if(av<=0){const[dx,dy]=doorPx(b),near=G.s.some(c=>c!==s&&c.task&&c.task.k==='c'&&c.task.from===b&&c.task.g===g&&!c.carry&&Math.hypot(c.x-dx,c.y-dy)<T*2.5);av=near?0:(b.out[g]||0)-shopKeep(b,g);if(av<=0){b.note='';s.act='übergibt dem Träger';return false}}const cart=(b.lvl||1)>=2||xpOf(s,s.job)>=.6,mx=cart?6:3,ld=n=>{if(cart)s.cart={[g]:n};else{s.carry=g;s.cn=n}},un=()=>{s.carry=null;s.cart=null},how=cart?'mit dem Handwagen':'selbst';
  {const cd=chainDest(g,b);if(cd){const n=Math.min(mx,av,cart?cd.nd+2:cd.nd);b.note='';b.out[g]-=n;cd.b.inb[g]=(cd.b.inb[g]||0)+n;ld(n);s.act=`bringt ${n>1?n+'× ':''}${gN(g)} ${how} ${zum(cd.b)}`;yield* enter(s,cd.b);cd.b.inb[g]=Math.max(0,(cd.b.inb[g]||0)-n);if(!cd.b.dead)putIn(cd.b,g,n);else G.stock[g]+=n;un();return true}}
  const n=Math.min(mx,av);b.note='';b.out[g]-=n;ld(n);s.act=`bringt ${n>1?n+'× ':''}${gN(g)} ${how} ins Lager`;yield* enter(s,nearSt(s.x,s.y));G.stock[g]+=n;un();return true}
-function* gather(s,b,i,t,anim,good,after,acts,face){rsv(s,i);s.act=acts[0];const ok=yield* walkTile(s,i);if(!ok){unrsv(s,i);(G.unr=G.unr||{})[i]=G.time+DAY;s.act='findet keinen Weg dorthin';b.note='Kein Weg zum Ziel – fehlt ein Tor im Zaun oder in der Mauer?';yield* wait(s,3);return false}
+// 9.15: Ziel auf einer abgeschnittenen Insel/Landzunge? Dann die ganze Gegend merken, nicht Baum für Baum probieren
+function unrRegion(s,i){const me=tileAt(s.x,s.y),seenR=new Set([i]),Q=[i];let hit=false;while(Q.length&&seenR.size<2500){const k=Q.pop(),x=k%W;for(const j of[x>0?k-1:-1,x<W-1?k+1:-1,k-W,k+W]){if(j<0||j>=N||seenR.has(j))continue;if(j===me){hit=true;break}if(water[j]&&!BRG[j])continue;if(wl[j]&&!(pave[j]&&!GC))continue;seenR.add(j);Q.push(j)}if(hit)break}
+ if(hit||seenR.size>=2500)return;for(const k of seenR)G.unr[k]=G.time+DAY*4}
+function* gather(s,b,i,t,anim,good,after,acts,face){rsv(s,i);s.act=acts[0];const ok=yield* walkTile(s,i);if(!ok){unrsv(s,i);(G.unr=G.unr||{})[i]=G.time+DAY;unrRegion(s,i);s.act='findet keinen Weg dorthin';b.note='Kein Weg zum Ziel – fehlt ein Tor im Zaun oder in der Mauer?';yield* wait(s,3);return false}
  [s.tx,s.ty]=face!=null?ctr(face):ctr(i);s.act=acts[1];if(b.note&&b.note.startsWith('Kein Weg zum Ziel'))b.note='';
  yield* wait(s,t*hs(s),anim);s.tx=null;unrsv(s,i);const got=after(i);if(got)s.carry=good;s.act=acts[2];
  yield* enter(s,b);if(s.carry&&!b.dead){b.out[good]=(b.out[good]||0)+1;flow(good,'p',1);s.carry=null}s.act='ruht kurz aus';yield* wait(s,1.2);return true}
