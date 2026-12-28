@@ -272,7 +272,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <h4 class="mh" id="synch">Ein Dorf auf allen Geräten</h4>
   <div id="sync"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 9.27</small></div>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 9.28</small></div>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -669,7 +669,7 @@ function findPath(si,ti){
   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=ny*W+nx;
    if(j!==ti&&!pass(j))continue;if(dx&&dy&&(!pass(y*W+nx)||!pass(ny*W+x)))continue;
    if(!FPNF){const bx=dx<0?4:dx>0?8:0,by=dy<0?1:dy>0?2:0,fi=fenceE[i];if(!dy){if(fi&bx)continue}else if(!dx){if(fi&by)continue}else{const h1=y*W+nx,h2=ny*W+x;if((fi&bx)||(fi&by)||(fenceE[h1]&by)||(fenceE[h2]&bx))continue}}
-   const ng=pg[i]+(dx&&dy?1.414:1)*(pave[j]?.42:1-Math.min(.55,wear[j]/250))*(yard[j]?1.5:1)*(field[j]>=0?1.8:1)*(pas[j]?3:1);
+   const ng=pg[i]+(dx&&dy?1.414:1)*(pave[j]?.42:1-Math.min(.55,wear[j]/250))*(yard[j]?1.5:1)*(field[j]>=0?1.8:1)*(pas[j]?3:1)*(seen[j]?1:4);
    if(ps[j]===pid&&ng>=pg[j])continue;ps[j]=pid;pg[j]=ng;pc[j]=i;push(ng+Math.hypot(nx-tx,ny-ty)*.7,j)}}
  return null;
 }
