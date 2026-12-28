@@ -272,7 +272,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <h4 class="mh" id="synch">Ein Dorf auf allen Geräten</h4>
   <div id="sync"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 9.10</small></div>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 9.11</small></div>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -481,8 +481,10 @@ function staffTick(){for(const s of G.s)if(s.hb!=null){const b=G.b[s.hb],L=b?hlp
  // Familienbetrieb (3.1): Ist ein Tagelöhner frei, wechselt der Ehepartner eines Hof-/Zunftmeisters in den Familienbetrieb und der Tagelöhner übernimmt dessen bisherige Arbeit
  if(free.length&&(G.famT||0)<G.time){G.famT=G.time+20;for(const X of G.b){if(X.dead||!X.built||!X.worker||!homeW(X)||HLPX[X.type]||!B[X.type].w)continue;const p=X.worker.partner;if(!p||p.dead||p.age>=RA(p)||p.fixed||p.hb!=null||p.task||p.carry)continue;const Y=G.b.find(b=>!b.dead&&b.worker===p);if(!Y||Y===X||homeW(Y)||myB(p).length!==1||hlpOf(X).length>=Math.max(1,hlpCap(X)))continue;
   const f=free.filter(x=>okW(x,Y)).sort((a,c)=>xpOf(c,Y.type)-xpOf(a,Y.type))[0];if(!f)continue;free.splice(free.indexOf(f),1);relWorker(p);p.multi=false;f.job=Y.type;f.anim=null;f.tx=null;f.act='geht zur neuen Arbeit';Y.worker=f;f.ai=workerAI(f,Y);p.hb=X.ix;p.job=X.type;p.anim=null;p.tx=null;p.ai=helperAI(p,X);toast(`${p.name} arbeitet jetzt im Familienbetrieb (${B[X.type].n}) – ${f.name} übernimmt ${B[Y.type].n}`);chron(`${p.name} wechselt in den Familienbetrieb, ${f.name} übernimmt ${B[Y.type].n}`,X);break}}
+ // 9.11: Bauhütte zuerst – fehlt ihr ein Gehilfe und kein Tagelöhner ist übrig, gibt der Betrieb mit der niedrigsten Stufe einen ab
+ {const bh=G.b.find(b=>!b.dead&&b.built&&b.type==='bauhuette'&&b.worker&&hlpCap(b)>hlpOf(b).length);if(bh&&(tlPool().length<=tlRes()||!free.length)&&(G.bhT||0)<G.time){G.bhT=G.time+30;const L=G.s.filter(x=>x.hb!=null&&G.b[x.hb]&&G.b[x.hb].type!=='bauhuette'&&!x.task&&!x.carry&&okW(x,bh)).sort((a,c)=>(G.b[a.hb].lvl||1)-(G.b[c.hb].lvl||1));const s=L[0];if(s){const o=G.b[s.hb];hlpRel(s);s.hb=bh.ix;s.job='bauhuette';s.anim=null;s.tx=null;s.ai=helperAI(s,bh);chron(`${s.name} wechselt von ${B[o.type].n} zur Bauhütte`,bh)}}}
  let n=tlPool().length-tlRes();if(n<=0||!free.length)return;
- const need=G.b.filter(b=>hlpCap(b)>hlpOf(b).length).sort((a,c)=>(c.lvl||1)-(a.lvl||1));
+ const need=G.b.filter(b=>hlpCap(b)>hlpOf(b).length).sort((a,c)=>(c.type==='bauhuette')-(a.type==='bauhuette')||(c.lvl||1)-(a.lvl||1));
  for(const b of need){while(n>0&&free.some(x=>okW(x,b))&&hlpOf(b).length<hlpCap(b)){const s=free.filter(x=>okW(x,b)).sort((p,q)=>xpOf(q,b.type)-xpOf(p,b.type))[0];free.splice(free.indexOf(s),1);s.hb=b.ix;s.job=b.type;s.anim=null;s.tx=null;s.ai=helperAI(s,b);n--;if(!G.st.hlp){G.st.hlp=1;toast(`${s.name} arbeitet jetzt als ${hlpT(s,b)} bei ${B[b.type].n} – ausgebaute Betriebe nehmen Leute auf`)}chron(`${s.name} wird ${hlpT(s,b)} bei ${B[b.type].n}`,b)}}}
 const tlRes=()=>lkN()+lkBL().length+2,tlPool=()=>G.s.filter(x=>x.job==='traeger'&&x.age>=15&&x.age<RA(x)&&!x.fixed&&!x.pending&&!myB(x).length&&x.hb==null);
 const lager=()=>G.b[0];
