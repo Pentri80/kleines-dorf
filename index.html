@@ -272,7 +272,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <h4 class="mh" id="synch">Ein Dorf auf allen Geräten</h4>
   <div id="sync"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.81</small></div>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 8.82</small></div>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -1561,12 +1561,12 @@ let leafMat=null,conMat=null,outerMat=null,snowP=null,festG=null;
 const SVP=[{tg:'#8ad85e',ta:.12,lc:[1.05,1.18,1],le:[0,0,0],cc:[1,1.06,1],ce:[0,0,0],oc:[1.03,1.08,1],oe:[0,0,0],wc:'#2f72a3',fl:1,sn:0},
  {tg:'#7cc84f',ta:0,lc:[1,1,1],le:[0,0,0],cc:[1,1,1],ce:[0,0,0],oc:[1,1,1],oe:[0,0,0],wc:'#2f72a3',fl:1,sn:0},
  {tg:'#b8a048',ta:.4,lc:[2.1,1.0,.42],le:[0,0,0],cc:[.95,.95,.85],ce:[0,0,0],oc:[1.18,.98,.62],oe:[0,0,0],wc:'#356f94',fl:0,sn:0},
- {tg:'#dde4eb',ta:.64,lc:[.42,.44,.48],le:[.5,.52,.56],cc:[.7,.75,.8],ce:[.15,.16,.18],oc:[.42,.43,.45],oe:[.52,.53,.56],wc:'#cfe2ec',fl:0,sn:1}];
+ {tg:'#dde4eb',ta:.64,lc:[.42,.44,.48],le:[.5,.52,.56],cc:[.7,.75,.8],ce:[.15,.16,.18],oc:[.42,.43,.45],oe:[.52,.53,.56],wc:'#7397ad',fl:0,sn:1}];
 const _c1=new TH.Color(),_c2=new TH.Color();
 function seasonV(){if(!G)return null;const si=season(),pi=(si+3)%4,w=Math.min(1,(G.time%SEASON)/(SEASON*.06)),A=SVP[pi],Bq=SVP[si],L=(a,b)=>a+(b-a)*w,LA=(a,b)=>a.map((v,k)=>L(v,b[k]));
  return{tg:_c1.set(A.tg).lerp(_c2.set(Bq.tg),w).clone(),ta:L(A.ta,Bq.ta),lc:LA(A.lc,Bq.lc),le:LA(A.le,Bq.le),cc:LA(A.cc,Bq.cc),ce:LA(A.ce,Bq.ce),oc:LA(A.oc,Bq.oc),oe:LA(A.oe,Bq.oe),wc:_c1.set(A.wc).lerp(_c2.set(Bq.wc),w).clone(),fl:L(A.fl,Bq.fl),sn:L(A.sn,Bq.sn)}}
 function applySeason(t,dt){const v=seasonV();if(!v)return;if(leafMat){leafMat.color.setRGB(...v.lc);leafMat.emissive.setRGB(...v.le);conMat.color.setRGB(...v.cc);conMat.emissive.setRGB(...v.ce)}
- if(outerMat){outerMat.color.setRGB(...v.oc);outerMat.emissive.setRGB(...v.oe)}if(waterM)waterM.material.color.copy(v.wc);if(inst&&inst.flower){inst.flower.visible=v.fl>.5;inst.tuft.visible=v.sn<.5}
+ if(outerMat){outerMat.color.setRGB(...v.oc);outerMat.emissive.setRGB(...v.oe)}if(waterM){const wm=waterM.material,k=v.sn||0;wm.color.copy(v.wc);wm.shininess=70+70*k;wm.specular.setRGB(.62+.38*k,.77+.23*k,.88+.12*k);wm.opacity=.84+.06*k}if(inst&&inst.flower){inst.flower.visible=v.fl>.5;inst.tuft.visible=v.sn<.5}
  if(v.sn>.2){if(!snowP){const n=900,g=new TH.BufferGeometry(),a=new Float32Array(n*3);for(let k=0;k<n;k++){a[k*3]=(Math.random()-.5)*40;a[k*3+1]=Math.random()*14;a[k*3+2]=(Math.random()-.5)*40}g.setAttribute('position',new TH.BufferAttribute(a,3));snowP=new TH.Points(g,new TH.PointsMaterial({color:0xffffff,size:.1,transparent:true,opacity:.9,depthWrite:false}));snowP.frustumCulled=false;scene.add(snowP)}
   snowP.visible=true;snowP.material.opacity=Math.min(.9,v.sn);snowP.position.set(cam.tx,0,cam.tz);const a=snowP.geometry.attributes.position;for(let k=0;k<a.count;k++){let y=a.getY(k)-dt*1.1;if(y<0)y+=14;a.setY(k,y);a.setX(k,a.getX(k)+Math.sin(t*.7+k)*dt*.15)}a.needsUpdate=true}else if(snowP)snowP.visible=false;
  const fo=G.fest&&G.time<G.fest.until;if(fo&&!festG&&lager()){const L=lager(),x=L.x+2.7,z=L.y+3.4,h=hAt(x,z),pa=[P(cyl(.05,.06,2.6,8),'#f4f1ea',0,1.3,0)];for(let k=0;k<8;k++)pa.push(bx(.11,.04,.11,'#3f5f9a',0,.25+k*.3,0,0,k*.4,0));pa.push(P(cyl(.36,.36,.07,12),'#3f7a3a',0,2.2,0),P(cone(.15,.35,8),'#3f7a3a',0,2.75,0));for(let k=0;k<6;k++){const an=k/6*Math.PI*2;pa.push(bx(.03,1.6,.03,k%2?'#b83a2e':'#e0a020',Math.cos(an)*.55,1.4,Math.sin(an)*.55,Math.sin(an)*.35,0,-Math.cos(an)*.35))}festG=mesh(merge(pa));festG.position.set(x,h,z);world.add(festG)}
