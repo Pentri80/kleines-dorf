@@ -272,7 +272,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <h4 class="mh" id="synch">Ein Dorf auf allen Geräten</h4>
   <div id="sync"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 9.9</small></div>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 9.10</small></div>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -575,6 +575,8 @@ fenceRebuild();PLOTD=true}
 const GATE=new Map(),GATE2=new Map(),fenceE=new Uint8Array(N),FDIR=[[0,-1,1,2],[0,1,2,1],[-1,0,4,8],[1,0,8,4]],FEDGE=new Map();
 function ftOf(b){if(b.type==='schweine')return'zaun';const r=rngF(b.x*7919+b.y*104729+b.type.length*31+7),home=HOME[b.type]||b.type==='schule';if((b.tw?0:ysOf(b.type))===1)return['offen','offen','offen','zaun','zaun','stein','offen','zaun'][r()*8|0];return home?['latte','latte','latte','zaun','zaun','hecke','hecke','stein'][r()*8|0]:['zaun','zaun','zaun','hecke','hecke','latte','stein','hecke'][r()*8|0]}
 function fenceRebuild(){fenceE.fill(0);FEDGE.clear();GATE2.clear();if(!G||!G.b)return;
+ // 9.10: erreichbares Land vom Lager aus (ohne Gärten) – Tore nur dorthin, nicht in abgeschnittene Ecken am Wasser
+ const REACH=new Uint8Array(N);{const L=G.b.find(x=>!x.dead&&x.type==='lager'),s0=L?frontT(L):-1;if(s0>=0){const Q=[s0];REACH[s0]=1;while(Q.length){const i=Q.pop(),x=i%W;for(const j of[x>0?i-1:-1,x<W-1?i+1:-1,i-W,i+W])if(j>=0&&j<N&&!REACH[j]&&(pass(j)||door[j])&&!yard[j]){REACH[j]=1;Q.push(j)}}}else REACH.fill(1)}
  const fenced=b=>b&&!b.dead&&b.built&&(b.tw?0:ysOf(b.type))>0&&ftOf(b)!=='offen';
  for(const b of G.b){if(!fenced(b))continue;const dt=doorT(b),own=j=>j>=0&&(yard[j]===b.ix+1||occ[j]===b.ix+1||j===dt),E=[],cand=[];
   for(let dy=-4,RR=fpR(b);dy<=RR[1]+3;dy++)for(let dx=-4;dx<=RR[0]+3;dx++){const x=b.x+dx,y=b.y+dy;if(x<0||y<0||x>=W||y>=H)continue;const i=y*W+x;if(yard[i]!==b.ix+1)continue;
@@ -583,6 +585,7 @@ function fenceRebuild(){fenceE.fill(0);FEDGE.clear();GATE2.clear();if(!G||!G.b)r
     E.push([i,k,j]);if(j>=0&&!yard[j]&&pass(j)&&!door[j])cand.push([i,k,j])}}
   {const j=frontT(b),kd=KD[b.r|0];if(j>=0&&dt>=0&&!own(j)&&!(yard[j]&&fenced(G.b[yard[j]-1]))){E.push([dt,kd,j]);if(pass(j)&&!yard[j]&&!door[j])cand.push([dt,kd,j])}}
   if(!cand.length){for(const e of E){const j=e[2];if(j>=0&&pass(j)&&!door[j]&&!occ[j])cand.push(e)}}
+  {const rc=cand.filter(c=>c[2]>=0&&REACH[c[2]]);if(rc.length)cand.length=0,cand.push(...rc)}
   if(cand.length){const L=G.b.find(x=>!x.dead&&x.type==='lager'),tx=L?bcx(L)+.5:W/2,ty=L?L.y+3.5:H/2,dx0=frontT(b)%W+.5,dy0=(frontT(b)/W|0)+.5,
     sc=([,,j])=>{const x=j%W+.5,y=(j/W|0)+.5;return Math.hypot(x-tx,y-ty)+1*Math.hypot(x-dx0,y-dy0)-(wear[j]>=100?6:0)},key=e=>e[0]*4+e[1];
    let best=cand[0];for(const c of cand)if(sc(c)<sc(best))best=c;const old=GATE.get(b.ix),oc=cand.find(c=>key(c)===old);if(oc&&sc(oc)<=sc(best)+1.5)best=oc;
