@@ -272,7 +272,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <h4 class="mh" id="synch">Ein Dorf auf allen Geräten</h4>
   <div id="sync"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 9.11</small></div>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 9.12</small></div>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -728,7 +728,7 @@ function* gather(s,b,i,t,anim,good,after,acts,face){rsv(s,i);s.act=acts[0];const
  yield* enter(s,b);if(s.carry&&!b.dead){b.out[good]=(b.out[good]||0)+1;flow(good,'p',1);s.carry=null}s.act='ruht kurz aus';yield* wait(s,1.2);return true}
 const walkTile=(s,i)=>walkPx(s,(i%W+.5)*T+s.jx*.3,((i/W|0)+.5)*T+9);
 function* craft(s,b,ins,out,n,t,verb){yield* enter(s,b);if(b.note&&b.note.startsWith('Wartet auf')&&ins.every(g=>b.inp[g]>0))b.note='';if((b.out[out]||0)>=3+shopKeep(b,out))return yield* selfDeliver(s,b,out);
- if(s.multi){for(const g of ins){if(b.inp[g]>0||b.inb[g]>0||(g==='Holz'&&woodLow()))continue;const x=G.b.find(x=>!x.dead&&x!==b&&x.worker===s&&(x.out[g]||0)-(x.outR[g]||0)>0);if(x){s.act=`holt ${gN(g)} ${beim(x)}`;yield* enter(s,x);if((x.out[g]||0)-(x.outR[g]||0)>0&&!x.dead){x.out[g]--;s.carry=g;s.act=`trägt ${gN(g)} ${zum(b)}`;yield* enter(s,b);if(!b.dead)b.inp[g]=(b.inp[g]||0)+1;s.carry=null}return true}}}const mg=ins.find(g=>!(b.inp[g]>0)&&!(b.inb[g]>0)&&avG(g)>0);
+ if(s.multi){for(const g of ins){if(b.inp[g]>0||b.inb[g]>0||(g==='Holz'&&woodLow()))continue;const x=G.b.find(x=>!x.dead&&x!==b&&x.worker===s&&(x.out[g]||0)-(x.outR[g]||0)>0);if(x){s.act=`holt ${gN(g)} ${beim(x)}`;yield* enter(s,x);if((x.out[g]||0)-(x.outR[g]||0)>0&&!x.dead){x.out[g]--;s.carry=g;s.act=`trägt ${gN(g)} ${zum(b)}`;yield* enter(s,b);if(!b.dead)b.inp[g]=(b.inp[g]||0)+1;s.carry=null}return true}}}const mg=ins.find(g=>!(b.inp[g]>0)&&(b.inb[g]||0)<3&&avG(g)>0);
  if(mg){const cart=(b.lvl||1)>=2||xpOf(s,s.job)>=.6,want={};let tot=0;const cap=cart?6:3;for(const g of[mg,...ins.filter(g=>g!==mg)]){if(g==='Holz'&&woodLow())continue;const tg=6,nd=tg-(b.inp[g]||0)-(b.inb[g]||0),sh=cart?Math.ceil(cap/ins.length):cap,k=Math.min(nd,avG(g),sh,cart?cap-tot:(g===mg?cap:0));if(k>0){want[g]=k;tot+=k}if(tot>=cap)break}
   if(cart&&tot<cap)for(const g in want){const nd=6-(b.inp[g]||0)-(b.inb[g]||0)-want[g],k=Math.min(nd,avG(g)-want[g],cap-tot);if(k>0){want[g]+=k;tot+=k}}
   for(const g in want)G.lres[g]+=want[g];s.lr={...want};s.lAi=s.ai;const ws=Object.entries(want).map(([g,k])=>(k>1?k+' ':'')+gN(g)).join(' und ');s.act=cart?`holt ${ws} mit dem Handwagen aus dem Lager`:`holt ${ws} selbst aus dem Lager`;yield* enter(s,nearSt(s.x,s.y));for(const g in want)G.lres[g]-=want[g];s.lr=null;
@@ -1023,7 +1023,7 @@ function* carrierAI(s){
  let idle=0;
  for(;;){yield* guard(s);if(nightNow()){yield* sleep(s);continue}
   if(yield* maybePub(s))continue;if(yield* maybeFest(s))continue;
-  const hlp=myB(s).length>0,li=hlp||s.age<15?-1:G.s.filter(x=>x.job==='traeger'&&x.age>=15&&!myB(x).length).indexOf(s),ln=lkN(),BL=li>=ln?lkBL():[],bk=li>=ln&&li-ln<BL.length?BL[li-ln]:null,lk=li>=0&&(li<ln||!!bk);s.lk=lk;s.lkb=bk?bk.ix:null;let t=null;if(bk)t=pickTask(s,{cap:6,area:[bcx(bk),bcy(bk),STR]});if(!t)t=pickTask(s,hlp?{site:1}:lk?{cap:6}:{});
+  const hlp=myB(s).length>0,li=hlp||s.age<15?-1:G.s.filter(x=>x.job==='traeger'&&x.age>=15&&!myB(x).length).indexOf(s),ln=lkN(),BL=li>=ln?lkBL():[],bk=li>=ln&&li-ln<BL.length?BL[li-ln]:null,lk=li>=0&&(li<ln||!!bk);s.lk=lk;s.lkb=bk?bk.ix:null;if(li>=ln+lkBL().length+2&&(G.hjT||0)<G.time){const tb=G.b.filter(b=>!b.dead&&b.built&&hlpCap(b)>hlpOf(b).length&&okW(s,b)).sort((a,c)=>(c.type==='bauhuette')-(a.type==='bauhuette')||(c.lvl||1)-(a.lvl||1))[0];if(tb){G.hjT=G.time+1;s.hb=tb.ix;s.job=tb.type;s.anim=null;s.tx=null;s.lk=false;s.lkb=null;s.ai=helperAI(s,tb);chron(`${s.name} wird ${hlpT(s,tb)} bei ${B[tb.type].n}`,tb);return}}let t=null;if(bk)t=pickTask(s,{cap:6,area:[bcx(bk),bcy(bk),STR]});if(!t)t=pickTask(s,hlp?{site:1}:lk?{cap:6}:{});
   if(!t){s.act=hlp?'wartet auf Baumaterial':'wartet auf Arbeit';if(idle>3&&avG('Stein')>=10&&G.b.some(b=>!b.dead&&b.built&&b.type==='stein')&&Math.random()<.5&&(yield* paveTry(s,null))){idle=0;continue}if(idle>5){idle=0;if(yield* leisure(s,.6))continue;const L=nearSt(s.x,s.y);s.act='schlendert ums Lager';yield* walkPx(s,(L.x+.1+Math.random()*1.8)*T,(L.y+2.3+Math.random()*1.6)*T)}else{yield* wait(s,.8,idle>2?'chat':null);idle+=.8}continue}
   idle=0;s.task=t;s.tAi=s.ai;if(t.k==='b')yield* doBuild(s,t.site);else{s.lkC=lk;yield* doCarry(s,t);s.lkC=false}s.task=null}}
 const SKIN=['#f1c9a5','#e8b48a','#dca27c','#c98d64','#a8714a'],HAIR=['#2b1b10','#4a2e17','#7a4b22','#b0793a','#d9b878','#8c8c8c','#9c4a24'],TROU=['#4a3b2a','#3e4a5a','#5a4a3a','#36402e','#4b3a4e'],TUN=['#8b5e34','#7a6a4a','#6d5a7a','#5e7a6a','#9a6b4a','#7a4a3a','#4f6b84','#8a7a3a'];
