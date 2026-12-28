@@ -442,16 +442,20 @@ const sum=o=>Object.values(o).reduce((a,v)=>a+v,0);
 
 // Flussland (9.0): bei vergrößerter Karte ein Fluss im neuen Land (Süd/Ost), dahinter Altwald und Aue
 const RIV=new Uint8Array(N);let RIVP=[];
-function riverGen(seed,r,nL,nT){const rr=rngF(seed+919),ex=MO[0]+96,ey=MO[1]+96,cx=ex+(W-ex)/2,cy=ey+(H-ey)/2,ph=rr()*6.28,ph2=rr()*6.28,RC=6;
- const pts=[];const seg=(x0,y0,x1,y1)=>{const L=Math.hypot(x1-x0,y1-y0),n=Math.ceil(L/.25);for(let k=0;k<n;k++){const t=k/n;pts.push([x0+(x1-x0)*t,y0+(y1-y0)*t,(y1-y0)/L,-(x1-x0)/L])}};
- seg(cx,-3,cx,cy-RC);for(let k=0;k<=24;k++){const a=k/24*Math.PI/2,x=cx-RC+RC*Math.cos(a),y=cy-RC+RC*Math.sin(a);pts.push([x,y,Math.cos(a),Math.sin(a)])}seg(cx-RC,cy,-3,cy);
+function riverGen(seed,r,nL,nT){const rr=rngF(seed+919),ex=MO[0]+96,ey=MO[1]+96,cx=ex+(W-ex)/2,cy=ey+(H-ey)/2,ph=rr()*6.28,ph2=rr()*6.28;
+ const J=a=>(rr()-.5)*2*a,C=[[W+4,8+J(4)],[cx+3+J(2),26+J(4)],[cx+J(3),52+J(5)],[cx+J(3),80+J(4)],[cx-5+J(2),cy-3+J(2)],[84+J(4),cy+J(2)],[62+J(4),cy+3+J(2)],[44+J(5),H+4]];
+ const pts=[],cr=(p0,p1,p2,p3,t)=>{const t2=t*t,t3=t2*t;return .5*((2*p1)+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t2+(-p0+3*p1-3*p2+p3)*t3)};
+ for(let k=0;k<C.length-1;k++){const P0=C[Math.max(0,k-1)],P1=C[k],P2=C[k+1],P3=C[Math.min(C.length-1,k+2)],L=Math.hypot(P2[0]-P1[0],P2[1]-P1[1]),n=Math.ceil(L/.25);
+  for(let q=0;q<n;q++){const t=q/n;let x=cr(P0[0],P1[0],P2[0],P3[0],t),y=cr(P0[1],P1[1],P2[1],P3[1],t);if(x<ex+5&&y<ey+5){if(ex+5-x<ey+5-y)x=ex+5;else y=ey+5}pts.push([x,y,0,0])}}
+ for(let k=0;k<pts.length;k++){const a=pts[Math.max(0,k-4)],b=pts[Math.min(pts.length-1,k+4)],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;pts[k][2]=dy/L;pts[k][3]=-dx/L}
  const n=pts.length,nar=[Math.floor(n*(.3+rr()*.12)),Math.floor(n*(.62+rr()*.12))];RIVP=[];
- for(let k=0;k<n;k++){const[px,py,nx,ny]=pts[k],t=k*.25,m=2.1*Math.sin(t*.11+ph)+1.1*Math.sin(t*.29+ph2),x=px+nx*m,y=py+ny*m;let hw=1.7+.7*Math.sin(t*.17+ph2*1.3);for(const q of nar){const d=Math.abs(k-q)*.25;if(d<4)hw=Math.min(hw,.95+d*.2)}
+ for(let k=0;k<n;k++){const[px,py,nx,ny]=pts[k],t=k*.25,m=1.8*Math.sin(t*.09+ph)+.7*Math.sin(t*.31+ph2),x=px+nx*m,y=py+ny*m;let hw=1.7+.7*Math.sin(t*.17+ph2*1.3);for(const q of nar){const d=Math.abs(k-q)*.25;if(d<4)hw=Math.min(hw,.95+d*.2)}
   pts[k].push(x,y,hw);if(k%8===0)RIVP.push([x,y,hw]);
   for(let yy=Math.floor(y-hw-1);yy<=y+hw+1;yy++)for(let xx=Math.floor(x-hw-1);xx<=x+hw+1;xx++){if(xx<0||yy<0||xx>=W||yy>=H)continue;if(Math.hypot(xx+.5-x,yy+.5-y)<=hw){const i=yy*W+xx;water[i]=1;RIV[i]=1;tree[i]=0;rock[i]=0;ore[i]=0}}}
  RIVP.nar=nar.map(q=>[pts[q][4],pts[q][5]]);
  // jenseits des Flusses: Altwald mit Lichtungen (Aue), einzelne Felsen
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(water[i])continue;const out=(x>cx+3.5&&y<cy+3.5)||(y>cy+3.5&&x<cx+3.5)||(x>cx+3.5&&y>cy+3.5);if(!out)continue;const au=nL(x*.7+211,y*.7+97)>.6;
+ const rch=new Uint8Array(N),Q=[(MO[1]+50)*W+MO[0]+48];rch[Q[0]]=1;while(Q.length){const i=Q.pop(),x=i%W;for(const j of[x>0?i-1:-1,x<W-1?i+1:-1,i-W,i+W])if(j>=0&&j<N&&!rch[j]&&!RIV[j]){rch[j]=1;Q.push(j)}}
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(water[i]||rch[i])continue;const au=nL(x*.7+211,y*.7+97)>.6;
   if(!au&&nT(x*1.3+50,y*1.3+50)>.38){tree[i]=rr()<.92?1:.5+rr()*.4}else if(au){tree[i]=rr()<.06?1:0}if(!tree[i]&&rr()<.02)rock[i]=4+Math.floor(rr()*4)}}
 function genWorld(seed){
  const r=rngF(seed),nL=mkNoise(r,5),nT=mkNoise(r,7);
