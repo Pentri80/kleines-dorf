@@ -272,7 +272,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <h4 class="mh" id="synch">Ein Dorf auf allen Geräten</h4>
   <div id="sync"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 9.30</small></div>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 9.31</small></div>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -1431,7 +1431,9 @@ function trade(){const TR=GOODS.filter(g=>!['Schwein','Wasser','Getreide','Mehl'
  if(!give.length||!want.length){toast('Der fahrende Händler war da – heute gab es nichts zu tauschen');return}
  let tot=0;const gv=[];for(const g of give){const n=Math.min(12,G.stock[g]-6);if(n>0){G.stock[g]-=n;tot+=n;gv.push(n+' '+gN(g))}}const per=Math.max(1,Math.floor(tot/(rankOf()>=3?1.5:2)/want.length)),gt=[];for(const g of want){G.stock[g]+=per;gt.push(per+' '+gN(g))}
  toast(`Händler: ${gv.join(', ')} gegen ${gt.join(', ')}`);chron(`Der Händler tauscht ${gv.join(', ')} gegen ${gt.join(', ')}`)}
-function* maybeFest(s){if(!festOn()||s.festD===dayN()||s.age<4)return false;if(s.job==='bauhuette'&&vorB()&&!s.hb){const so=siteOf(vorB());if(Object.keys(so.cost).every(g=>((so.o.have&&so.o.have[g])||0)+((so.o.inb&&so.o.inb[g])||0)>=so.cost[g]))return false}const h=hour();if(h<15.5||h>=20)return false;s.festD=dayN();const L=(G.fest.at!=null&&G.b[G.fest.at]&&!G.b[G.fest.at].dead?G.b[G.fest.at]:null)||G.b.find(b=>!b.dead&&b.built&&b.type==='tanzboden')||G.b.find(b=>!b.dead&&b.built&&b.type==='rathaus')||lager(),F=fpR(L),cx=bcx(L)*T,cy=bcy(L)*T,ri=(Math.max(F[0],F[1])/2+.7)*T,ro=ri+3.4*T,dn=dayN(),free=(px,py)=>{const i=tileAt(px,py);return i>=0&&pass(i)&&!water[i]&&!yard[i]&&!door[i]&&!G.s.some(o=>o!==s&&o.fsp&&o.festD===dn&&Math.hypot(o.fsp[0]-px,o.fsp[1]-py)<.45*T)};
+function* maybeFest(s){if(!festOn()||s.festD===dayN()||s.age<4)return false;if(s.job==='bauhuette'&&vorB()&&!s.hb){const so=siteOf(vorB());if(Object.keys(so.cost).every(g=>((so.o.have&&so.o.have[g])||0)+((so.o.inb&&so.o.inb[g])||0)>=so.cost[g]))return false}// 9.31: fehlt der Vorrang-Baustelle Material, feiern Lagerknechte und die Erzeuger dieser Ware (z. B. Steinmetz) nicht mit
+ if(vorB()){const so=siteOf(vorB()),miss=so?Object.keys(so.cost).filter(g=>((so.o.have&&so.o.have[g])||0)+((so.o.inb&&so.o.inb[g])||0)<so.cost[g]):[];if(miss.length){if(s.lk&&miss.some(g=>avG(g)>0))return false;const wb=G.b.find(b=>b.worker===s&&!b.dead);if(wb&&miss.some(g=>(B[wb.type].out||[]).includes(g)))return false}}
+ const h=hour();if(h<15.5||h>=20)return false;s.festD=dayN();const L=(G.fest.at!=null&&G.b[G.fest.at]&&!G.b[G.fest.at].dead?G.b[G.fest.at]:null)||G.b.find(b=>!b.dead&&b.built&&b.type==='tanzboden')||G.b.find(b=>!b.dead&&b.built&&b.type==='rathaus')||lager(),F=fpR(L),cx=bcx(L)*T,cy=bcy(L)*T,ri=(Math.max(F[0],F[1])/2+.7)*T,ro=ri+3.4*T,dn=dayN(),free=(px,py)=>{const i=tileAt(px,py);return i>=0&&pass(i)&&!water[i]&&!yard[i]&&!door[i]&&!G.s.some(o=>o!==s&&o.fsp&&o.festD===dn&&Math.hypot(o.fsp[0]-px,o.fsp[1]-py)<.45*T)};
  let pt=null;for(let k=0;k<50&&!pt;k++){const a=Math.random()*6.283,r=ri+Math.sqrt(Math.random())*(ro-ri),px=cx+Math.cos(a)*r,py=cy+Math.sin(a)*r;if(free(px,py))pt=[px,py]}if(!pt)return false;
  s.fsp=pt;s.act=`geht zum ${G.fest.n}`;const ok=yield* walkPx(s,pt[0],pt[1]);if(!ok){s.fsp=null;return true}
  while(festOn()&&hour()<20&&hour()>=15){L.useT=Math.max(L.useT||0,G.time+3);s.fun=Math.min(1,(s.fun||0)+.02);
