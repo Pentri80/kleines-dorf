@@ -272,7 +272,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <h4 class="mh" id="synch">Ein Dorf auf allen Geräten</h4>
   <div id="sync"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 9.24</small></div>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 9.25</small></div>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -927,7 +927,7 @@ const GBASE={Holz:30,Bretter:50,Stein:40,Wasser:30,Getreide:30,Mehl:20,Schwein:1
 function goalG(g){const F=G.flL||G.fl,c=F?(F.c[g]||0):0;let t=GBASE[g]||25;if(FOODS.includes(g)){const np=Math.max(1,FOODS.filter(f=>G.b.some(b=>!b.dead&&b.built&&(B[b.type].out||[]).includes(f))).length);t=Math.max(25,Math.ceil(winterNeed()/np*1.2))}t=Math.max(t,Math.ceil(c*3));
  if(g==='Holz')t+=woodNeed();if(g==='Bretter'||g==='Stein'||g==='Eisen'||g==='Werkzeug')for(const b of G.b){if(b.dead)continue;const so=siteOf(b);if(so&&so.cost[g])t+=Math.max(0,so.cost[g]-((so.o.have||{})[g]||0));if(b.dmg&&(g==='Bretter'||g==='Stein'))t+=upkOf(b)[g]||0}
  return Math.min(capG(g),t)}
-const GOALG={Ziegel:1,Lehm:1};
+const GOALG={Ziegel:1,Lehm:1,Kerzen:1};
 function updFull(){G.sn={};for(const x of G.b){if(x.dead)continue;const so=siteOf(x);if(!so)continue;const st=so.o;for(const g in so.cost){const nd=so.cost[g]-((st.have||{})[g]||0)-((st.inb||{})[g]||0);if(nd>0)G.sn[g]=(G.sn[g]||0)+nd}}G.goal={};G.full=G.full||{};for(const g of GOODS){G.goal[g]=goalG(g);let n=G.stock[g];for(const b of G.b)if(!b.dead&&b.built&&!isSt(b))n+=b.out[g]||0;G.amt=G.amt||{};G.amt[g]=n;const hold=G.sn&&Object.keys(G.sn).length>0||GOALG[g],cp=capG(g),c=hold?Math.min(G.goal[g],cp*.95):cp*.95;if(n>=c)G.full[g]=true;else if(n<c*(hold?.75:.88))G.full[g]=false}}
 const vorB=()=>{const i=G.st&&G.st.vor;if(i==null)return null;const b=G.b[i];if(!b||b.dead||!siteOf(b)){delete G.st.vor;return null}return b},vorN=g=>{const b=vorB();if(!b)return 0;const so=siteOf(b),st=so.o;return Math.max(0,(so.cost[g]||0)-((st.have&&st.have[g])||0)-((st.inb&&st.inb[g])||0))};
 const sawTrickle=b=>b.type==='saege'&&b.built&&b.worker&&G.stock.Bretter-(G.lres.Bretter||0)<(vorB()?vorN('Bretter'):4)&&G.stock.Holz-(G.lres.Holz||0)>=1&&(vorB()?((b.inp.Holz||0)+(b.inb.Holz||0))*3+((b.out.Bretter||0)-(b.outR.Bretter||0))<vorN('Bretter'):((b.inp.Holz||0)+(b.inb.Holz||0))<1);
@@ -1419,6 +1419,8 @@ function seasonal(st){if(W>96){brUpd();brMarks()}if(G.st&&flReady()&&hour()>=18&
  for(const[g,t]of[['Bretter','saege'],['Stein','stein']]){if(G.stock[g]<2&&!G.b.some(b=>!b.dead&&b.built&&b.type===t)){G['hd'+g]=(G['hd'+g]||0)+st;if(G['hd'+g]>=40){G['hd'+g]=0;G.stock[g]++;if(!G['hdT'+g]){G['hdT'+g]=1;toast(`Ohne ${B[t].n} machen die Siedler ${gN(g)} mühsam von Hand – bau eins!`)}}}}
  // Brennholz im Winter
  if(sn===3){G.fwA=(G.fwA||0)+st*fwUnits()/(DAY*2)*WTW[wtyN()];while(G.fwA>=1){G.fwA--;if(G.stock.Holz>0){G.stock.Holz--;flow('Holz','c',1);if(G.cold){G.cold=false}}else{if(AWAY){G.awC=(G.awC||0)+1;if(G.wst)G.wst.c=1}else if(!G.cold){G.cold=true;toast('Es ist kalt – es fehlt Brennholz')}}}}else G.cold=false;
+ // 9.25: Kerzen werden verbraucht – je bewohntem Haus ½ am Tag (Winter 0,8), Kapelle/Kirche 3 + 2 je Ausbaustufe am Tag
+ if(unlocked('kerzen')||(G.stock.Kerzen||0)>0){let ku=0;for(const b of G.b){if(b.dead||!b.built)continue;if(b.type==='kirche')ku+=3+2*lvS(b);else if(HOME[b.type]&&residents(b))ku+=sn===3?.8:.5}G.kzA=(G.kzA||0)+st*ku/DAY;while(G.kzA>=1){G.kzA--;if(G.stock.Kerzen>0){G.stock.Kerzen--;flow('Kerzen','c',1)}}}
  // Kleidung
  if(G.b.some(b=>!b.dead&&b.built&&b.type==='weber')){G.clA=(G.clA||0)+st*G.s.length/YEAR;while(G.clA>=1){G.clA--;if(G.stock.Kleidung>0){G.stock.Kleidung--;G.clothed=true}else G.clothed=false}}
  // Krankheit
