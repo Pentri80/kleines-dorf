@@ -272,7 +272,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <h4 class="mh" id="synch">Ein Dorf auf allen Geräten</h4>
   <div id="sync"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.8</small></div>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.9</small></div>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -1223,9 +1223,8 @@ const RANKS=[{n:'unbekannt',p:0},{n:'bescheiden',p:10,u:'Die Nachbardörfer kenn
 const rankOf=()=>{let k=0;for(let i=0;i<RANKS.length;i++)if((G.ansV||0)>=RANKS[i].p)k=i;return Math.max(k,G.rk||0)},festK=()=>rankOf()>=6?2:1;
 const ANSM=[0,10,22,40,65,95,135,190,300],VSN=['Ein Bett','Frisches Wasser','Gasthaus','Schule','Gesundheit'];
 function ansParts(){const T=G.tier||1,M=ANSM[Math.min(8,T)]||300,bs=G.b.filter(b=>!b.dead&&b.built);
- const fv=bs.filter(b=>FIVE(b)),lag=fv.filter(b=>lvS(b)<reachMax(b)-1).length,auN=Math.max(0,Math.ceil(fv.length*.8)-(fv.length-lag)),au=fv.length?Math.min(1,(fv.length-lag)/Math.max(1,fv.length*.8)):1;
  const gp=bs.length?1-bs.filter(b=>b.dmg).length/bs.length:1,sk=bs.some(b=>b.type==='kirche')?1:0,SI=[];
- SI.push([gp,.2,null]);if(T>=2)SI.push([sk,.15,'eine Kapelle bauen']);SI.push([au,.15,auN?`noch ${auN} ${auN>1?'Häuser':'Haus'} ausbauen`:null]);
+ SI.push([gp,.2,null]);if(T>=2)SI.push([sk,.15,'eine Kapelle bauen']);
  {const DT=['zierbrunnen','denkmal','kegelbahn','tanzboden','badestelle','bootssteg','angelplatz','jahrmarkt'],ul=DT.filter(t=>canB(t)||bs.some(b=>b.type===t)),hv=new Set(bs.filter(b=>DT.includes(b.type)).map(b=>b.type)),sc=(G.poi||[]).some(q=>q.t==='grab'&&q.f)?1:0,tg=Math.min(4,ul.length+sc);
   if(tg>0){const ms=ul.find(t=>!hv.has(t));SI.push([Math.min(1,(hv.size+sc)/tg),.3,ms?`${B[ms].n==='Denkmal'?'ein':/e$/.test(B[ms].n)||B[ms].n==='Kegelbahn'?'eine':'einen'} ${B[ms].n} bauen`:null])}}
  if(T>=5){const PO={markt:1,brunnen:1,zierbrunnen:1,denkmal:1},pl=bs.some(b=>{if(!PO[b.type])return false;const cx=Math.floor(bcx(b)),cy=Math.floor(bcy(b));let n=0;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const x=cx+dx,y=cy+dy;if(x>=0&&y>=0&&x<W&&y<H&&pave[y*W+x]===1)n++}return n>=15});SI.push([pl?1:0,.12,'einen Platz mit Brunnen oder Markt anlegen'])}
@@ -3853,7 +3852,7 @@ function ovRender(){const c=$('ovc');let h='';
    pil=(k,t,v,col,tip)=>{const full=v[0]>=v[1]*.99;return`<div class="apil">${ic[k]}<div class="apt">${t}<span>${full?Math.round(v[1]):Math.floor(v[0])} / ${Math.round(v[1])}</span></div>${pb(full?1:v[1]?v[0]/v[1]:0,col)}<div class="atip">${tip}${!full&&v[2].length?`<br><b class="ahint">Noch offen: ${v[2].join(', ')}</b>`:''}</div></div>`};
    h+=`<h4>Ansehen: ${R.n}</h4><div class="arank"><svg viewBox="0 0 52 52"><path d="M26 3l19 7v14c0 12-8 21-19 25C15 45 7 36 7 24V10z" fill="#3a2a18" stroke="#e2b664" stroke-width="2.5"/><path d="M26 13l3.6 7.4 8.1 1.2-5.9 5.7 1.4 8.1L26 31.6l-7.2 3.8 1.4-8.1-5.9-5.7 8.1-1.2z" fill="#e2b664"/></svg><div><b>${R.n}</b>${R.u?`<small>${R.u}</small>`:''}</div></div>`
    +(()=>{const T=q.s[0]+q.n[0]+q.f[0],fl=T>=q.M*.99;return pb(fl?1:Math.min(A,T)/q.M,'linear-gradient(90deg,#c9963e,#f0cc7a)')+`<p class="sum">Ansehen ${fl?q.M:Math.floor(Math.min(A,T))} von ${q.M} in dieser Dorfstufe${A<T-.5?' – steigt gerade':''}</p>`+(nx?(nx.p<=q.M?`<p class="sum">Ab ${nx.p}: Rang <b>${nx.n}</b> – ${nx.u}</p>`:`<p class="sum">Mit der nächsten Dorfstufe kann euer Dorf „${nx.n}“ werden – ${nx.u}.</p>`):'<p class="sum">Höchster Rang erreicht – euer Dorf ist unvergessen.</p>')})()
-   +pil('s','Schönes Dorf',q.s,'#8cc46e','Gepflegte Gebäude'+(q.T>=2?', eine Kapelle':'')+', Schmuck und Freizeitplätze'+(q.T>=5?', ein schöner Platz':'')+' – und Häuser, die nicht zu weit hinterherhinken – machen euer Dorf schöner.')
+   +pil('s','Schönes Dorf',q.s,'#8cc46e','Gepflegte Gebäude'+(q.T>=2?', eine Kapelle':'')+', Schmuck und Freizeitplätze'+(q.T>=5?', ein schöner Platz':'')+' machen euer Dorf schöner.')
    +(q.T>=2?pil('n','Gute Nachbarn',q.n,'#e2b664','Aufträge, die ihr seit dem Aufstieg erfüllt – die Nachbardörfer erzählen von euch.'):'')
    +pil('f','Fürsorge',q.f,'#e07a6a',(q.T>=2?`Feste, die du ${['an der Kapelle',unlocked('gasthaus')&&'am Gasthaus',unlocked('rathaus')&&'am Rathaus'].filter(Boolean).join(', ').replace(/, ([^,]*)$/,' oder $1')} ausrichtest, und`:'Betten und')+' gut versorgte Leute.'+(q.hw?' Ein Hungerwinter wirkt ein Jahr nach.':''))
    +((G.st.al||[]).length?`<h5 class="alh">Zuletzt</h5>`+G.st.al.map(e=>`<div class="aev"><b class="${e.d<0?'bad':'ok'}">${e.d?(e.d>0?'+':'−')+Math.abs(e.d):'·'}</b>${e.x}</div>`).join(''):'')}
