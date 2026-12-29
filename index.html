@@ -272,7 +272,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <h4 class="mh" id="synch">Ein Dorf auf allen Geräten</h4>
   <div id="sync"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.21</small></div>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.22</small></div>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -2666,8 +2666,10 @@ function fhModel(a,F,L){let sd=7+F[0]*3+F[1];const rn=()=>(sd=(sd*16807)%2147483
 // Mine im Gebirge (10.17, Entwurf A): Stollen im Fels, Förderturm, Kaue, Halde – ab Ausbaustufe 4 auf 4×3 Feldern
 function mineA(a,wins,st,GM){const D='#5a3a22',D2='#6b4423',ST='#8d8579',ST2='#a49d90',RF=GM?'#5a4a3e':'#7d3226',RK=GM?'#8a857c':'#7d7a72',OC=GM?'#d9b23a':'#7a4a32',OC2=GM?'#ffd84a':'#8a5a3a',H=k=>((Math.sin(k*91.7)*43758.5)%1+1)%1;
  // Felswand hinten, die in den Berg übergeht
- for(let k=0;k<11;k++){const x=-1.85+k*.37,h=.55+H(k)*.6;a.push(P(dod(.42+H(k+3)*.22),k%3?RK:'#6f6c66',x,h*.6,-1.25-H(k+7)*.15,1,h*1.1,.9,H(k)*3,H(k+1)*6,0))}
- for(let k=0;k<6;k++)a.push(P(dod(.5),'#74716b',-1.5+k*.6,1.15+H(k+20)*.3,-1.5,1,.8,1,H(k+9)*3,H(k+4)*6,0));
+ // Felsbuckel (10.22, Entwurf B): flache Kuppe, in die der Stollen führt, wenige eingebettete Brocken, Gras obenauf
+ a.push(P(sph(1,16,8,0,Math.PI/2),GM?'#86817a':'#7a766e',.15,-.05,-1.75,1.6,1.3,.85),P(sph(1,14,7,0,Math.PI/2),GM?'#7c776f':'#706c65',-1.25,-.05,-1.6,.85,.9,.55),P(sph(1,14,7,0,Math.PI/2),'#76726a',1.4,-.05,-1.6,.7,.75,.55));
+ for(let k=0;k<4;k++)a.push(P(dod(.16+H(k+3)*.08),k%2?RK:'#6f6c66',[-1.7,-.75,1.0,1.75][k],.08+H(k)*.1,-1.05-H(k+7)*.2,1,.7,1,H(k)*3,H(k+1)*6,0));
+ a.push(P(sph(1,12,6,0,Math.PI/2),'#6f8a4a',.15,1.18,-1.85,.9,.12,.45));
  a.push(bx(1.5,1.15,.35,'#7f7b74',.2,.57,-1.0),bx(1.58,.08,.4,ST,.2,1.17,-1.0));
  // Stollenmund mit Steinbogen
  const px=.2,pz=-.8,ow=.62,oh=.5;for(let k=0;k<9;k++){const t=Math.PI*k/8;a.push(bx(.16,.13,.26,k%2?ST:ST2,px+Math.cos(t)*(ow/2+.07),oh+Math.sin(t)*(ow/2+.05),pz,0,0,t+Math.PI/2))}
