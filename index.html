@@ -272,7 +272,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <h4 class="mh" id="synch">Ein Dorf auf allen Geräten</h4>
   <div id="sync"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.15</small></div>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.16</small></div>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -1923,7 +1923,7 @@ function tsWin(a,wins,x,y,z,w,h,fr,sh){a.push(bx(w+.04,h+.04,.02,fr,x,y,z),bx(.0
   for(const o of t){o.x=-o.x;o.z=-o.z;o.ry=(o.ry||0)+Math.PI}for(const o of t2){o.x=-o.x;o.z=-o.z;o.ry=(o.ry||0)+Math.PI}a.push(...t);wins.push(...t2)}
 
  // Seitenwände (v227): freie Seite bekommt Fenster, an der Straßenecke zusätzlich einen Eckerker mit Spitzhelm und Eckquader
- let TSEC=0;
+ let TSEC=0;const tsOv=(bit,ov)=>TSEC&(1<<bit)?ov:-.035;
  function tsSide(a,wins,w,d,ys,eg,col){const ec=TSEC;if(!ec)return;const FR='#efe6d2',y0=.08;
   for(const bit of[0,1]){if(!(ec&(1<<bit)))continue;const sx=bit?1:-1,x=sx*(w/2+.006),m=Math.max(1,Math.round(d/.5)),er=0;
    const hs=[y0+eg*.55,...ys];hs.forEach((yy,f)=>{for(let k=0;k<m;k++){const z=-d/2+d/m*(k+.5);if(er&&f>0&&z>d/2-.45)continue;const ww=.13,hh=f?.18:.16;a.push(bx(.02,hh+.05,ww+.05,FR,x,yy,z),bx(.05,.025,ww+.07,FR,x+sx*.015,yy-hh/2-.02,z));wins.push(bx(.025,hh,ww,'#fff',x+sx*.004,yy,z))}});
@@ -1931,8 +1931,8 @@ function tsWin(a,wins,x,y,z,w,h,fr,sh){a.push(bx(w+.04,h+.04,.02,fr,x,y,z),bx(.0
     a.push(P(cyl(.17,.17,h,8),col,ex,yb+h/2,ez),P(cone(.17,.18,8),col,ex,yb-.09,ez,1,1,1,Math.PI,0,0),P(cone(.21,.42,8),'#5a6470',ex,yb+h+.21,ez),P(sph(.03,6,5),'#c9a227',ex,yb+h+.44,ez));
     for(let k=0;k<3;k++){const dir=[[0,1],[sx*.707,.707],[sx,0]][k];const wx=ex+dir[0]*.172,wz=ez+dir[1]*.172,ry=Math.atan2(dir[0],dir[1]);for(const yy of(ys.length?ys:[yb+h/2])){a.push(bx(.12,.2,.02,FR,wx,yy,wz,0,ry,0));wins.push(bx(.09,.16,.025,'#fff',wx+dir[0]*.004,yy,wz+dir[1]*.004,0,ry,0))}}
     for(let y=y0+.06,k=0;y<y0+eg-.04;y+=.11,k++){const l=k%2?.16:.1;a.push(bx(l,.09,.02,'#d8d0c0',sx*(w/2-l/2+.01),y,d/2+.008),bx(.02,.09,k%2?.1:.16,'#d8d0c0',sx*(w/2+.008),y,d/2-(k%2?.05:.08)+.01))}}}}
- function tsRoof(a,w,len,zc,y,rh,ov,col){const an=Math.atan2(rh,w/2),hx=w/2+ov,ey=y-ov*Math.tan(an),L=Math.hypot(hx,y+rh-ey),dk=new TH.Color(col).multiplyScalar(.78).getStyle();
-  const nx=Math.sin(an)*.03,ny=Math.cos(an)*.03;for(const sg of[1,-1]){a.push(bx(L+.04,.05,len,col,sg*(hx/2+nx),(y+rh+ey)/2+ny,zc,0,0,-sg*an));for(let k=1;k<6;k++){const f=k/6;a.push(bx(.035,.03,len+.01,dk,sg*(hx*f+nx*1.6),y+rh-(y+rh-ey)*f+ny*1.6,zc,0,0,-sg*an))}}
+ function tsRoof(a,w,len,zc,y,rh,ov0,col){const an=Math.atan2(rh,w/2),dk=new TH.Color(col).multiplyScalar(.78).getStyle();
+  const nx=Math.sin(an)*.03,ny=Math.cos(an)*.03;for(const sg of[1,-1]){const ov=tsOv(sg>0?1:0,ov0),hx=w/2+ov,ey=y-ov*Math.tan(an),L=Math.hypot(hx,y+rh-ey);a.push(bx(L+.04,.05,len,col,sg*(hx/2+nx),(y+rh+ey)/2+ny,zc,0,0,-sg*an));for(let k=1;k<6;k++){const f=k/6;a.push(bx(.035,.03,len+.01,dk,sg*(hx*f+nx*1.6),y+rh-(y+rh-ey)*f+ny*1.6,zc,0,0,-sg*an))}}
   a.push(bx(.09,.08,len+.02,new TH.Color(col).multiplyScalar(.6).getStyle(),0,y+rh+.04,zc))}
 
  // Dachflächen aus 4 Punkten (v230): für L-Dächer und Plateau-Dächer, mit Ziegelstreifen
@@ -1941,13 +1941,13 @@ function tsWin(a,wins,x,y,z,w,h,fr,sh){a.push(bx(w+.04,h+.04,.02,fr,x,y,z),bx(.0
 
  // Plateau-Dach für breite Giebelhäuser (v230): flacher, oben abgeflacht mit kleiner Brüstung – ruhigere Dachlinie
  function tsGableP(a,w,len,zc,y,rh,col){const tx=w*.2;for(const sz of[1,-1]){const z=zc+sz*len/2;quad3(a,[[-w/2,y,z],[w/2,y,z],[tx,y+rh,z],[-tx,y+rh,z]],col,[0,0,sz])}}
- function tsRoofP(a,w,len,zc,y,rh,ov,col){const tx=w*.2,hx=w/2+ov,sl=rh/(w/2-tx),ey=y-ov*sl,z0=zc-len/2,z1=zc+len/2;for(const s of[-1,1])roofPlane(a,[s*hx,ey,z1],[s*hx,ey,z0],[s*tx,y+rh,z0],[s*tx,y+rh,z1],col,4);
+ function tsRoofP(a,w,len,zc,y,rh,ov0,col){const tx=w*.2,sl=rh/(w/2-tx),z0=zc-len/2,z1=zc+len/2;for(const s of[-1,1]){const ov=tsOv(s>0?1:0,ov0),hx=w/2+ov,ey=y-ov*sl;roofPlane(a,[s*hx,ey,z1],[s*hx,ey,z0],[s*tx,y+rh,z0],[s*tx,y+rh,z1],col,4)}
   a.push(bx(2*tx+.04,.04,len,new TH.Color(col).multiplyScalar(.7).getStyle(),0,y+rh+.01,zc));for(const s of[-1,1])a.push(bx(.05,.06,len+.02,new TH.Color(col).multiplyScalar(.55).getStyle(),s*tx,y+rh+.03,zc));
   for(let k=0;k<7;k++)a.push(bx(.02,.08,.02,'#efe6d2',-tx+.05+k*(2*tx-.1)/6,y+rh+.07,z1-.08));a.push(bx(2*tx,.02,.03,'#efe6d2',0,y+rh+.11,z1-.08))}
  function tsGable(a,w,len,zc,y,rh,col){a.push(P(PR,col,0,y,zc,len,rh,w,0,Math.PI/2,0))}
 
  function tsRoofX(a,w,len,y,rh,ov,col){const an=Math.atan2(rh,len/2),hz=len/2+ov,ey=y-ov*Math.tan(an),L=Math.hypot(hz,y+rh-ey),nz=Math.sin(an)*.03,ny=Math.cos(an)*.03,dk=new TH.Color(col).multiplyScalar(.78).getStyle();
-  for(const sg of[1,-1]){a.push(bx(w+.06,.05,L+.04,col,0,(y+rh+ey)/2+ny,sg*(hz/2+nz),sg*an,0,0));for(let k=1;k<6;k++){const f=k/6;a.push(bx(w+.07,.03,.035,dk,0,y+rh-(y+rh-ey)*f+ny*1.6,sg*(hz*f+nz*1.6),sg*an,0,0))}}a.push(bx(w+.08,.08,.09,new TH.Color(col).multiplyScalar(.6).getStyle(),0,y+rh+.04,0))}
+  const eL=tsOv(0,.03),eR=tsOv(1,.03),WW=w+eL+eR,cx=(eR-eL)/2;for(const sg of[1,-1]){a.push(bx(WW,.05,L+.04,col,cx,(y+rh+ey)/2+ny,sg*(hz/2+nz),sg*an,0,0));for(let k=1;k<6;k++){const f=k/6;a.push(bx(WW+.01,.03,.035,dk,cx,y+rh-(y+rh-ey)*f+ny*1.6,sg*(hz*f+nz*1.6),sg*an,0,0))}}a.push(bx(WW+.02,.08,.09,new TH.Color(col).multiplyScalar(.6).getStyle(),cx,y+rh+.04,0))}
  // Zunft-Stadthäuser (6.0): jedes Handwerk zeigt sich an der Straße – Nasenschild, Zunftwappen, Waren
 const TOR=(r,t,a)=>gc['t'+[r,t,a]]||(gc['t'+[r,t,a]]=new TH.TorusGeometry(r,t,6,18,a||Math.PI*2));
 const TWC={heiler:['#2f6b4a','#d9b35a'],baecker:['#c08a3a','#7a2e24'],metzger:['#9a2c24','#f2e4c4'],schmied:['#2e2a26','#c0392b'],werkzeug:['#34506e','#d9b35a'],weber:['#2f5d8a','#e8c547'],brauerei:['#d9b35a','#2f5d8a']};
