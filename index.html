@@ -272,7 +272,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <h4 class="mh" id="synch">Ein Dorf auf allen Geräten</h4>
   <div id="sync"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.24</small></div>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.25</small></div>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -563,7 +563,7 @@ function calcSlots(cx,cy){const out=[],TW=!!(G.place&&TOWN[G.place]);if(!(SLOTS_
  if(!out.length&&!TW){const RS=RSRC[G.place],wt=G.place==='fischer';for(let y=cy-9;y<=cy+9;y++)for(let x=cx-9;x<=cx+9;x++){if(x<1||y<1||x>=W-2||y>=H-2)continue;let r=-1;for(let k=0;k<4;k++)if(canPlace(x,y,k)){r=k;break}if(r<0)continue;let sc=-Math.hypot(x-cx,y-cy)/4;if(G.place==='brunnen'){const wd=wellNear(x,y);if(wd<6)continue;if(wd<14)sc-=(14-wd)*.5}if(RS||wt){let n=0;for(let dy=-5;dy<=6;dy++)for(let dx=-5;dx<=6;dx++){const i=(y+dy)*W+x+dx;if(i<0||i>=N)continue;if(wt?water[i]:RS.f(i))n++}sc+=Math.min(n,25)/5}out.push({x,y,r:autoRot(x,y),sc,t:G.place})}for(const o of out)if(!canPlace(o.x,o.y,o.r)){for(let k=0;k<4;k++)if(canPlace(o.x,o.y,k)){o.r=k;break}}}
  out.sort((a,b)=>b.sc-a.sc);const pick=[];for(const c of out){if(pick.length>=(TW?10:6))break;if(pick.some(p=>TW?(()=>{const A=fpR(p),Bq=fpR(c);return p.x<c.x+Bq[0]&&c.x<p.x+A[0]&&p.y<c.y+Bq[1]&&c.y<p.y+A[1]})():Math.abs(p.x-c.x)<3&&Math.abs(p.y-c.y)<3))continue;pick.push(c)}return pick}
 const YS={werft:0,bruecke:0,lehmgrube:2,ziegelei:2,koehler:2,kerzen:2,gerber:2,toepfer:2,schuster:2,boettcher:2,faerber:2,glaser:2,goldschmied:2,schweine:4,zunfthaus:0,patrizier:0,wachstube:1,spital:2,badhaus:1,stadthaus:0,buergerhaus:0,eckhaus:0,bauhuette:2,rathaus:0,spaeher:0,geologe:0,schmied:2,werkzeug:2,weber:2,metzger:2,baecker:2,saege:2,stein:2,brauerei:2,holz:2,jaeger:2,sammler:2,scheune:2,wohnhaus:3,bauer:3,schule:3,gasthaus:3,kirche:0},ysOf=t=>NOYARD[t]?0:YS[t]??2;
-const PLZOK={zierbrunnen:1,denkmal:1,brunnen:1,markt:1};
+const PLZOK={zierbrunnen:1,denkmal:1,brunnen:1,markt:1,jahrmarkt:1};
 function plazaRes(){PLZ.fill(0);if(!G||!G.b)return;for(const b of G.b){if(b.dead||b.type!=='rathaus')continue;const F=fpOf(b);for(let ly=-2;ly<F[1]+2;ly++)for(let lx=-2;lx<F[0]+2;lx++){const i=LT(b,lx,ly);if(i>=0&&!occ[i])PLZ[i]=1}}}
 function occClean(){const dead=v=>v&&(!G.b[v-1]||G.b[v-1].dead);for(let i=0;i<N;i++){if(dead(occ[i]))occ[i]=0;if(dead(door[i]))door[i]=0;if(dead(dfront[i]))dfront[i]=0}yardRebuild()}
 function yardRebuild(){yard.fill(0);YX.fill(0);if(!G||!G.b)return;plazaRes();
@@ -935,7 +935,7 @@ const sawTrickle=b=>b.type==='saege'&&b.built&&b.worker&&G.stock.Bretter-(G.lres
 const siteHold=g=>{const n=G.sn&&G.sn[g];return!!n&&((G.amt?G.amt[g]:G.stock[g])||0)-(G.lres[g]||0)<n};
 const BYP={imker:['Wachs','kerzen'],jaeger:['Felle','gerber'],metzger:['Felle','gerber']},bypNeed=b=>{const y=BYP[b.type];return!!(y&&unlocked(y[1])&&G.full&&!G.full[y[0]])};
 const isFull=b=>{const o=B[b.type].out;if(bypNeed(b))return false;if(b.type==='holz'&&clrN())return false;if(b.tw&&SHOPG[b.type]&&(b.out[SHOPG[b.type]]||0)<shopK())return false;return!!(o&&o.length&&G.full&&o.every(g=>G.full[g]))},clrN=()=>{const t=G.time|0;if(clrN.t!==t){clrN.t=t;let n=0;for(let i=0;i<N;i++)if(clr[i]&&tree[i]>0){n=1;break}clrN.v=n}return clrN.v};
-const OPENG={werft:1,bruecke:1,friedhof:1,jahrmarkt:1,badestelle:1,angelplatz:1,bootssteg:1};const NOROAD={werft:1,bruecke:1,brunnen:1,zierbrunnen:1,denkmal:1,bootssteg:1,badestelle:1,angelplatz:1};
+const OPENG={werft:1,bruecke:1,friedhof:1,badestelle:1,angelplatz:1,bootssteg:1};const NOROAD={werft:1,bruecke:1,brunnen:1,zierbrunnen:1,denkmal:1,bootssteg:1,badestelle:1,angelplatz:1};
 const beach=new Uint8Array(N);
 function beachUpd(){beach.fill(0);for(const b of G.b){if(b.dead||b.type!=='badestelle'||(b.lvl||1)<3)continue;const F=fpOf(b);for(let ly=F[1]-1;ly<=F[1]+2;ly++)for(let lx=-1;lx<=F[0];lx++){const i=LT(b,lx,ly);if(i<0||water[i])continue;if(!nb4(i).some(j=>water[j]))continue;const h=((i*2654435761)>>>0)%7;if(h===0)continue;beach[i]=Math.max(beach[i],150+h*12)}}}
 const nearW=i=>{const x=i%W,y=i/W|0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if((dx||dy)&&xx>=0&&yy>=0&&xx<W&&yy<H&&water[yy*W+xx])return true}return false},
@@ -1291,7 +1291,7 @@ const upkOf=b=>{if(b.dead||!b.built||b.type==='lager'&&(b.lvl??1)<1||b.type==='f
 const upkYear=()=>{const o={Bretter:0,Stein:0};for(const b of G.b){const u=upkOf(b);for(const g in u)o[g]+=u[g]*.45}for(const g in o)o[g]=Math.round(o[g]);return o};
 const SPOIL=['Fisch','Wild','Brot','Wurst','Beeren'],spoilR=()=>{const L=lager();let r=[12,9,7,4,2,1][L?(L.lvl??1):0]??8;for(const b of G.b)if(!b.dead&&b.built&&b.type==='scheune')r-=b.lvl||1;return Math.max(0,r)};
 
-function marketGround(b){const F=fpOf(b),pv=b.type==='markt';let n=0;for(let ly=-1;ly<F[1]+1;ly++)for(let lx=-1;lx<F[0]+1;lx++){const i=LT(b,lx,ly);if(i<0)continue;const own=lx>=0&&lx<F[0]&&ly>=0&&ly<F[1];if(!own&&(occ[i]||water[i]||yard[i]||field[i]>=0||isMt(i)||rock[i]||tree[i]>0||noPave(i)))continue;if(pv){if(!pave[i]){pave[i]=1;n++}}else wear[i]=Math.max(wear[i],own?320:220)}if(pv||n)V.terrDirty=true}
+function marketGround(b){if(b.type==='jahrmarkt')return;const F=fpOf(b),pv=b.type==='markt';let n=0;for(let ly=-1;ly<F[1]+1;ly++)for(let lx=-1;lx<F[0]+1;lx++){const i=LT(b,lx,ly);if(i<0)continue;const own=lx>=0&&lx<F[0]&&ly>=0&&ly<F[1];if(!own&&(occ[i]||water[i]||yard[i]||field[i]>=0||isMt(i)||rock[i]||tree[i]>0||noPave(i)))continue;if(pv){if(!pave[i]){pave[i]=1;n++}}else wear[i]=Math.max(wear[i],own?320:220)}if(pv||n)V.terrDirty=true}
 function plazaPave(b){const F=fpOf(b);let n=0;for(let ly=-2;ly<F[1]+2;ly++)for(let lx=-2;lx<F[0]+2;lx++){if(lx>=0&&lx<F[0]&&ly>=0&&ly<F[1])continue;const i=LT(b,lx,ly);if(i<0||pave[i]||occ[i]||water[i]||yard[i]||field[i]>=0||isMt(i)||rock[i]||tree[i]>0||noPave(i))continue;pave[i]=1;n++}if(n){V.terrDirty=true;toast(`Rund ums Rathaus entsteht der Dorfplatz`)}}
 function churchGround(b){const F=fpOf(b);let n=0;for(let ly=F[1];ly<=F[1]+1;ly++)for(let lx=-1;lx<=F[0];lx++){if(ly===F[1]+1&&(lx<0||lx>=F[0]))continue;const i=LT(b,lx,ly);if(i<0||pave[i]||occ[i]||water[i]||yard[i]||field[i]>=0||isMt(i)||rock[i]||ore[i]||tree[i]>0||noPave(i))continue;pave[i]=1;n++}if(n)V.terrDirty=true}
 const DTSKIP={werft:1,bruecke:1,lager:1,markt:1,jahrmarkt:1,brunnen:1,zierbrunnen:1,denkmal:1,friedhof:1,erzmine:1,bootssteg:1,badestelle:1,angelplatz:1};
