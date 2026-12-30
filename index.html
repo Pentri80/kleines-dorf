@@ -272,7 +272,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <h4 class="mh" id="synch">Ein Dorf auf allen Geräten</h4>
   <div id="sync"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.52</small></div>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.53</small></div>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -462,13 +462,14 @@ const hlpT=(s,b)=>HOFT[b.type]?(s.f?'Magd':'Knecht'):xpOf(s,b.type)<.25?'Lehrlin
 const hlpF=b=>1+hlpOf(b).reduce((a,s)=>a+(HOFT[b.type]||xpOf(s,b.type)>=.25?.55:.35),0);
 const hlpFs=s=>{const b=G.b.find(b=>b.worker===s);return b?hlpF(b):1};
 function hlpRel(s){s.hb=null;s.job=jobFor(s);s.ai=aiFor(s);s.anim=null;s.tx=null}
+function bhLive(){let L=null;for(const b of G.b){if(b.dead||!b.built||b.type!=='bauhuette'||!b.note)continue;if(!L){const open=G.b.filter(x=>!x.dead&&siteOf(x)).length,ndm=G.b.filter(x=>!x.dead&&x.built&&x.dmg).length,nh=G.b.filter(x=>!x.dead&&x.built&&x.type==='bauhuette').length;L=bhNote(open,ndm,nh)}if(b.note!==L&&/Baustellen|Ausbesserung/.test(b.note))b.note=L}}
 function bhNote(open,ndm,nh){if(!(open+ndm/3>3*nh+1))return'';
  // Was fehlt den Baustellen? Erst Material prüfen, dann erst Bauleute empfehlen
  const need={};let ready=0;for(const x of G.b){if(x.dead)continue;const so=siteOf(x);if(!so)continue;let ok=true;for(const g in so.cost){const m=so.cost[g]-((so.o.have&&so.o.have[g])||0)-((so.o.inb&&so.o.inb[g])||0);if(m>0){need[g]=(need[g]||0)+m;ok=false}}if(ok)ready++}
  for(const x of G.b)if(!x.dead&&x.built&&x.dmg)for(const[g,v]of Object.entries(upkOf(x)))need[g]=(need[g]||0)+v;
- const PRD={Stein:'Steinmetz',Bretter:'Sägewerk',Holz:'Holzfäller',Ziegel:'Ziegelei',Lehm:'Lehmgrube',Eisen:'Schmiede',Werkzeug:'Werkzeugmacher'};
+ const PRD={Stein:'den Steinmetz',Bretter:'das Sägewerk',Holz:'die Holzfäller',Ziegel:'die Ziegelei',Lehm:'die Lehmgrube',Eisen:'die Schmiede',Werkzeug:'den Werkzeugmacher'};
  const short=Object.entries(need).filter(([g,n])=>(G.stock[g]||0)-(G.lres[g]||0)<n*.5).sort((a,c)=>c[1]-a[1]);
- if(short.length){const[g,n]=short[0];return`${open} Baustellen offen${ndm?` und ${ndm} Ausbesserungen`:''} – es fehlt ${gN(g)} (${Math.max(0,(G.stock[g]||0)-(G.lres[g]||0))} da, ${n} gebraucht). Mehr Bauhütten helfen erst danach${PRD[g]?` – stärke den ${PRD[g]}`:''}`}
+ if(short.length){const[g,n]=short[0];return`${open} Baustellen offen${ndm?` und ${ndm} Ausbesserungen`:''} – es fehlt ${gN(g)} (${Math.max(0,(G.stock[g]||0)-(G.lres[g]||0))} da, ${n} gebraucht). Mehr Bauhütten helfen erst danach${PRD[g]?` – stärke ${PRD[g]}`:''}`}
  return ready>2*nh?`${open} Baustellen offen, ${ready} davon mit Material – eine weitere Bauhütte hilft`:''}
 function matTxt(c,h){return Object.entries(c).map(([g,v])=>{const n=(h&&h[g])||0;return`<span class="mat${n<v?' miss':''}">${gN(g)} <b>${n}/${v}</b></span>`}).join('')}
 function dmgTxt(b){const bh=G.b.some(x=>!x.dead&&x.built&&x.type==='bauhuette'&&x.worker);return`<p class="tlup"><i class="ico ico-tools"></i> Braucht Ausbesserung (${Object.entries(upkOf(b)).map(([g,v])=>v+' '+gN(g)).join(', ')}) – ${HOME[b.type]?'das kostet etwas Ansehen':'arbeitet bis dahin langsamer'}. ${bh?(b.rpBy&&G.s.includes(b.rpBy)?`${b.rpBy.name} ist schon unterwegs.`:'Die Bauhütte kommt, sobald sie Zeit und Material hat.'):'Wird zur nächsten Jahreszeit erledigt, wenn genug im Lager ist.'}</p>`}
@@ -1536,7 +1537,7 @@ function update(dt){G.tk=(G.tk||0)+1;if((G._gcT||0)<G.time||G._gcT>G.time+10){G.
  {const wi=season()===3;for(let i=0;i<N;i++){if(tree[i]>0&&tree[i]<1)tree[i]=Math.min(1,tree[i]+dt/(wi?440:110));if(field[i]===1&&!wi&&(fieldG[i]+=dt/60)>=1)field[i]=2}}
  for(const s of G.s){const j=s.job;if(j!=='kind'&&j!=='rentner'){s.xp=s.xp||{};const act=j==='traeger'?(s.task||s.carry||s.role==='bau'):!nightNow()&&s.act!=='schläft'&&!/Gasthaus|schlafen/.test(s.act);if(act){const o=s.xp[j]||0,n=Math.min(1,o+dt*(1+.5*(s.edu||0))/(j==='traeger'?9500:7800));s.xp[j]=n;if(LVL(o)!==LVL(n)&&j!=='traeger')toast(`${s.name} ist jetzt ${LVL(n)==='Meister'?(s.f?'Meisterin':'Meister'):LVL(n)==='Geselle'?(s.f?'Gesellin':'Geselle'):'Lehrling'} – ${JOBN[j][s.f?1:0]}`)}for(const k in s.xp)if(k!==j&&s.xp[k]>0&&!(s.multi&&G.b.some(b=>b.worker===s&&b.type===k))&&G.b.some(b=>!b.dead&&b.built&&b.type===k))s.xp[k]=Math.max(0,s.xp[k]-dt/60000)}
   if(s.pending&&!s.task){const pb=s.pending;applyJob(s,pb);if(pb&&pb.note&&pb.note.endsWith('übernimmt nach dem aktuellen Gang'))pb.note=''};const ox=s.x,oy=s.y;const r=s.ai.next(dt);if(s.x!==ox||s.y!==oy){s.vx=s.x-ox;s.vy=s.y-oy}if(r.done){s.job=jobFor(s);s.inside=false;s.ai=aiFor(s)}}
- G.acc+=dt;if(G.acc<.5)return;const st=G.acc;G.acc=0;updFull();{const r=spoilR();if(r>0){G.spA=G.spA||{};for(const g of SPOIL){const n=G.stock[g]||0;if(n<=0)continue;G.spA[g]=(G.spA[g]||0)+n*r/100*st/SEASON;const k=Math.min(n,Math.floor(G.spA[g]));if(k>0){G.spA[g]-=k;G.stock[g]-=k;G.spS=(G.spS||0)+k;flow(g,'c',k)}}}}
+ G.acc+=dt;if(G.acc<.5)return;const st=G.acc;G.acc=0;updFull();bhLive();{const r=spoilR();if(r>0){G.spA=G.spA||{};for(const g of SPOIL){const n=G.stock[g]||0;if(n<=0)continue;G.spA[g]=(G.spA[g]||0)+n*r/100*st/SEASON;const k=Math.min(n,Math.floor(G.spA[g]));if(k>0){G.spA[g]-=k;G.stock[g]-=k;G.spS=(G.spS||0)+k;flow(g,'c',k)}}}}
  for(const b of G.b){if(b.dead||b.type!=='brunnen')continue;if(b.worker){const w=b.worker;relWorker(w);w.multi=false;w.job=jobFor(w);w.ai=aiFor(w);w.act='wartet auf Arbeit'}if(!b.built)continue;b.wa=(b.wa||0)+st;b.working=false;const wq=[8,8,5,3.6][b.lvl||1];while(b.wa>=wq){b.wa-=wq;if((G.stock.Wasser||0)<(G.goal&&G.goal.Wasser||capG('Wasser'))){G.stock.Wasser=(G.stock.Wasser||0)+1;flow('Wasser','p',1)}}}G.swT=(G.swT||0)+st;if(G.swT>30){G.swT=0;unchainFix()}G.twT=(G.twT||0)+st;if(G.twT>3){G.twT=0;townTick()}G.gateT=(G.gateT||0)+st;if(G.gateT>40){G.gateT=0;const g0=[...GATE].join()+'|'+[...GATE2].join();fenceRebuild();if([...GATE].join()+'|'+[...GATE2].join()!==g0)PLOTD=true}
  // 9.37: wenig begangene Felder wachsen schnell wieder zu, viel begangene bleiben – Pfade bündeln sich
   for(let i=0;i<N;i++)if(wear[i]>0)wear[i]=Math.max(0,wear[i]<120?wear[i]*.999-.04:wear[i]*.9997-.008);
