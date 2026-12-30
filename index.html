@@ -272,7 +272,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <h4 class="mh" id="synch">Ein Dorf auf allen Geräten</h4>
   <div id="sync"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.59</small></div>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.60</small></div>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -480,7 +480,7 @@ function* helperAI(s,b){s.act='geht zur Arbeit';while(!b.dead&&s.hb===b.ix){yiel
  if(b.type==='bauhuette'&&(yield* doRepair(s)))continue;s.act=`${hlpT(s,b)} bei ${b.worker?b.worker.name:B[b.type].n}: ${HACT[b.type]||'packt mit an'}`;yield* enter(s,b);const d=14+Math.random()*16;yield* wait(s,d);if(s.hb!==b.ix)break;s.xp=s.xp||{};s.xp[b.type]=Math.min(.95,(s.xp[b.type]||0)+d*(1+.5*(s.edu||0))*(b.tw?1.5:1)/7800);
  const[dx,dy]=doorPx(b);s.act=`${hlpT(s,b)}: räumt draußen auf`;yield* walkPx(s,dx+(Math.random()-.5)*T*1.2,dy+(Math.random()*.6+.2)*T);yield* wait(s,3+Math.random()*4)}
  if(s.hb===b.ix)hlpRel(s)}
-function staffTick(){for(const s of G.s)if(s.hb!=null){const b=G.b[s.hb],L=b?hlpOf(b):[];if(!b||!okW(s,b)||s.age<15||s.age>=RA(s)||L.indexOf(s)>=hlpCap(b))hlpRel(s)}
+function staffTick(){for(const s of G.s)if(s.job==='wachstube'&&(s.hb===0||s.hb===1)&&G.b.some(b=>b.worker===s&&b.type==='wachstube'))s.hb=null;for(const s of G.s)if(s.hb!=null){const b=G.b[s.hb],L=b?hlpOf(b):[];if(!b||!okW(s,b)||s.age<15||s.age>=RA(s)||L.indexOf(s)>=hlpCap(b))hlpRel(s)}
  const free=G.s.filter(x=>x.job==='traeger'&&x.age>=15&&x.age<RA(x)&&!x.fixed&&!x.pending&&!x.task&&!x.carry&&!myB(x).length&&x.hb==null);
  // Familienbetrieb (3.1): Ist ein Tagelöhner frei, wechselt der Ehepartner eines Hof-/Zunftmeisters in den Familienbetrieb und der Tagelöhner übernimmt dessen bisherige Arbeit
  if(free.length&&(G.famT||0)<G.time){G.famT=G.time+20;for(const X of G.b){if(X.dead||!X.built||!X.worker||!homeW(X)||HLPX[X.type]||!B[X.type].w)continue;const p=X.worker.partner;if(!p||p.dead||p.age>=RA(p)||p.fixed||p.hb!=null||p.task||p.carry)continue;const Y=G.b.find(b=>!b.dead&&b.worker===p);if(!Y||Y===X||homeW(Y)||myB(p).length!==1||hlpOf(X).length>=Math.max(1,hlpCap(X)))continue;
@@ -757,10 +757,10 @@ const JOBS={
  *wachstube(s,b){yield* enter(s,b);const ni=nightNow(),cx=bcx(b),cy=bcy(b),near=i=>Math.hypot(i%W+.5-cx,(i/W|0)+.5-cy)<30,G1=[],P1=[],M1=[];
   for(let i=0;i<N;i++){if(!near(i))continue;if(wl[i]&&pave[i])G1.push(i);else if(pave[i]&&!wl[i])P1.push(i);else if(!wl[i]&&pass(i)&&seen[i]){const x=i%W,y=i/W|0;if((x>0&&wl[i-1])||(x<W-1&&wl[i+1])||(y>0&&wl[i-W])||(y<H-1&&wl[i+W]))M1.push(i)}}
   let t=-1,wt=4;if(ni){if(P1.length){t=P1[Math.random()*P1.length|0];s.lan=1;s.act='geht als Nachtwächter mit der Laterne durch die Gassen';wt=2}}
-  else if(G1.length&&Math.random()<.5){const g=G1[Math.random()*G1.length|0],x=g%W,y=g/W|0;for(const j of[g-W,g+W,g-1,g+1])if(j>=0&&j<N&&pave[j]&&!wl[j]){t=j;break}s.hb=1;s.act='hält Wache am Tor';wt=10}
-  else{const L=M1.length?M1:P1;if(L.length){t=L[Math.random()*L.length|0];s.hb=1;s.act=M1.length?'geht die Mauer ab':'geht durch die Gassen'}}
-  if(t<0){s.hb=1;s.act='hält Wache vor der Wachstube';yield* wait(s,6);s.hb=0;return true}
-  const ok=yield* walkTile(s,t);if(ok){if(ni)s.act='ruft die Stunde aus';yield* wait(s,wt)}s.lan=0;s.hb=0;return ok},
+  else if(G1.length&&Math.random()<.5){const g=G1[Math.random()*G1.length|0],x=g%W,y=g/W|0;for(const j of[g-W,g+W,g-1,g+1])if(j>=0&&j<N&&pave[j]&&!wl[j]){t=j;break}s.wh=1;s.act='hält Wache am Tor';wt=10}
+  else{const L=M1.length?M1:P1;if(L.length){t=L[Math.random()*L.length|0];s.wh=1;s.act=M1.length?'geht die Mauer ab':'geht durch die Gassen'}}
+  if(t<0){s.wh=1;s.act='hält Wache vor der Wachstube';yield* wait(s,6);s.wh=0;return true}
+  const ok=yield* walkTile(s,t);if(ok){if(ni)s.act='ruft die Stunde aus';yield* wait(s,wt)}s.lan=0;s.wh=0;return ok},
  *spital(s,b){yield* enter(s,b);const sick=G.s.find(x=>x.sick>0&&!x.sp&&x!==s);if(sick){sick.sp=1;s.act=`pflegt ${sick.name}`;yield* walkPx(s,sick.x,sick.y+6);yield* wait(s,5);sick.sp=0;sick.sick=Math.max(0,sick.sick-DAY*.1);return true}
   const old=G.s.filter(x=>x.age>=60);s.act=old.length?`versorgt die Alten (${old.length})`:'kocht Kräutersud und bezieht die Betten';yield* wait(s,6);return true},
  *badhaus(s,b){yield* enter(s,b);if((b.warm||0)<G.time+DAY*.25&&(b.inp.Holz||0)>=1&&(b.inp.Wasser||0)>=2){b.inp.Holz--;b.inp.Wasser-=2;flow('Holz','c',1);flow('Wasser','c',2);s.act='heizt den Badeofen ein';yield* wait(s,6,'hammer');b.warm=Math.max(b.warm||0,G.time)+DAY*.5;b.note='';return true}
@@ -3569,7 +3569,7 @@ function icons(types){const sc=new TH.Scene(),c=new TH.PerspectiveCamera(30,116/
  const out={};R.setSize(116,100,false);R.setClearColor(0x000000,0);
  for(const t of types){M5=B[t]&&(B[t].w||HOME[t])&&t!=='scheune'&&!TOWN[t]?1:0;const m=model(t);M5=0;sc.add(m.g);c.position.set(2.6,3.2,4.6);c.lookAt(0,.62,0);R.render(sc,c);out[t]=R.domElement.toDataURL();sc.remove(m.g)}
  R.setClearColor(0x9cc7e0,1);resize();return out}
-const ICB={};function iconB(b){const st=FIVE(b)?lvS(b):0,k=b.type+'|'+(b.lvl??1)+'|'+st+(b.tw?'|tw':'');if(ICB[k])return ICB[k];if(b.tw)return icons[b.type];const sc=new TH.Scene(),c=new TH.PerspectiveCamera(30,116/100,.1,50);sc.add(new TH.HemisphereLight(0xffffff,0x8a7a5a,.75));const dl=new TH.DirectionalLight(0xffffff,.7);dl.position.set(-3,6,5);sc.add(dl);
+const ICB={};function iconB(b){const st=FIVE(b)?lvS(b):0,k=b.type+'|'+(b.lvl??1)+'|'+st+(b.tw?'|tw':'');if(ICB[k])return ICB[k];if(b.tw&&icons[b.type])return icons[b.type];const sc=new TH.Scene(),c=new TH.PerspectiveCamera(30,116/100,.1,50);sc.add(new TH.HemisphereLight(0xffffff,0x8a7a5a,.75));const dl=new TH.DirectionalLight(0xffffff,.7);dl.position.set(-3,6,5);sc.add(dl);
  R.setSize(116,100,false);R.setClearColor(0x000000,0);M5=st;const m=model(b.type,b.lvl??1);M5=0;sc.add(m.g);c.position.set(2.6,3.2,4.6);c.lookAt(0,.62,0);R.render(sc,c);ICB[k]=R.domElement.toDataURL();R.setClearColor(0x9cc7e0,1);resize();return ICB[k]}
 
 return{applyEco:()=>{R.setPixelRatio(ECO?Math.min(1.25,devicePixelRatio||1):Math.min(2,devicePixelRatio||1));const ms=ECO?1024:2048;if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}R.shadowMap.type=ECO?TH.PCFShadowMap:TH.PCFSoftShadowMap;resize();R.shadowMap.needsUpdate=true},model,iconB,setSigns:on=>{for(const m of bm.values())if(m.sign)m.sign.visible=on&&!m.cut},rebuild,graves,delS,R,scene,camera,cam,world:s=>{buildWorld(s);initFauna()},addB,builtB,delB,addS,clear,center,resize,frame,pick,pickArr,ground,fall,chips,icons,syncAnimals,falling,hAt,terrDirty:false,deepW:[],tuft:[],flower:[]};
