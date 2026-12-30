@@ -1,0 +1,34 @@
+<!DOCTYPE html><html><head><style>body{margin:0;background:#9cc7e0}</style></head><body><script src="three.min.js"></script><script>
+const TH=THREE,V=new URLSearchParams(location.search).get('v')||'A';
+const R=new TH.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(760,560);R.shadowMap.enabled=true;R.shadowMap.type=TH.PCFSoftShadowMap;document.body.appendChild(R.domElement);
+const sc=new TH.Scene();sc.background=new TH.Color(0x9cc7e0);sc.add(new TH.HemisphereLight(0xffffff,0x8a7a5a,.6));const sun=new TH.DirectionalLight(0xfff2dd,.85);sun.position.set(-6,10,6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10});sc.add(sun);
+const M={},mat=c=>M[c]||(M[c]=new TH.MeshLambertMaterial({color:c})),OL=new TH.MeshBasicMaterial({color:0x1d1611,side:TH.BackSide});
+function box(g,w,h,d,c,x,y,z,ry=0,rx=0,rz=0,ol=true){const m=new TH.Mesh(new TH.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;g.add(m);if(ol&&w*h*d>.0004){const o=new TH.Mesh(m.geometry,OL);o.scale.set(1+.02/w,1+.02/h,1+.02/d);m.add(o)}return m}
+function cyl(g,r1,r2,h,c,x,y,z,rx=0,rz=0){const m=new TH.Mesh(new TH.CylinderGeometry(r1,r2,h,8),mat(c));m.position.set(x,y,z);m.rotation.set(rx,0,rz);m.castShadow=true;g.add(m);return m}
+const W1='#8a6a45',W2='#6e5236',W3='#a9865a',DK='#4a3828',RF='#7b4a32',ST='#8d8a80';
+// Gelände: Fluss 8 Felder breit entlang z, Ufer x<-4 / x>4
+const SEG=120,gG=new TH.PlaneGeometry(24,16,SEG,SEG*2/3|0);gG.rotateX(-Math.PI/2);const pa=gG.attributes.position,col=[];
+for(let i=0;i<pa.count;i++){const x=pa.getX(i),z=pa.getZ(i),w=4+.35*Math.sin(z*.6),d=Math.abs(x);let y=d>w+.6?.05:d>w?.05-(w+.6-d)*.45:-.3-.1*(w-d)/w;pa.setY(i,y);const c=new TH.Color(d>w+.6?0x6fa14a:d>w-.2?0xc9a86a:0x8a7a55);col.push(c.r,c.g,c.b)}
+gG.setAttribute('color',new TH.Float32BufferAttribute(col,3));gG.computeVertexNormals();const gm=new TH.Mesh(gG,new TH.MeshLambertMaterial({vertexColors:true}));gm.receiveShadow=true;sc.add(gm);
+const wa=new TH.Mesh(new TH.PlaneGeometry(9.5,16),new TH.MeshPhongMaterial({color:0x2f72a3,transparent:true,opacity:.84,shininess:70}));wa.rotation.x=-Math.PI/2;wa.position.y=-.1;wa.receiveShadow=true;sc.add(wa);
+// Weg zu beiden Seiten
+for(const sx of[-1,1])box(sc,4,.02,.95,'#b89a6a',sx*7,.06,0,0,0,0,false);
+const L=8.6,g=new TH.Group();sc.add(g);const DW=.95,DY=.1;
+function rail(y0f,x0,x1,pz,h=.34){const n=Math.round((x1-x0)/.55);for(let k=0;k<=n;k++){const x=x0+k*(x1-x0)/n;box(g,.06,h,.06,W2,x,y0f(x)+h/2,pz)}const S=24;for(let k=0;k<S;k++){const a=x0+k*(x1-x0)/S,b=a+(x1-x0)/S,ya=y0f(a)+h,yb=y0f(b)+h;box(g,Math.hypot(b-a,yb-ya)+.01,.05,.06,W2,(a+b)/2,(ya+yb)/2,pz,0,0,Math.atan2(yb-ya,b-a),false)}}
+function deck(yf,x0,x1){const S=Math.round((x1-x0)/.17);for(let k=0;k<S;k++){const a=x0+k*(x1-x0)/S,b=a+(x1-x0)/S,ya=yf(a),yb=yf(b);box(g,Math.hypot(b-a,yb-ya)+.005,.05,DW,k%3?W3:W1,(a+b)/2,(ya+yb)/2,0,0,0,Math.atan2(yb-ya,b-a),false)}
+ for(const pz of[-DW/2+.06,DW/2-.06]){const T=16;for(let k=0;k<T;k++){const a=x0+k*(x1-x0)/T,b=a+(x1-x0)/T,ya=yf(a)-.07,yb=yf(b)-.07;box(g,Math.hypot(b-a,yb-ya)+.01,.1,.1,DK,(a+b)/2,(ya+yb)/2,pz,0,0,Math.atan2(yb-ya,b-a),false)}}}
+const X0=-L/2,X1=L/2;
+if(V==='A'){const yf=()=>DY;deck(yf,X0,X1);for(let k=1;k<6;k++){const x=X0+k*L/6;for(const pz of[-.36,.36])cyl(g,.07,.08,1.1,DK,x,DY-.6,pz);box(g,.1,.09,DW+.1,DK,x,DY-.14,0);box(g,.05,.6,.05,DK,x,DY-.5,0,0,0,.7)}
+ for(const pz of[-DW/2,DW/2])rail(yf,X0+.1,X1-.1,pz);for(const sx of[-1,1])box(g,.5,.25,DW+.2,ST,sx*(L/2+.1),-.03,0)}
+if(V==='B'){const yf=x=>DY+.42*Math.cos(Math.PI*x/L)**2*(Math.abs(x)<L/2?1:0);deck(yf,X0-.3,X1+.3);for(let k=1;k<6;k++){const x=X0+k*L/6,y=yf(x);for(const pz of[-.36,.36])box(g,.09,y+.45,.09,DK,x,(y-.45)/2-.02,pz);box(g,.1,.09,DW+.1,DK,x,y-.14,0);box(g,.05,Math.hypot(.72,y+.3),.05,DK,x,(y-.45)/2,0,0,Math.atan2(.72,y+.3),0)}
+ for(const pz of[-DW/2,DW/2])rail(yf,X0-.2,X1+.2,pz);for(const sx of[-1,1])box(g,.6,.2,DW+.2,ST,sx*(L/2+.4),-.04,0)}
+if(V==='C'){const yf=()=>DY;deck(yf,X0,X1);for(let k=1;k<5;k++){const x=X0+k*L/5;for(const pz of[-.36,.36])cyl(g,.08,.09,1.1,DK,x,DY-.6,pz);box(g,.12,.1,DW+.1,DK,x,DY-.14,0)}
+ for(let k=0;k<=12;k++){const x=X0+.15+k*(L-.3)/12;for(const pz of[-DW/2,DW/2])box(g,.08,.7,.08,W2,x,DY+.37,pz)}for(const pz of[-DW/2,DW/2]){box(g,L,.06,.08,W2,0,DY+.3,pz);box(g,L,.08,.1,W2,0,DY+.74,pz)}
+ for(const sd of[-1,1]){const m=box(g,L+.3,.05,.7,RF,0,DY+.97,sd*.3,0,sd*.62);}box(g,L+.3,.06,.08,DK,0,DY+1.2,0);for(const sx of[-1,1])box(g,.5,.25,DW+.2,ST,sx*(L/2+.1),-.03,0)}
+// Handwagen mit Schieber auf der Brücke
+function cart(x,y,rz){const c=new TH.Group();c.position.set(x,y,0);c.rotation.z=rz;g.add(c);box(c,.55,.06,.38,W1,0,.17,0);for(const pz of[-.18,.18])box(c,.55,.12,.03,W2,0,.24,pz);box(c,.03,.12,.38,W2,-.27,.24,0);
+ for(const pz of[-.21,.21]){const w=cyl(c,.11,.11,.03,DK,.05,.11,pz,Math.PI/2,0)}box(c,.5,.03,.03,DK,-.45,.2,.1,0,0,.25);box(c,.5,.03,.03,DK,-.45,.2,-.1,0,0,.25);box(c,.22,.14,.2,'#c8a050',.05,.28,0);
+ const p=new TH.Group();p.position.set(-.78,0,0);c.add(p);box(p,.12,.2,.08,'#5a6e8a',0,.1,-.05);box(p,.12,.2,.08,'#5a6e8a',0,.1,.05);box(p,.2,.24,.22,'#9a4a3a',0,.32,0);box(p,.14,.14,.14,'#e2b896',0,.52,0)}
+const yfc=V==='B'?(x=>DY+.42*Math.cos(Math.PI*x/L)**2):(()=>DY);cart(-1.2,yfc(-1.2)+.03,V==='B'?Math.atan(-.42*Math.PI/L*Math.sin(2*Math.PI*-1.2/L)):0);
+const cam=new TH.PerspectiveCamera(32,760/560,.1,100);cam.position.set(-7.5,7.5,10.5);cam.lookAt(0,0,0);R.render(sc,cam);window.__done=1;
+</script></body></html>
