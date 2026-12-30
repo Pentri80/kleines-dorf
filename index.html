@@ -272,7 +272,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <h4 class="mh" id="synch">Ein Dorf auf allen Geräten</h4>
   <div id="sync"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.64</small></div>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.65</small></div>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -819,7 +819,10 @@ const JOBS={
   b.note='';return yield* gather(s,b,m,9,'pick','Stein',()=>lvS(b)>=3?3:2,['geht zum Steinbruch am Berg','bricht Stein aus dem Fels','trägt Stein heim'])},
  *geologe(s,b){yield* enter(s,b);let sum=0;for(const i of tilesNear(b,45,i=>ore[i]>0&&seen[i]&&!FAR[i]))sum+=ore[i];
   let L=tilesNear(b,45,i=>isMt(i)&&!occ[i]&&!resv[i]),fl=false;if(!L.length){fl=true;L=tilesNear(b,22,i=>!occ[i]&&!resv[i]&&!water[i]&&!rock[i]&&[i-1,i+1,i-W,i+W].some(j=>j>=0&&j<N&&rock[j]))}if(!L.length){b.note='Kein Gebirge und keine Felsen in der Nähe';s.act='findet kein Gestein';return false}
-  const gst=lvS(b),gmax=geoMax(b);if(sum>=gmax){b.note=`In der Nähe ist genug Erz bekannt (${sum}) – er sucht wieder, sobald es weniger wird`;s.act='Genug Erz bekannt – ordnet Gesteinsproben';yield* wait(s,6);return true}
+  const gst=lvS(b),gmax=geoMax(b);// 10.65: mit Minen zählt, ob jede Mine genug Erz in ihrer Reichweite hat – die ärmste zuerst
+  const MN=G.b.filter(x=>!x.dead&&x.built&&x.type==='erzmine'&&Math.hypot(bcx(x)-bcx(b),bcy(x)-bcy(b))<70).map(x=>{let o=0;for(const i of tilesNear(x,30,i=>ore[i]>0))o+=ore[i];return[x,o]}).sort((p,q)=>p[1]-q[1]),poor=MN.length&&MN[0][1]<gmax?MN[0][0]:null;if(MN.length)sum=poor?0:gmax;
+  if(poor){const L2=tilesNear(poor,24,i=>isMt(i)&&!occ[i]&&!resv[i]);if(L2.length){L=L2;fl=false}}
+  if(sum>=gmax){b.note=MN.length?'Alle Minen haben genug Erz in der Nähe – er sucht wieder, sobald eine knapp wird':`In der Nähe ist genug Erz bekannt (${sum}) – er sucht wieder, sobald es weniger wird`;s.act='Genug Erz bekannt – ordnet Gesteinsproben';yield* wait(s,6);return true}
   b.note='';const t=L[(Math.random()*L.length)|0];rsv(s,t);s.act=fl?'zieht zu den Felsen':'zieht ins Gebirge';const ok=yield* walkTile(s,t);unrsv(s,t);if(!ok)return false;
   [s.tx,s.ty]=ctr(t);s.act='klopft Gesteinsproben ab';yield* wait(s,7*hs(s),'pick');s.tx=null;
   if(unlocked('goldmine')){let gs=0;for(let i=0;i<N;i++)if(gold[i]&&seen[i])gs+=gold[i];if(gs<(gst>=5?45:30)&&Math.random()<(gs?(gst>=5?.35:.2):(gst>=5?.7:.5))){const c=goldVein(b);if(c>=0){toast(`${s.name} hat eine Goldader im Gebirge gefunden!`);chron(`${s.name} findet eine Goldader`,c)}}}
@@ -910,7 +913,7 @@ const sameChain=(a,b)=>a!==b&&CHAINS.some(([,c])=>c.includes(a)&&c.includes(b));
 const myB=s=>G.b.filter(b=>!b.dead&&b.worker===s);
 function stepState(t){const all=G.b.filter(b=>!b.dead&&b.type===t);if(!all.length)return'miss';const done=all.filter(b=>b.built);if(!done.length)return'build';if(!B[t].w)return'ok';if(done.some(b=>b.worker&&!b.worker.multi))return'ok';if(done.some(b=>b.worker))return'shared';return'noW'}
 const STL={miss:'fehlt',build:'im Bau',noW:'ohne Arbeiter',shared:'Kettenarbeit',ok:'läuft'};
-function calmNote(n){return/^(Vorrat reicht|Lager voll|Baustellen brauchen|Winter|Getreide wächst|In der Nähe ist genug Erz)/.test(n)||n.includes(' reicht – ')}
+function calmNote(n){return/^(Vorrat reicht|Lager voll|Baustellen brauchen|Winter|Getreide wächst|In der Nähe ist genug Erz|Alle Minen haben genug)/.test(n)||n.includes(' reicht – ')}
 function multiScore(s,b,bs){const d=B[b.type],o=d.out&&d.out[0];if(isFull(b))return .05;
  if(o&&(b.out[o]||0)>=3)return 1.5;
  if(d.inp){const ok=d.inp.every(g=>b.inp[g]>0||avG(g)>0||bs.some(x=>x!==b&&(x.out[g]||0)-(x.outR[g]||0)>0));return ok?3+Math.random()*.3:-1}
