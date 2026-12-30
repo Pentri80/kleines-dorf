@@ -273,7 +273,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <h4 class="mh" id="synch">Ein Dorf auf allen Geräten</h4>
   <div id="sync"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.70</small></div>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.71</small></div>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -281,7 +281,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
 {
 /* =================== SIMULATION =================== */
 let SIGNS_ON=true;try{SIGNS_ON=localStorage.getItem('kd_signs')!=='0'}catch(e){}
-var GC=false,HOME={wohnhaus:1,stadthaus:1,buergerhaus:1,patrizier:1,eckhaus:1},TOWN={stadthaus:1,buergerhaus:1,patrizier:1,eckhaus:1},ZT={baecker:'schau',metzger:'schau',schmied:'tor',werkzeug:'tor',weber:'klapp',brauerei:'tor',heiler:'schau'},ZN={baecker:'Bäckerladen',metzger:'Fleischerladen',schmied:'Schmiede',werkzeug:'Werkzeugladen',weber:'Tuchladen',brauerei:'Brauhaus',heiler:'Apotheke'},homeW=b=>b?(HOMEW[b.type]||(b.tw&&ZN[b.type]?3:0)):0,ZG={baecker:'Bäckerzunft',metzger:'Metzgerzunft',schmied:'Schmiedezunft',werkzeug:'Schmiedezunft',weber:'Weberzunft',brauerei:'Brauerzunft',heiler:'Krämerzunft'},isTB=b=>!!b&&!!(TOWN[b.type]||b.tw),AWAY=false,AWAY_ON=true;try{AWAY_ON=localStorage.getItem('kd_away')!=='0'}catch(e){}
+var GC=false,HOME={wohnhaus:1,stadthaus:1,buergerhaus:1,patrizier:1,eckhaus:1},TOWN={stadthaus:1,buergerhaus:1,patrizier:1,eckhaus:1},TWB={baecker:1,metzger:1,schmied:1,werkzeug:1,weber:1,brauerei:1,heiler:1,toepfer:1,schuster:1,boettcher:1,faerber:1,gasthaus:1},ZT={baecker:'schau',metzger:'schau',schmied:'tor',werkzeug:'tor',weber:'klapp',brauerei:'tor',heiler:'schau'},ZN={baecker:'Bäckerladen',metzger:'Fleischerladen',schmied:'Schmiede',werkzeug:'Werkzeugladen',weber:'Tuchladen',brauerei:'Brauhaus',heiler:'Apotheke'},homeW=b=>b?(HOMEW[b.type]||(b.tw&&ZN[b.type]?3:0)):0,ZG={baecker:'Bäckerzunft',metzger:'Metzgerzunft',schmied:'Schmiedezunft',werkzeug:'Schmiedezunft',weber:'Weberzunft',brauerei:'Brauerzunft',heiler:'Krämerzunft'},isTB=b=>!!b&&!!(TOWN[b.type]||b.tw),AWAY=false,AWAY_ON=true;try{AWAY_ON=localStorage.getItem('kd_away')!=='0'}catch(e){}
 let NIGHT_ON=true;try{NIGHT_ON=localStorage.getItem('kd_night')!=='0'}catch(e){}
 let ECO=false;try{ECO=localStorage.getItem('kd_eco')==='1'}catch(e){}let INPT=0;
 const MAPI=(()=>{let w=96,o=[0,0],g=null;try{const t=localStorage.getItem('kleinesdorf1')||'',a=t.match(/"mapW":(\d+)/),b=t.match(/"mapO":\[(\d+),(\d+)\]/),c=t.match(/"mapG":\[(\d+),(\d+),(\d+)\]/);if(a)w=+a[1];if(b)o=[+b[1],+b[2]];if(c){g={ow:w,dx:+c[2],dy:+c[3]};w=+c[1];o=[o[0]+g.dx,o[1]+g.dy]}}catch(e){}return{w,o,g}})();
@@ -2000,7 +2000,6 @@ function tsWin(a,wins,x,y,z,w,h,fr,sh){a.push(bx(w+.04,h+.04,.02,fr,x,y,z),bx(.0
  // Zunft-Stadthäuser (6.0): jedes Handwerk zeigt sich an der Straße – Nasenschild, Zunftwappen, Waren
 const TOR=(r,t,a)=>gc['t'+[r,t,a]]||(gc['t'+[r,t,a]]=new TH.TorusGeometry(r,t,6,18,a||Math.PI*2));
 const TWC={toepfer:['#8a4a2a','#e8c9a6'],schuster:['#5a3a22','#d9b35a'],boettcher:['#6b4423','#c9a227'],faerber:['#7a4a8a','#e8c547'],gasthaus:['#2f6b4a','#d9b35a'],heiler:['#2f6b4a','#d9b35a'],baecker:['#c08a3a','#7a2e24'],metzger:['#9a2c24','#f2e4c4'],schmied:['#2e2a26','#c0392b'],werkzeug:['#34506e','#d9b35a'],weber:['#2f5d8a','#e8c547'],brauerei:['#d9b35a','#2f5d8a']};
-const TWB={baecker:1,metzger:1,schmied:1,werkzeug:1,weber:1,brauerei:1,heiler:1,toepfer:1,schuster:1,boettcher:1,faerber:1,gasthaus:1};
 const GOLD='#d9b35a',IRON='#2a2622',TWEG={toepfer:'klapp',schuster:'schau',boettcher:'tor',faerber:'tor',gasthaus:'wohn'};
 // Wappenschild flach an der Wand (x,y Mitte, z Wand)
 function twShield(a,x,y,z,c1,c2){a.push(bx(.15,.13,.02,GOLD,x,y+.01,z),bx(.13,.11,.025,c1,x,y+.015,z+.002),P(cone(.075,.08,4),GOLD,x,y-.07,z,1,1,.15,Math.PI,Math.PI/4,0),P(cone(.064,.068,4),c1,x,y-.065,z+.004,1,1,.15,Math.PI,Math.PI/4,0),bx(.03,.12,.03,c2,x,y-.005,z+.006),bx(.11,.03,.03,c2,x,y+.02,z+.006))}
