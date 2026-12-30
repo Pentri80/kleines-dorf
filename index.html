@@ -1999,12 +1999,17 @@ function tsWin(a,wins,x,y,z,w,h,fr,sh){a.push(bx(w+.04,h+.04,.02,fr,x,y,z),bx(.0
   const eL=tsOv(0,.03),eR=tsOv(1,.03),WW=w+eL+eR,cx=(eR-eL)/2;for(const sg of[1,-1]){a.push(bx(WW,.05,L+.04,col,cx,(y+rh+ey)/2+ny,sg*(hz/2+nz),sg*an,0,0));for(let k=1;k<6;k++){const f=k/6;a.push(bx(WW+.01,.03,.035,dk,cx,y+rh-(y+rh-ey)*f+ny*1.6,sg*(hz*f+nz*1.6),sg*an,0,0))}}a.push(bx(WW+.02,.08,.09,new TH.Color(col).multiplyScalar(.6).getStyle(),cx,y+rh+.04,0))}
  // Zunft-Stadthäuser (6.0): jedes Handwerk zeigt sich an der Straße – Nasenschild, Zunftwappen, Waren
 const TOR=(r,t,a)=>gc['t'+[r,t,a]]||(gc['t'+[r,t,a]]=new TH.TorusGeometry(r,t,6,18,a||Math.PI*2));
-const TWC={heiler:['#2f6b4a','#d9b35a'],baecker:['#c08a3a','#7a2e24'],metzger:['#9a2c24','#f2e4c4'],schmied:['#2e2a26','#c0392b'],werkzeug:['#34506e','#d9b35a'],weber:['#2f5d8a','#e8c547'],brauerei:['#d9b35a','#2f5d8a']};
-const GOLD='#d9b35a',IRON='#2a2622';
+const TWC={toepfer:['#8a4a2a','#e8c9a6'],schuster:['#5a3a22','#d9b35a'],boettcher:['#6b4423','#c9a227'],faerber:['#7a4a8a','#e8c547'],gasthaus:['#2f6b4a','#d9b35a'],heiler:['#2f6b4a','#d9b35a'],baecker:['#c08a3a','#7a2e24'],metzger:['#9a2c24','#f2e4c4'],schmied:['#2e2a26','#c0392b'],werkzeug:['#34506e','#d9b35a'],weber:['#2f5d8a','#e8c547'],brauerei:['#d9b35a','#2f5d8a']};
+const GOLD='#d9b35a',IRON='#2a2622',TWEG={toepfer:'klapp',schuster:'schau',boettcher:'tor',faerber:'tor',gasthaus:'wohn'};
 // Wappenschild flach an der Wand (x,y Mitte, z Wand)
 function twShield(a,x,y,z,c1,c2){a.push(bx(.15,.13,.02,GOLD,x,y+.01,z),bx(.13,.11,.025,c1,x,y+.015,z+.002),P(cone(.075,.08,4),GOLD,x,y-.07,z,1,1,.15,Math.PI,Math.PI/4,0),P(cone(.064,.068,4),c1,x,y-.065,z+.004,1,1,.15,Math.PI,Math.PI/4,0),bx(.03,.12,.03,c2,x,y-.005,z+.006),bx(.11,.03,.03,c2,x,y+.02,z+.006))}
 // Emblem im Nasenschild: Teile in der z-y-Ebene (Blick von der Straße seitlich), Mitte (X,Y,Z)
 function twEmblem(a,t,X,Y,Z){const E=(w,h,c,u,v,rx=0)=>a.push(bx(.02,h,w,c,X,Y+v,Z+u,rx,0,0));
+ if(t==='toepfer'){a.push(P(cyl(.04,.05,.1,10),'#9a5a34',X,Y-.02,Z),P(cyl(.025,.04,.03,10),'#9a5a34',X,Y+.045,Z),P(TOR(.025,.007,Math.PI),'#9a5a34',X,Y+.01,Z+.05,1,1,1,0,Math.PI/2,Math.PI/2));return}
+ if(t==='schuster'){a.push(bx(.04,.11,.05,'#4a2e17',X,Y,Z-.01),bx(.04,.03,.1,'#4a2e17',X,Y-.045,Z+.02),bx(.042,.012,.052,GOLD,X,Y+.05,Z-.01));return}
+ if(t==='boettcher'){a.push(P(cyl(.05,.05,.11,12),'#8a5a32',X,Y-.01,Z,1,1,1,0,0,0),P(cyl(.052,.052,.01,12),IRON,X,Y+.025,Z),P(cyl(.052,.052,.01,12),IRON,X,Y-.045,Z));return}
+ if(t==='faerber'){a.push(P(cyl(.03,.03,.12,10),'#7a4a8a',X,Y,Z,1,1,1,Math.PI/2,0,0),bx(.01,.12,.1,'#e8c547',X,Y-.08,Z+.01));return}
+ if(t==='gasthaus'){a.push(P(TOR(.06,.018),'#3f6b3a',X,Y-.02,Z,1,1,1,0,Math.PI/2,0),P(cyl(.025,.022,.05,8),GOLD,X,Y-.02,Z));return}
  if(t==='heiler'){a.push(P(cyl(.065,.045,.09,12),GOLD,X,Y-.02,Z),P(cyl(.07,.07,.015,12),'#b8923f',X,Y+.025,Z),P(cyl(.014,.014,.16,6),'#e8dcc0',X,Y+.05,Z+.03,1,1,1,-.5,0,0),P(sph(.022,8,6),'#e8dcc0',X,Y+.12,Z+.07));E(.16,.02,GOLD,0,-.075);E(.02,.05,GOLD,0,-.1)}
  else if(t==='baecker'){const ry=Math.PI/2;a.push(P(TOR(.075,.017),'#b5762f',X,Y-.02,Z,1,.85,1,0,ry,0),P(TOR(.04,.016),'#b5762f',X,Y-.01,Z-.035,1,1,1,0,ry,0),P(TOR(.04,.016),'#b5762f',X,Y-.01,Z+.035,1,1,1,0,ry,0));
   a.push(P(cyl(.05,.045,.03,10),GOLD,X,Y+.085,Z));for(const u of[-.04,0,.04])a.push(P(cone(.012,.04,4),GOLD,X,Y+.115,Z+u),P(sph(.008,5,4),'#c0392b',X,Y+.14,Z+u))}
@@ -2025,7 +2030,26 @@ const twHerb=(a,x,y,z,c)=>a.push(bx(.005,.03,.005,'#8a6a3a',x,y,z),P(cone(.022,.
 const twPot=(a,x,y,z,c)=>a.push(P(cyl(.022,.016,.035,8),'#a8572e',x,y+.017,z),P(sph(.028,7,5),c,x,y+.05,z,1,.8,1));
 // Waren vor/im Laden. sx,sw: Ladenfenster-Mitte/-Breite, y0 Boden, z Wand, eg Höhe EG, dx Tür, dl Türseite, tx Tormitte (tor)
 function twWares(a,t,L,o){const{sx,sw,y0,z,eg,dx,dl}=o;
- if(t==='heiler'){// Apotheke: Standgefäße auf zwei Borden, bunte Glasflaschen, Kräuterbündel unterm Sturz, Töpfe am Sims
+ if(t==='toepfer'){// Töpferei: Bord mit Krügen und Schüsseln, Tellerstapel, große Töpfe vor der Tür
+  const cs=['#9a5a34','#b5763f','#3f6b5a','#8a4a2a','#c99a5a'];a.push(bx(sw*.92,.012,.06,'#6b4423',sx,y0+.16,z-.012),bx(sw*.92,.012,.06,'#6b4423',sx,y0+.3,z-.012));
+  for(let k=0;k<5;k++){a.push(P(cyl(.02,.016,.05,8),cs[k],sx-sw*.36+k*sw*.18,y0+.19,z-.015),P(cyl(.024,.012,.025,8),cs[(k+2)%5],sx-sw*.36+k*sw*.18,y0+.325,z-.015))}
+  for(let k=0;k<4;k++)a.push(P(cyl(.04,.035,.008,10),'#c99a5a',dx-dl*.2,y0+.01+k*.009,z+.1));for(const[u,c]of[[-.08,'#9a5a34'],[.05,'#3f6b5a']])a.push(P(cyl(.05,.04,.12,10),c,sx+u,y0+.06,z+.13),P(cyl(.035,.05,.03,10),c,sx+u,y0+.135,z+.13));
+  a.push(...twAwning(sx,sw+.12,y0+eg-.04,z,['#8a4a2a','#e8c9a6']))}
+ else if(t==='schuster'){// Schusterei: Schaufenster mit Stiefeln und Schuhen, Stiefel am Haken, Leisten
+  a.push(bx(sw*.92,.012,.06,'#6b4423',sx,y0+.16,z-.012));for(let k=0;k<4;k++){const x=sx-sw*.33+k*sw*.22,c=k%2?'#5a3a22':'#3a2418';a.push(bx(.03,.07,.035,c,x-.02,y0+.205,z-.015),bx(.05,.018,.035,c,x-.01,y0+.175,z-.015),bx(.03,.07,.035,c,x+.02,y0+.205,z-.015),bx(.05,.018,.035,c,x+.03,y0+.175,z-.015))}
+  a.push(bx(sw+.1,.01,.01,'#6b4423',sx,y0+eg-.1,z+.07));for(let k=0;k<3;k++)a.push(bx(.03,.08,.035,'#4a2e17',sx-sw*.3+k*sw*.3,y0+eg-.16,z+.07),bx(.05,.02,.035,'#4a2e17',sx-sw*.3+k*sw*.3+.01,y0+eg-.2,z+.07));
+  const bx2=dx-dl*.2;a.push(bx(.16,.1,.1,'#6b4423',bx2,y0+.05,z+.12));for(let k=0;k<3;k++)a.push(bx(.04,.02,.03,'#c9a06a',bx2-.05+k*.05,y0+.11,z+.12))}
+ else if(t==='boettcher'){// Böttcherei: Fässer vor dem Tor, Reifen an der Wand, halbes Fass
+  const tx=o.tx||0,bxx=tx+(tx>0?-1:1)*.42;for(const[u,v,l]of[[-.09,0,0],[.09,0,0],[0,0,1]])a.push(P(cyl(.07,.07,.15,12),'#8a5a32',bxx+u,y0+.075+l*.14,z+.16+v,1,1,1,Math.PI/2,0,0),P(cyl(.072,.072,.012,12),IRON,bxx+u,y0+.075+l*.14,z+.16+v-.05,1,1,1,Math.PI/2,0,0),P(cyl(.072,.072,.012,12),IRON,bxx+u,y0+.075+l*.14,z+.16+v+.05,1,1,1,Math.PI/2,0,0));
+  for(let k=0;k<3;k++)a.push(P(TOR(.07,.006),IRON,sx-sw*.25+k*.06,y0+.32,z+.012,1,1,1,0,0,0));const hx=dx-dl*.25;for(let k=0;k<8;k++){const an=k/8*Math.PI*2;a.push(bx(.025,.16,.012,'#a9865a',hx+Math.cos(an)*.06,y0+.08,z+.2+Math.sin(an)*.06,0,-an,0))}a.push(P(TOR(.065,.006),IRON,hx,y0+.04,z+.2,1,1,1,Math.PI/2,0,0))}
+ else if(t==='faerber'){// Färberei: Stangen mit bunten Tüchern unter dem Fenster, Färbebottich vor der Tür
+  const cs=['#2f5d8a','#c0392b','#e8c547','#5f8a3a','#7a4a8a'];a.push(bx(sw+.2,.015,.015,'#6b4423',sx,y0+eg+.36,z+.18));for(const u of[-sw/2-.08,sw/2+.08])a.push(bx(.015,.015,.2,'#6b4423',sx+u,y0+eg+.36,z+.09));
+  for(let k=0;k<4;k++)a.push(bx(sw*.2,.34,.006,cs[k],sx-sw*.33+k*sw*.22,y0+eg+.19,z+.18+(k%2)*.012));const vx=dx-dl*.22;a.push(P(cyl(.09,.08,.12,12),'#6b4423',vx,y0+.06,z+.15),P(cyl(.082,.082,.006,12),cs[0],vx,y0+.115,z+.15),bx(.012,.2,.012,'#a9865a',vx+.03,y0+.18,z+.15,0,0,.4))}
+ else if(t==='gasthaus'){// Wirtshaus im Bürgerhaus: Bank und Tisch vor der Tür, Fass, Tafel, Kranz am Ausleger
+  const tx=o.tx||0,bxx=tx+(tx>0?-1:1)*.38;a.push(bx(.34,.02,.14,'#8a6a42',bxx,y0+.14,z+.2));for(const u of[-.14,.14])a.push(bx(.02,.14,.1,'#6b4423',bxx+u,y0+.07,z+.2));for(const v of[.09,.31])a.push(bx(.34,.018,.06,'#8a6a42',bxx,y0+.085,z+v),bx(.02,.085,.05,'#6b4423',bxx-.14,y0+.042,z+v),bx(.02,.085,.05,'#6b4423',bxx+.14,y0+.042,z+v));
+  a.push(P(cyl(.025,.022,.05,8),'#c9a227',bxx-.06,y0+.175,z+.2),P(cyl(.025,.022,.05,8),'#d8cfb8',bxx+.07,y0+.175,z+.2));const fx=dx-dl*.18;a.push(P(cyl(.065,.065,.13,12),'#8a5a32',fx,y0+.065,z+.13),P(cyl(.067,.067,.01,12),IRON,fx,y0+.03,z+.13),P(cyl(.067,.067,.01,12),IRON,fx,y0+.1,z+.13));
+  a.push(bx(.12,.16,.015,'#2a2622',sx+sw*.3,y0+.2,z+.012),bx(.13,.17,.01,'#6b4423',sx+sw*.3,y0+.2,z+.006))}
+ else if(t==='heiler'){// Apotheke: Standgefäße auf zwei Borden, bunte Glasflaschen, Kräuterbündel unterm Sturz, Töpfe am Sims
   for(const[yy,cs]of[[y0+.17,['#f2ede0','#2f5d8a','#f2ede0','#2f5d8a','#f2ede0']],[y0+.3,['#3f7a4a','#8a4a2a','#2f5d8a','#c9a227','#3f7a4a']]]){a.push(bx(sw*.9,.01,.05,'#6b4423',sx,yy-.025,z-.015));cs.forEach((c,k)=>twJar(a,sx-sw*.36+k*sw*.18,yy,z-.012,c))}
   for(let k=0;k<4;k++)twPot(a,sx-sw*.33+k*sw*.22,y0+.12,z+.05,['#4f8a3a','#6a9a4a','#8aa84a','#3f7a3a'][k]);
   a.push(bx(.36,.012,.012,'#6b4423',sx,y0+eg-.07,z+.06));for(let k=0;k<5;k++)twHerb(a,sx-.14+k*.07,y0+eg-.08,z+.06,['#6a8a3a','#8a7a3a','#4f7a3a','#9a8a5a','#5f8a4a'][k]);}
@@ -2802,7 +2826,7 @@ function jmModel(a,anim,open,L=3){const W1='#5a3a22',W2='#7a5a3a',RED='#c0392b',
 let MNA=0;function model(type,lvl=1,big=false,sd=1,tw=0,fpx=null,ec=0){LV=lvl;TSEC=ec;MNA=0;const FT=FPL[type]&&FPL[type][Math.min(FPL[type].length,Math.max(1,lvl))-1],grown=!fpx||!FT||fpx[0]*fpx[1]>=FT[0]*FT[1];if(type==='lager'&&lvl<1)return campModel();let r,a=[],wins=[],chim=null,anim={};
  if(tw){let q=sd*7+3;const rr=()=>{q=(q*16807)%2147483647;return q/2147483647},pk=A=>A[Math.floor(rr()*A.length)],lay={};
   if(lvl>=3)a.push(...tsB({w:tw*.99,d:1.85,fl:3,col:pk(['#e9c46a','#a9cfc0','#e6a7a2','#f0e3c6','#b7c9e2','#e8b77a']),sh:rr()<.5?'#3f6b4a':null,top:rr()<.35?1:0,lay},wins));
-  else a.push(...tsA({seed:sd,w:tw*.99,d:1.85,fl:lvl>=2?2:1,col:pk(['#efe3c8','#e9d6a8','#f1e9dc','#e8c9a6','#e4d8bf','#d9c7a5','#f0dcc4']),trauf:tw>=2&&rr()<.5,eg:ZT[type]||'klapp',sign:1,trade:type,lay},wins));
+  else a.push(...tsA({seed:sd,w:tw*.99,d:1.85,fl:lvl>=2?2:1,col:pk(['#efe3c8','#e9d6a8','#f1e9dc','#e8c9a6','#e4d8bf','#d9c7a5','#f0dcc4']),trauf:tw>=2&&rr()<.5,eg:ZT[type]||TWEG[type]||'klapp',sign:1,trade:type,lay},wins));
   if(TWC[type])twFront(a,wins,type,lvl,lay)}
  else if(NEWM[type])r=NEWM[type](Math.min(3,Math.max(1,lvl)));
  else {HST=(M5>=1&&M5<=3&&!TOWN[type]&&!HUTX[type])?M5:0;RRF=(M5>=3&&!TOWN[type]&&!HUTX[type]&&type!=='kirche')?RRC[[...type].reduce((t,ch)=>t+ch.charCodeAt(0),0)%RRC.length]:0;switch(type){
