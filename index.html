@@ -272,7 +272,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <h4 class="mh" id="synch">Ein Dorf auf allen Geräten</h4>
   <div id="sync"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.47</small></div>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.48</small></div>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -3274,8 +3274,8 @@ function updAnimals(t,dt){const nf=nightF();
  for(const d of ducks){const dx=d.tx-d.x,dz=d.tz-d.z,dd=Math.hypot(dx,dz);if(dd>.05){d.x+=dx/dd*dt*.18;d.z+=dz/dd*dt*.18;d.m.rotation.y=Math.atan2(dx,dz)}else if(V.deepW.length){const i=rnd(V.deepW),nx=i%W+.5,nz=(i/W|0)+.5;if(Math.hypot(nx-d.x,nz-d.z)<4){d.tx=nx;d.tz=nz}}d.m.position.set(d.x,-.08+Math.sin(t*2+d.ph)*.01,d.z)}
  for(const b of birds){const K=b.B.K,sn=season();b.on=!ECO&&nf<.6&&(b.k!=='schwalbe'||sn!==3)&&(b.k!=='storch'||(sn!==3&&(G.tier||1)>=5));b.g.visible=!!b.on;if(!b.on)continue;
   // 9.24: Krähen/Schwalben fliegen geradeaus auf Ziele zu und drehen sanft (keine engen Kreise mehr); Störche kreisen weit in der Thermik
-  if(b.k==='storch'){b.a+=b.v/b.r*b.d*dt;if(Math.random()<dt*.01){const q=G.b[(Math.random()*G.b.length)|0];if(q&&!q.dead)b.tc=[q.x+1,q.y+1]}if(b.tc){b.c[0]+=(b.tc[0]-b.c[0])*dt*.02;b.c[1]+=(b.tc[1]-b.c[1])*dt*.02}
-   b.x=b.c[0]+Math.cos(b.a)*b.r;b.z=b.c[1]+Math.sin(b.a)*b.r;b.hd=Math.atan2(-Math.sin(b.a)*b.d,Math.cos(b.a)*b.d);b.bank=-b.d*.18;b.y=b.h}
+  if(b.k==='storch'){b.a+=b.v/b.r*b.d*dt;if(Math.random()<dt*.01){const q=G.b[(Math.random()*G.b.length)|0];if(q&&!q.dead)b.tc=[q.x+1,q.y+1]}if(b.tc){const ex=b.tc[0]-b.c[0],ez=b.tc[1]-b.c[1],el=Math.hypot(ex,ez),mv=Math.min(el,.12*dt);if(el>.01){b.c[0]+=ex/el*mv;b.c[1]+=ez/el*mv}}
+   {const ox=b.x,oz=b.z;b.x=b.c[0]+Math.cos(b.a)*b.r;b.z=b.c[1]+Math.sin(b.a)*b.r;if(ox!=null&&dt>0&&Math.hypot(b.x-ox,b.z-oz)>1e-4){const w=Math.atan2(b.x-ox,b.z-oz);let dh=w-(b.hd||0);dh=Math.atan2(Math.sin(dh),Math.cos(dh));b.hd=(b.hd||0)+dh*Math.min(1,dt*4)}else b.hd=Math.atan2(-Math.sin(b.a)*b.d,Math.cos(b.a)*b.d)}b.bank=-b.d*.18;b.y=b.h}
   else{if(b.x==null){b.x=b.c[0]+Math.cos(b.a)*b.r;b.z=b.c[1]+Math.sin(b.a)*b.r;b.y=b.h;b.hd=Math.random()*6.28}
    if(!b.tg||Math.hypot(b.tg[0]-b.x,b.tg[1]-b.z)<2){const q=G.b[(Math.random()*G.b.length)|0],L=G.b[0];const bx=q&&!q.dead?q.x+1:(L?L.x+1:W/2),bz=q&&!q.dead?q.y+1:(L?L.y+1:H/2),sp=b.k==='schwalbe'?5:9;b.tg=[bx+(Math.random()-.5)*sp,bz+(Math.random()-.5)*sp];b.th=b.k==='schwalbe'?1.8+Math.random()*1.8:4.5+Math.random()*2.5}
    const want=Math.atan2(b.tg[0]-b.x,b.tg[1]-b.z);let dh=want-b.hd;dh=Math.atan2(Math.sin(dh),Math.cos(dh));const tr=(b.k==='schwalbe'?1.4:.6)*dt,st=Math.max(-tr,Math.min(tr,dh));b.hd+=st;b.bank=(b.bank||0)+((st/dt)*(b.k==='schwalbe'?.35:.45)-(b.bank||0))*Math.min(1,dt*2);
