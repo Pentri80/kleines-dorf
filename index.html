@@ -77,6 +77,7 @@ h3{font-size:18px;color:var(--gold)}
 .shf{display:inline-flex;gap:4px;align-items:center}.shf small{opacity:.75;margin-right:2px}.shf .btn{min-width:40px;padding:6px 0}
 .sname{position:relative;display:inline-block}.sname i{position:absolute;left:0;right:0;bottom:-5px;height:3px;border-radius:2px;overflow:hidden}.sname u{display:block;height:100%;border-radius:2px}@media(max-width:420px){.seas b:first-of-type{font-size:.9em}}
 .mat b{color:#f3ead8}.mat.miss b{color:#ec9a86}.mat.miss{color:#d9a598}
+.grpin{margin-left:22px;padding-left:10px;border-left:3px solid rgba(214,170,90,.45);margin-bottom:6px}.grpin .rowb img{width:38px;height:32px}
 </style></head><body>
 <div id="load" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:600 20px Cinzel,serif;color:#24180c">Das Dorf wird aufgebaut …</div>
 
@@ -272,7 +273,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <h4 class="mh" id="synch">Ein Dorf auf allen Geräten</h4>
   <div id="sync"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.66</small></div>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.67</small></div>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -3965,7 +3966,7 @@ function ovRender(){const c=$('ovc');let h='';
    if(grp){const dn=all.filter(b=>b.built),rs=dn.reduce((a,b)=>a+G.s.filter(x=>x.home===b.ix).length,0),cp=dn.reduce((a,b)=>a+capOf(b),0),le=dn.filter(b=>!residents(b)).length,en=dn.filter(b=>residents(b)>capOf(b)).length,lv=dn.map(lvS),bs=all.length-dn.length,k='hs:'+t,op=secOpen(k);
     const lvT=lv.length&&(FIVE(dn[0])||HOME[t]||B[t].w||t==='scheune')?`Stufe ${Math.min(...lv)}${Math.max(...lv)>Math.min(...lv)?'–'+Math.max(...lv):''}`:'',arw=`<span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin-left:8px;border-radius:50%;background:var(--gold);color:#1b140c;vertical-align:middle"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="${op?'M6 15l6-6 6 6':'M6 9l6 6 6-6'}"/></svg></span>`;
     const sub=HOME[t]?`<small class="ok"><i class="ico ico-house"></i> ${rs}/${cp} Bewohner${le?` · <b data-fh="1" style="text-decoration:underline">${le} leer ›</b>`:''}${en?` · <span class="bad">${en} zu eng</span>`:''}${bs?` · ${bs} im Bau`:''}</small>`:`<small class="${gPr?'bad':'ok'}">${gPr?`${gPr} mit Hinweis – aufklappen`:dn.length?(dn.length>1?`alle ${dn.length} laufen`:'läuft'):''}${gUp?` · ${gUp} im Ausbau`:''}${bs?` · ${bs} im Bau`:''}</small>`;
-    h+=`<div class="rowb" data-sec="${k}" style="cursor:pointer"><img src="${V.iconB(dn[0]||all[0])}" alt=""><b>${B[t].n} <small style="color:var(--mut)">×${all.length}</small></b><span class="c" style="font-size:13px;font-weight:700;display:flex;align-items:center">${lvT}${arw}</span>${sub}</div>`+(op?gRows:'')}}}
+    h+=`<div class="rowb" data-sec="${k}" style="cursor:pointer"><img src="${V.iconB(dn[0]||all[0])}" alt=""><b>${B[t].n} <small style="color:var(--mut)">×${all.length}</small></b><span class="c" style="font-size:13px;font-weight:700;display:flex;align-items:center">${lvT}${arw}</span>${sub}</div>`+(op?`<div class="grpin">${gRows}</div>`:'')}}}
   {const fb=farB();if(fb.length)h+=`<h4>Lange Wege</h4><p class="sum">Weit vom nächsten Lager: ${fb.slice(0,6).map(([b,d])=>`${B[b.type].n} (${Math.round(d)} Felder)`).join(', ')}. Eine Scheune dazwischen spart Laufwege – beim Bauen zeigt sie dir den besten Platz.</p>`}
   const miss=['holz','saege','stein','fischer','bauer','muehle','brunnen','baecker','wohnhaus','foerster'].filter(t=>unlocked(t)&&!G.b.some(b=>!b.dead&&b.type===t));
   if(miss.length)h+=`<h4>Noch nicht gebaut</h4><p class="sum">${miss.map(t=>B[t].n).join(', ')}</p>`;
