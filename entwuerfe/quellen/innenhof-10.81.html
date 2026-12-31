@@ -1,0 +1,53 @@
+<!DOCTYPE html><html><head><style>body{margin:0}</style></head><body><script src="three.min.js"></script><script>
+const TH=THREE,V=new URLSearchParams(location.search).get('v')||'A';
+const R=new TH.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(760,600);R.shadowMap.enabled=true;R.shadowMap.type=TH.PCFSoftShadowMap;document.body.appendChild(R.domElement);
+const sc=new TH.Scene();sc.background=new TH.Color(0x9cc7e0);sc.add(new TH.HemisphereLight(0xffffff,0x8a7a5a,.62));const sun=new TH.DirectionalLight(0xfff2dd,.85);sun.position.set(-6,10,7);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-8,right:8,top:8,bottom:-8});sc.add(sun);
+const M={},mat=c=>M[c]||(M[c]=new TH.MeshLambertMaterial({color:c})),OL=new TH.MeshBasicMaterial({color:0x1d1611,side:TH.BackSide});
+function box(g,w,h,d,c,x,y,z,ry=0,rx=0,rz=0,ol=true){const m=new TH.Mesh(new TH.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;g.add(m);if(ol&&w*h*d>.0004){const o=new TH.Mesh(m.geometry,OL);o.scale.set(1+.02/w,1+.02/h,1+.02/d);m.add(o)}return m}
+function cyl(g,r1,r2,h,c,x,y,z,seg=8){const m=new TH.Mesh(new TH.CylinderGeometry(r1,r2,h,seg),mat(c));m.position.set(x,y,z);m.castShadow=true;g.add(m);return m}
+function gable(g,w,d,h,c,x,y,z,ry=0){const s=new TH.Shape();s.moveTo(-d/2,0);s.lineTo(d/2,0);s.lineTo(0,h);s.lineTo(-d/2,0);const ge=new TH.ExtrudeGeometry(s,{depth:w,bevelEnabled:false});ge.translate(0,0,-w/2);const m=new TH.Mesh(ge,mat(c));m.rotation.y=ry+Math.PI/2;m.position.set(x,y,z);m.castShadow=true;g.add(m);return m}
+function cone(g,r,h,c,x,y,z,seg=10){const m=new TH.Mesh(new TH.ConeGeometry(r,h,seg),mat(c));m.position.set(x,y,z);m.castShadow=true;g.add(m);return m}
+function pyr(g,r,h,c,x,y,z){const m=new TH.Mesh(new TH.ConeGeometry(r,h,4),mat(c));m.position.set(x,y,z);m.rotation.y=Math.PI/4;m.castShadow=true;g.add(m);return m}
+const g=new TH.Group();sc.add(g);
+const gr=new TH.Mesh(new TH.PlaneGeometry(20,20),mat('#6fa14a'));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;sc.add(gr);
+// Pflaster
+const W=5,D=4,ST='#b8ae98',ST2='#a49a84',PL='#e8dcc0',WD='#5a3a22',RF='#8a3b2a',RF2='#6b4a3a',GL='#2f3e4c',GO='#d9b35a';
+function win(x,y,z,ry=0,w=.22,h=.34){box(g,w,h,.04,GL,x,y,z,ry);box(g,w+.06,.04,.06,'#7a6a52',x,y-h/2-.02,z,ry)}
+function man(x,z,c){box(g,.1,.22,.08,'#4a4a5a',x,.11,z);box(g,.16,.24,.14,c,x,.34,z);box(g,.12,.12,.12,'#e2b896',x,.53,z)}
+
+
+const N=6,PAV='#ab9e87';
+// umgebende Häuser (Rückseiten)
+const HC=['#e9c46a','#a9cfc0','#e6a7a2','#f0e3c6','#b7c9e2'];
+for(let s=0;s<4;s++){for(let k=0;k<N+2;k++){const t=-N/2-.5+k,c=HC[(k+s)%5],x=s<2?t:(s===2?-N/2-1:N/2+1),z=s<2?(s===0?-N/2-1:N/2+1):t;box(g,1,1.7,1,c,x,.85,z,0,0,0,false);gable(g,1.02,1.2,.6,'#a8452e',x,1.7,z,s<2?0:Math.PI/2)}}
+for(let s=0;s<4;s++)for(let k=0;k<N;k++){const t=-N/2+.5+k;const [x,z,ry]=s===0?[t,-N/2-.49,0]:s===1?[t,N/2+.49,0]:s===2?[-N/2-.49,t,Math.PI/2]:[N/2+.49,t,Math.PI/2];box(g,.18,.26,.03,GL,x,1.1,z,ry,0,0,false);if(k%2==0)box(g,.2,.4,.03,WD,x+(ry?0:.25),.2,z,ry,0,0,false)}
+function tree(x,z,s=1,c='#4f8a3a'){cyl(g,.06*s,.08*s,.7*s,'#6b4a2e',x,.35*s,z);const m=new TH.Mesh(new TH.IcosahedronGeometry(.45*s,1),mat(c));m.position.set(x,1.0*s,z);m.castShadow=true;g.add(m)}
+function fruit(x,z){tree(x,z,.7,'#5e9a44');for(let k=0;k<5;k++){const m=new TH.Mesh(new TH.SphereGeometry(.035,5,4),mat('#c0283a'));m.position.set(x+Math.cos(k*1.3)*.28,.72+Math.sin(k*2)*.12,z+Math.sin(k*1.3)*.28);g.add(m)}}
+function well(x,z){cyl(g,.26,.28,.32,'#a49d90',x,.16,z,12);cyl(g,.2,.2,.02,'#3a6a8a',x,.32,z,12);box(g,.04,.55,.04,WD,x-.22,.45,z);box(g,.04,.55,.04,WD,x+.22,.45,z);gable(g,.55,.4,.2,'#7d3226',x,.72,z)}
+function bench(x,z,ry=0){box(g,.5,.04,.14,'#8a6a44',x,.2,z,ry);box(g,.04,.18,.12,'#6b4423',x-.2,.09,z,ry);box(g,.04,.18,.12,'#6b4423',x+.2,.09,z,ry)}
+function bed(x,z,w,d,c){box(g,w,.08,d,'#6b4a2e',x,.04,z);box(g,w-.06,.02,d-.06,'#5a3f28',x,.09,z);const n=Math.floor(w/.16),m2=Math.floor(d/.16);for(let i=0;i<n;i++)for(let j=0;j<m2;j++){const q=new TH.Mesh(new TH.SphereGeometry(.06,5,4),mat((i+j)%3?c:'#5e8a3e'));q.position.set(x-w/2+.1+i*(w-.2)/Math.max(1,n-1),.14,z-d/2+.1+j*(d-.2)/Math.max(1,m2-1));g.add(q)}}
+function hedge(x,z,w,d){box(g,w,.22,d,'#3f6b34',x,.11,z)}
+function line(x,z){for(const dx of[-.5,.5])box(g,.04,.7,.04,WD,x+dx,.35,z);box(g,1,.008,.008,'#d9d2c0',x,.66,z);const C=['#f2efe6','#b24a3a','#34506e','#e9c46a','#f2efe6','#a9cfc0'];for(let k=0;k<6;k++)box(g,.11,.16+(k%2)*.06,.01,C[k],x-.38+k*.15,.55-(k%2)*.03,z)}
+function cart(x,z){box(g,.4,.12,.26,'#8a6a44',x,.2,z);cyl(g,.11,.11,.03,'#4a3a2a',x-.15,.11,z+.15,10,Math.PI/2);cyl(g,.11,.11,.03,'#4a3a2a',x+.15,.11,z+.15,10,Math.PI/2)}
+function pot(x,z,c){cyl(g,.08,.065,.13,'#b5673a',x,.07,z,8);const m=new TH.Mesh(new TH.SphereGeometry(.09,7,5),mat('#4f8f3c'));m.position.set(x,.18,z);g.add(m);const f=new TH.Mesh(new TH.SphereGeometry(.03,5,4),mat(c));f.position.set(x+.03,.24,z);g.add(f)}
+if(V==='A'){// Kreuzgarten: Kieswege, vier Beete mit Buchs, Brunnen in der Mitte, Obstbäume in den Ecken
+ box(g,N,.02,N,'#8fb062',0,.01,0,0,0,0,false);box(g,N,.025,.7,'#cdbf9c',0,.013,0,0,0,0,false);box(g,.7,.026,N,'#cdbf9c',0,.014,0,0,0,0,false);box(g,N,.026,.5,'#cdbf9c',0,.014,N/2-.25,0,0,0,false);box(g,N,.026,.5,'#cdbf9c',0,.014,-N/2+.25,0,0,0,false);box(g,.5,.026,N,'#cdbf9c',N/2-.25,.014,0,0,0,0,false);box(g,.5,.026,N,'#cdbf9c',-N/2+.25,.014,0,0,0,0,false);
+ for(const sx of[-1,1])for(const sz of[-1,1]){const cx=sx*1.55,cz=sz*1.55;hedge(cx,cz-sz*1.0,2.0,.12);hedge(cx,cz+sz*1.0,2.0,.12);hedge(cx-sx*1.0,cz,.12,2.0);hedge(cx+sx*1.0,cz,.12,2.0);bed(cx-.45,cz,.7,1.6,['#c94a9a','#e8d24a','#d84a5a','#b48ae0'][(sx+1)+(sz+1)/2]);bed(cx+.45,cz,.7,1.6,'#6f9a45');}
+ cyl(g,.75,.75,.04,'#bdb39c',0,.03,0,16);well(0,0);for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4;bench(Math.cos(a)*1.0,Math.sin(a)*1.0,-a+Math.PI/2)}
+ fruit(-2.55,-2.55);fruit(2.55,-2.55);fruit(-2.55,2.55);fruit(2.55,2.55);man(.5,-1.6,'#2f5d8a');man(-1.0,.6,'#7a2e24')}
+if(V==='B'){// Wirtschaftshof: Pflaster, Brunnen mit Trog, Holzlege, Hühnerstall, Wäsche, Karren
+ box(g,N,.02,N,PAV,0,.01,0,0,0,0,false);for(let i=0;i<140;i++){const h=(i*2654435761>>>0)%997;box(g,.16+h%5*.02,.008,.12,['#b3a68e','#a89a82','#bcae95','#9f927b'][h%4],-N/2+.2+((h>>2)%29)*.2,.026,-N/2+.2+((h>>5)%29)*.2,0,(h%7)*.4,0,false)}
+ box(g,N-.4,.03,.5,'#7a6a52',0,.02,0,0,0,0,false);// Rinne
+ well(-.6,-.5);box(g,.9,.22,.3,'#8a6038',.15,.11,-.5);box(g,.82,.02,.22,'#3a6a8a',.15,.215,-.5);
+ for(let k=0;k<3;k++)box(g,1.8,.14,.14,'#a07a4a',-1.6,.07+k*.14,-N/2+.35);for(let k=0;k<3;k++)box(g,1.8,.14,.14,'#a07a4a',-1.6,.07+k*.14,-N/2+.55);for(const x of[-2.5,-.7])box(g,.06,.85,.06,WD,x,.42,-N/2+.75);box(g,2.1,.04,.6,'#7d3226',-1.6,.85,-N/2+.45,.25,0,0);
+ box(g,.9,.5,.7,'#8a6a44',2.2,.25,-2.2);gable(g,.95,.8,.3,'#6b4a3a',2.2,.5,-2.2);box(g,1.2,.25,.9,'#cdbf9c',2.2,.01,-1.4,0,0,0,false);for(const[dx,dz]of[[-.2,0],[.2,.15],[0,.3]]){const q=new TH.Mesh(new TH.SphereGeometry(.07,6,5),mat('#f2efe6'));q.position.set(2.2+dx,.07,-1.3+dz);g.add(q)}for(let k=0;k<6;k++)box(g,.03,.25,.03,WD,1.65+k*.22,.12,-.95);
+ line(.8,1.6);line(-1.2,2.1);cart(2.2,1.3);for(let k=0;k<3;k++)cyl(g,.15,.15,.3,'#8a6038',-2.5+k*.32,.15,1.2,10);tree(2.3,2.4,.8);bench(-2.5,-.3,Math.PI/2);man(.4,.2,'#2f5d8a');man(-1.4,-1.8,'#5f8a3a')}
+if(V==='C'){// Grüner Hof: Rasen, große Linde mit Rundbank, Obstbäume, Gemüsebeete am Rand, Laube
+ box(g,N,.02,N,'#8fb062',0,.01,0,0,0,0,false);box(g,.8,.022,N,'#cdbf9c',-.8,.012,0,0,0,0,false);box(g,N,.023,.5,'#cdbf9c',0,.013,N/2-.25,0,0,0,false);
+ tree(.9,-.4,1.7,'#4f8a3a');for(let k=0;k<10;k++){const a=k/10*Math.PI*2;box(g,.3,.04,.12,'#8a6a44',.9+Math.cos(a)*.48,.2,-.4+Math.sin(a)*.48,0,-a,0)}cyl(g,.5,.5,.02,'#7a8a52',.9,.02,-.4,14);
+ for(const[x,z]of[[2.3,-2.3],[2.4,1.3],[-2.4,-2.4]])fruit(x,z);
+ for(let k=0;k<4;k++)bed(-2.35,-1.2+k*.75,.9,.55,['#d84a5a','#e8a03a','#6f9a45','#c94a9a'][k]);
+ const lx=1.3,lz=2.0;for(const dx of[-.8,.8])for(const dz of[-.45,.45])box(g,.06,.85,.06,WD,lx+dx,.42,lz+dz);for(let k=0;k<7;k++)box(g,.04,.04,1.0,WD,lx-.8+k*.27,.86,lz);for(let k=0;k<26;k++){const q=new TH.Mesh(new TH.SphereGeometry(.09,5,4),mat(k%5?'#4f8f3c':'#b48ae0'));q.position.set(lx-.85+(k%9)*.21,.9+(k%3)*.03,lz-.45+((k/9)|0)*.45);g.add(q)}box(g,.8,.05,.4,'#8a6a44',lx,.28,lz);bench(lx,lz+.35);bench(lx,lz-.35);
+ well(-.8,1.9);for(const[x,z,c]of[[-1.3,2.5,'#d84a5a'],[-.3,2.5,'#e8a03a'],[2.7,-.6,'#c94a9a']])pot(x,z,c);man(.0,.7,'#7a2e24');man(1.3,2.0,'#2f5d8a');man(-1.9,.2,'#5f8a3a')}
+const cam=new TH.PerspectiveCamera(32,760/600,.1,100);cam.position.set(6.5,9.5,9.5);cam.lookAt(0,0,.3);R.render(sc,cam);window.__done=1;
+</script></body></html>
