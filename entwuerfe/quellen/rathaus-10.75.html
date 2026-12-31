@@ -1,0 +1,38 @@
+<!DOCTYPE html><html><head><style>body{margin:0}</style></head><body><script src="three.min.js"></script><script>
+const TH=THREE,V=new URLSearchParams(location.search).get('v')||'A';
+const R=new TH.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(760,600);R.shadowMap.enabled=true;R.shadowMap.type=TH.PCFSoftShadowMap;document.body.appendChild(R.domElement);
+const sc=new TH.Scene();sc.background=new TH.Color(0x9cc7e0);sc.add(new TH.HemisphereLight(0xffffff,0x8a7a5a,.62));const sun=new TH.DirectionalLight(0xfff2dd,.85);sun.position.set(-6,10,7);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-8,right:8,top:8,bottom:-8});sc.add(sun);
+const M={},mat=c=>M[c]||(M[c]=new TH.MeshLambertMaterial({color:c})),OL=new TH.MeshBasicMaterial({color:0x1d1611,side:TH.BackSide});
+function box(g,w,h,d,c,x,y,z,ry=0,rx=0,rz=0,ol=true){const m=new TH.Mesh(new TH.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;g.add(m);if(ol&&w*h*d>.0004){const o=new TH.Mesh(m.geometry,OL);o.scale.set(1+.02/w,1+.02/h,1+.02/d);m.add(o)}return m}
+function cyl(g,r1,r2,h,c,x,y,z,seg=8){const m=new TH.Mesh(new TH.CylinderGeometry(r1,r2,h,seg),mat(c));m.position.set(x,y,z);m.castShadow=true;g.add(m);return m}
+function gable(g,w,d,h,c,x,y,z,ry=0){const s=new TH.Shape();s.moveTo(-d/2,0);s.lineTo(d/2,0);s.lineTo(0,h);s.lineTo(-d/2,0);const ge=new TH.ExtrudeGeometry(s,{depth:w,bevelEnabled:false});ge.translate(0,0,-w/2);const m=new TH.Mesh(ge,mat(c));m.rotation.y=ry+Math.PI/2;m.position.set(x,y,z);m.castShadow=true;g.add(m);return m}
+function pyr(g,r,h,c,x,y,z){const m=new TH.Mesh(new TH.ConeGeometry(r,h,4),mat(c));m.position.set(x,y,z);m.rotation.y=Math.PI/4;m.castShadow=true;g.add(m);return m}
+const g=new TH.Group();sc.add(g);
+const gr=new TH.Mesh(new TH.PlaneGeometry(20,20),mat('#6fa14a'));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;sc.add(gr);
+box(g,6.4,.03,5.6,'#b9ab8e',0,.015,.3,0,0,0,false);// Pflaster
+const W=5,D=4,ST='#b8ae98',ST2='#a49a84',PL='#e8dcc0',WD='#5a3a22',RF='#8a3b2a',RF2='#6b4a3a',GL='#2f3e4c',GO='#d9b35a';
+function win(x,y,z,ry=0,w=.22,h=.34){box(g,w,h,.04,GL,x,y,z,ry);box(g,w+.06,.04,.06,'#7a6a52',x,y-h/2-.02,z,ry)}
+function man(x,z,c){box(g,.1,.22,.08,'#4a4a5a',x,.11,z);box(g,.16,.24,.14,c,x,.34,z);box(g,.12,.12,.12,'#e2b896',x,.53,z)}
+if(V==='A'){// offene Markthalle unten, Fachwerk-Ratssaal oben, Dachreiter
+ const H1=1.1,H2=1.0;for(let i=0;i<=5;i++)for(const z of[-D/2+.15,D/2-.15]){box(g,.22,H1,.22,ST,-W/2+.15+i*(W-.3)/5,H1/2,z)}for(const z of[-D/2+.15])for(let i=0;i<5;i++)box(g,(W-.3)/5-.22,.18,.22,ST,-W/2+.15+(i+.5)*(W-.3)/5,H1-.09,z);
+ for(let i=0;i<5;i++){const x=-W/2+.15+(i+.5)*(W-.3)/5;const a=new TH.Mesh(new TH.TorusGeometry(.38,.08,6,12,Math.PI),mat(ST));a.position.set(x,H1-.42,D/2-.15);g.add(a)}box(g,W,.18,.25,ST,0,H1-.09,D/2-.15);
+ box(g,W-.4,.04,D-.4,'#8a7a60',0,.04,0,0,0,0,false);for(let k=0;k<3;k++)box(g,.6,.35,.4,'#8a6440',-1.4+k*1.4,.2,.3);
+ box(g,W+.1,H2,D+.1,PL,0,H1+H2/2,0);for(let i=0;i<=8;i++){box(g,.07,H2,.04,WD,-W/2+i*W/8,H1+H2/2,D/2+.06);if(i<8)box(g,.05,H2*1.1,.03,WD,-W/2+(i+.5)*W/8,H1+H2/2,D/2+.07,0,0,i%2?.8:-.8)}box(g,W+.12,.08,.05,WD,0,H1+.04,D/2+.07);box(g,W+.12,.08,.05,WD,0,H1+H2-.04,D/2+.07);
+ for(let i=0;i<4;i++)win(-1.9+i*1.27,H1+H2/2+.05,D/2+.09);
+ gable(g,W+.3,D+.5,1.7,RF,0,H1+H2,0);box(g,.5,.7,.5,PL,0,H1+H2+1.75,0);pyr(g,.5,.9,RF,0,H1+H2+2.55,0);box(g,.25,.3,.02,GO,0,H1+H2+.6,D/2+.3)}
+if(V==='B'){// Steinbau mit hohem Uhrturm an der Ecke
+ const H=2.0;box(g,W-1,H,D,ST,.5,H/2,0);for(let i=0;i<4;i++){win(-.9+i*.95,1.45,D/2+.02);win(-.9+i*.95,.75,D/2+.02,0,.24,.42)}box(g,.5,.7,.06,WD,.5,.35,D/2+.03);for(let k=0;k<3;k++)box(g,1.2-k*.2,.08,.25,ST2,.5,.04+k*.08,D/2+.3-k*.1);
+ gable(g,W-.8,D+.4,1.4,RF,.5,H,0);
+ const tx=-W/2+.6;box(g,1.2,3.6,1.2,ST2,tx,1.8,D/2-.6);for(const y of[.9,1.7,2.4])win(tx,y,D/2+.01,0,.18,.3);const cl=new TH.Mesh(new TH.CylinderGeometry(.3,.3,.05,20),mat('#f2ede0'));cl.rotation.x=Math.PI/2;cl.position.set(tx,3.1,D/2+.03);g.add(cl);box(g,.03,.22,.03,'#222',tx,3.15,D/2+.07);box(g,.16,.03,.03,'#222',tx+.06,3.1,D/2+.07);
+ box(g,1.4,.15,1.4,ST,tx,3.65,D/2-.6);pyr(g,1.05,1.8,RF2,tx,4.6,D/2-.6);cyl(g,.02,.02,.5,GO,tx,5.7,D/2-.6)}
+if(V==='C'){// Treppengiebel, Freitreppe, Erker, Laubengang
+ const H=2.6;box(g,W,H,D-.6,'#b06a4a',0,H/2,-.3);box(g,W,.9,.6,'#b06a4a',0,H-.45+0.001,D/2-.3);for(let i=0;i<=5;i++)box(g,.2,1.7,.2,'#9a5a3e',-W/2+.1+i*(W-.2)/5,.85,D/2-.1);
+ for(let i=0;i<5;i++){win(-2+i,2.05,D/2+.02,0,.26,.5);}
+ const steps=5;for(let k=0;k<steps;k++){const w=W-k*(W/steps)*.9;box(g,w,.38,.3,'#b06a4a',0,H+.19+k*.38,D/2-.45)}box(g,.4,.35,.32,'#b06a4a',0,H+.19+steps*.38,D/2-.45);
+ gable(g,W-.3,D-.6,1.9,RF2,0,H,-.45);
+ box(g,.9,.8,.5,'#c9b48a',1.4,2.05,D/2+.25);win(1.4,2.05,D/2+.51,0,.5,.45);pyr(g,.6,.4,RF2,1.4,2.65,D/2+.25);
+ for(let k=0;k<4;k++)box(g,1.4-k*.15,.1,.3,ST2,-1.3,.05+k*.1,D/2+.35+(3-k)*.2);box(g,.5,.8,.06,WD,-1.3,.8,D/2-.12);
+ box(g,.35,.25,.02,GO,0,H+.6,D/2-.29)}
+man(1.2,3.2,'#7a2e24');man(-1.6,3.4,'#2f5d8a');man(.2,3.6,'#5f8a3a');
+const cam=new TH.PerspectiveCamera(32,760/600,.1,100);cam.position.set(7.5,6.4,10.5);cam.lookAt(0,1.4,0);R.render(sc,cam);window.__done=1;
+</script></body></html>
