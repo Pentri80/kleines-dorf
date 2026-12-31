@@ -274,7 +274,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <h4 class="mh" id="synch">Ein Dorf auf allen Geräten</h4>
   <div id="sync"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.87</small></div>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.88</small></div>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -923,7 +923,7 @@ const isGuard=s=>s.job==='wachstube'||(s.hb!=null&&G.b[s.hb]&&G.b[s.hb].type==='
 function gateTick(){if((G._gcT||0)>G.time&&G._gcT<G.time+5)return;G._gcT=G.time+1.5;const S=new Set();if(nightNow()){for(const g of G.s)if(g.atG!=null&&isGuard(g)){const gi=g.atG;if(G.s.some(o=>o!==g&&!o.inside&&Math.hypot(o.x/T-(gi%W+.5),o.y/T-((gi/W|0)+.5))<1.6))continue;S.add(gi)}}
  let ch=S.size!==GCS.size;if(!ch)for(const k of S)if(!GCS.has(k)){ch=true;break}if(ch){GCS=S;GC=S.size>0;WLD=true}}
 function* guardWork(s,b){yield* enter(s,b);const ni=nightNow(),gl=gateList(),gs=guards(),k=gs.indexOf(s);
- b.note=gl.length>gs.length?`${gl.length} Tore, aber nur ${gs.length} Wächter – baue die Wachstube aus oder eine zweite`:'';
+ {const w1=G.b.find(x=>!x.dead&&x.built&&x.type==='wachstube');b.note=gl.length>gs.length&&w1===b?`${gl.length} Tore, aber nur ${gs.length} Wächter – jede Ausbaustufe bringt mehr Wächter (1, 2 oder 3 je Wachstube), oder baue eine weitere`:''}
  if(ni&&k>=0&&k<gl.length){const g=gl[k][0];let st=-1;for(const j of[g-W,g+W,g-1,g+1])if(j>=0&&j<N&&!wl[j]&&pass(j)){st=j;break}
   if(st>=0){s.lan=1;s.wh=1;if(s.atG!==g){s.atG=null;s.act='geht zur Nachtwache ans Tor';if(!(yield* walkTile(s,st))){s.lan=0;s.wh=0;return false}}s.atG=g;s.act='hält Nachtwache am Tor und lässt die Leute durch';yield* wait(s,20);return true}}
  s.atG=null;
