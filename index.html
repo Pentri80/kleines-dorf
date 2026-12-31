@@ -274,7 +274,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <h4 class="mh" id="synch">Ein Dorf auf allen Geräten</h4>
   <div id="sync"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.73</small></div>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.74</small></div>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -2964,7 +2964,8 @@ let MNA=0;function model(type,lvl=1,big=false,sd=1,tw=0,fpx=null,ec=0){LV=lvl;TS
   BOATC.forEach(([hc,sc],k)=>{const g=new TH.Group(),bt=mesh(merge(boatParts(hc,sc,k,0)));g.add(bt);g.userData.oars=[];for(const sx of[-1,1]){const pv=new TH.Group();pv.position.set(sx*.15,.165,.05);const L=.6,an=Math.atan2(-.13,sx*.55),om=mesh(merge([bx(L,.016,.016,'#c9a26b',sx*.275,-.065,0,0,0,an),bx(.13,.008,.055,'#b58a5a',sx*.58,-.14,0,0,0,an)]));pv.add(om);g.add(pv);g.userData.oars.push({p:pv,sx})}g.visible=false;anim['boat'+(k||'')]=g})
   r={a:[],wins:[],chim:null};break}
  case'werft':{a.push(bx(.5,.05,.5,'#7a6a50',0,.025,0));r={a:[],wins:[],chim:null};break}
- case'bruecke':{a.push(bx(.8,.42,.8,'#8d8a80',0,.21,0),bx(.84,.05,.84,'#6e5236',0,.44,0));r={a:[],wins:[],chim:null};break}
+ case'bruecke':{// 10.74 Brückenkopf auf Deckhöhe: Steinsockel, Bohlen, Rampe zum Weg, Flügelmauern
+  a.push(bx(.9,.2,.9,'#8d8a80',0,.1,0),bx(.92,.03,.92,'#8a6a45',0,.215,0),bx(.92,.03,.62,'#8a6a45',0,.11,-.68,-.36,0,0),bx(.9,.1,.5,'#8d8a80',0,.03,-.62));for(const sx of[-.47,.47])a.push(bx(.1,.16,.9,'#7f7a70',sx,.29,0),bx(.12,.03,.92,'#9a958a',sx,.385,0));r={a:[],wins:[],chim:null};break}
  case'badestelle':{const L=lvl||1,TR='#5a4026',LF=['#7fa64a','#86ad50','#739a42'];
   // Trauerweide am Ufer mit Seilschaukel übers Wasser
   a.push(P(cyl(.08,.13,.9,7),TR,.6,.45,.3),P(cyl(.05,.07,.5,6),TR,.66,.95,.42,1,1,1,.45,0,0));
