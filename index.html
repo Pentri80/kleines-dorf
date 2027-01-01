@@ -274,7 +274,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <h4 class="mh" id="synch">Ein Dorf auf allen Geräten</h4>
   <div id="sync"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.98</small></div>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.99</small></div>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -4048,7 +4048,7 @@ $('info').onclick=e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=
  else if(a==='pj'){const v=t.dataset.v,tg=v==='traeger'?'traeger':G.b[+v];if(requestJob(S,tg)!==false){choose=null;toast(`${S.name}: ${tg==='traeger'?(S.f?'Tagelöhnerin':'Tagelöhner'):B[tg.type].n}`)}}
  else if(a==='pw'){const x=G.s.find(q=>q.ix==t.dataset.v);if(x&&Bb.worker!==x&&requestJob(x,Bb)!==false){toast(`${x.name} arbeitet jetzt ${beim(Bb)}`);choose=null}}
  else if(a==='pull'&&Bb.worker){const x=Bb.worker;requestJob(x,'traeger');toast(`${x.name} wird ${x.f?'Tagelöhnerin':'Tagelöhner'} – ${B[Bb.type].n} wird mitbetreut, wenn möglich`)}
- else if(a==='prv'||a==='nxt'){const d=a==='nxt'?1:-1;choose=null;demoArm=false;if(S){const L=G.s,i=L.indexOf(S),n=L[(i+d+L.length)%L.length];G.selS=n;if(G.follow)G.follow=n;V.cam.tx=n.x/T;V.cam.tz=n.y/T}else if(Bb){const L=navB(Bb),i=L.indexOf(Bb),n=L[(i+d+L.length)%L.length];G.sel=n;V.cam.tx=bcx(n);V.cam.tz=bcy(n)+.6}}
+ else if(a==='prv'||a==='nxt'){const d=a==='nxt'?1:-1;choose=null;demoArm=false;if(S){const L=G.s,i=L.indexOf(S),n=L[(i+d+L.length)%L.length];G.selS=n;if(G.follow)G.follow=n;V.cam.tx=n.x/T;V.cam.tz=n.y/T}else if(Bb){const L=navB(Bb),i=L.indexOf(Bb),n=L[(i+d+L.length)%L.length];G.sel=n;G.follow=null;G.selS=null;V.cam.tx=bcx(n);V.cam.tz=bcy(n)+.6}}
  else if(a==='gomv'&&Bb){const rs=relocOf(Bb);if(rs)goB(rs)}else if(a==='mov'&&Bb){startMove(Bb);return}else if(a==='sh'&&Bb){shiftB(Bb,+t.dataset.v);showInfo();return}else if(a==='rot'&&Bb){rotB(Bb)}
  else if(a==='share'){const w=sharePartner(Bb);if(w){shareInto(Bb,w);toast(`${w.name} übernimmt zusätzlich ${B[Bb.type].n}`)}}
  else if(a==='dem'){if(demoArm){demolish(Bb);demoArm=false}else demoArm=true}else if(a==='demno'){demoArm=false}else if(a==='vor'&&Bb){if(G.st.vor===Bb.ix){delete G.st.vor;toast('Vorrang aufgehoben')}else{G.st.vor=Bb.ix;toast(`${bName(Bb)} wird zuerst gebaut – das Material geht zuerst dorthin`);chron(`Vorrang: ${bName(Bb)}`,Bb)}V.vorDirty=true}else if(a==='fest'){doFest(Bb);festArm=false}else if(a==='festq'){festArm=true;demoArm=false}else if(a==='festno'){festArm=false}else if(a==='det'){SECS['info:Details']=true}else if(a==='more'){infoFull=!infoFull;if(infoFull)SECS['info:Details']=true}
