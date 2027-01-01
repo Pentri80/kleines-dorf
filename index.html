@@ -274,7 +274,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <h4 class="mh" id="synch">Ein Dorf auf allen Geräten</h4>
   <div id="sync"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.108</small></div>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.109</small></div>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -647,7 +647,7 @@ function canWhy(x,y,r=0){const q={x,y,r,t:G.place},R=fpR(q),mv=G.mv?G.mv.ix+1:0;
  if(water[d])return'der Eingang zeigt ins Wasser – drehen.';if(occ[d]&&occ[d]!==mv||yB(d,mv)||door[d]&&door[d]!==mv&&!((TOWN[G.place]||G.ptw)&&isTB(G.b[door[d]-1]))||isMt(d))return'vor dem Eingang ist kein Platz – drehen.';
  if(occ[f]&&occ[f]!==mv||yB(f,mv))return'vor dem Eingang ist kein Platz – drehen.';
  if(WATERB[G.place]&&!waterFront(x,y,r))return G.place==='werft'?'muss direkt am Fluss stehen, Eingang zum Wasser.':G.place==='bruecke'?(G.st.brs?'nur an einer engen Stelle des Flusses, die der Bootsbauer gefunden hat – Eingang zum Wasser.':'erst muss ein Bootsbauer mit seinem Kahn eine Stelle für die Brücke finden.'):'muss direkt am Ufer stehen, Eingang zum Wasser.';if(G.place==='bauer'&&farmRoom(x,y,r)<2)return'hier ist zu wenig Platz für Äcker – ein Bauernhof braucht ringsum mindestens zwei freie Ackerstreifen (3×5) ohne Bäume, Wege und Gärten.';if(G.place==='erzmine'&&!mineOk(x,y))return'nur am Gebirge oder an Erz.';if(G.place==='steinbruch'&&!mineOk(x,y))return'nur am Fuß des Gebirges.';if(G.place==='lehmgrube'&&!resNear('lehmgrube',x,y))return'nur am rotbraunen Lehmboden.';if(G.place==='goldmine'&&!resNear('goldmine',x,y))return'nur an einer Goldader.';
- {const q={x,y,r,t:G.place},Rr=fpR(q);for(let dy=-1;dy<=Rr[1];dy++)for(let dx=-1;dx<=Rr[0];dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;const i=yy*W+xx,nb=k=>k&&k!==mv&&G.b[k-1]&&!G.b[k-1].dead?G.b[k-1]:null;let o=nb(occ[i]);if(o)return`zu eng an ${bName(o)} – ein Feld Gasse muss frei bleiben.`;o=!mv&&(nb(door[i])||nb(dfront[i]));if(o)return`zu nah am Eingang von ${bName(o)}.`}}
+ {const q={x,y,r,t:G.place},Rr=fpR(q);for(let dy=-1;dy<=Rr[1];dy++)for(let dx=-1;dx<=Rr[0];dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;const i=yy*W+xx,twp=TOWN[G.place]||G.ptw,nb=k=>k&&k!==mv&&G.b[k-1]&&!G.b[k-1].dead&&!(twp&&isTB(G.b[k-1]))?G.b[k-1]:null;let o=nb(occ[i]);if(o)return`zu eng an ${bName(o)} – ein Feld Gasse muss frei bleiben.`;o=!mv&&(nb(door[i])||nb(dfront[i]));if(o)return`zu nah am Eingang von ${bName(o)}.`}}
  return'braucht 1 Feld Abstand zu anderen Gebäuden und Eingängen.'}
 const HOMEW={bauer:4,schweine:4,muehle:4,schaefer:4,foerster:3,gasthaus:4,schule:2};
 const capOf=b=>homeW(b)?Math.max(homeW(b)+((b.lvl||1)-1),G.s.filter(x=>x.home===b.ix).length+1):b.type==='lager'?((b.lvl??1)<1?12:4):HOME[b.type]?(b.type==='patrizier'&&G.patBad?0:B[b.type].cap+(lvS(b)-1)):Math.max(B[b.type].cap||0,residents(b));
