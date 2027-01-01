@@ -274,7 +274,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <h4 class="mh" id="synch">Ein Dorf auf allen Geräten</h4>
   <div id="sync"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.105</small></div>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.106</small></div>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -458,6 +458,7 @@ function applyMtn(fresh){for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;
  let oreSum=0;for(let i=0;i<N;i++)if(isMt(i))oreSum+=ore[i];if(fresh||oreSum<20){oreVein(5,.3);oreVein(4,.3)}}
 const hour=()=>((G.time/DAY)%1)*24;
 const nightNow=()=>{const h=hour();return h<6||h>=20.5};
+const darkNow=()=>{const h=hour();return nightNow()||season()===3&&(h<7.5||h>=17)||(season()===0||season()===2)&&(h<6.5||h>=19.5)};
 const nightF=()=>{const h=hour();return h<3.5?1:h<5.5?(5.5-h)/2:h<20?0:h<22?(h-20)/2:1};
 // 9.19: Brennholz pro Herd – jedes bewohnte Haus heizt (2 + ¼ je Bewohner, höchstens 1 je Bewohner); Zelte/Notquartier und Leute ohne Haus pro Kopf
 const fwUnits=()=>{if(!G||!G.s)return 0;let u=0,c=0;for(const b of G.b){if(b.dead||!b.built)continue;const r=residents(b);if(!r)continue;c+=r;u+=b.type==='lager'?r:Math.min(r,2+.25*r)}return u+Math.max(0,G.s.length-c)};
@@ -926,7 +927,7 @@ function guards(){const R=[];for(const b of G.b){if(b.dead||!b.built||b.type!=='
 const isGuard=s=>s.job==='wachstube'||(s.hb!=null&&G.b[s.hb]&&G.b[s.hb].type==='wachstube');
 function gateTick(){if((G._gcT||0)>G.time&&G._gcT<G.time+5)return;G._gcT=G.time+1.5;const S=new Set();if(nightNow()){for(const g of G.s)if(g.atG!=null&&isGuard(g)){const gi=g.atG;if(G.s.some(o=>o!==g&&!o.inside&&Math.hypot(o.x/T-(gi%W+.5),o.y/T-((gi/W|0)+.5))<1.6))continue;S.add(gi)}}
  let ch=S.size!==GCS.size;if(!ch)for(const k of S)if(!GCS.has(k)){ch=true;break}if(ch){GCS=S;GC=S.size>0;WLD=true}}
-function* guardWork(s,b){yield* enter(s,b);const ni=nightNow(),gl=gateList(),gs=guards(),k=gs.indexOf(s);
+function* guardWork(s,b){if(!s.inside&&/neuen Arbeit|zur Arbeit/.test(s.act||''))s.act=nightNow()?'geht zur Nachtwache':'geht zur Wachstube';yield* enter(s,b);const ni=nightNow(),gl=gateList(),gs=guards(),k=gs.indexOf(s);
  {const w1=G.b.find(x=>!x.dead&&x.built&&x.type==='wachstube');b.note=gl.length>gs.length&&w1===b?`${gl.length} Tore, aber nur ${gs.length} Wächter – jede Ausbaustufe bringt mehr Wächter (1, 2 oder 3 je Wachstube), oder baue eine weitere`:''}
  if(ni&&k>=0&&k<gl.length){const g=gl[k][0];let st=-1;for(const j of[g-W,g+W,g-1,g+1])if(j>=0&&j<N&&!wl[j]&&pass(j)){st=j;break}
   if(st>=0){s.lan=1;s.wh=1;if(s.atG!==g){s.atG=null;s.act='geht zur Nachtwache ans Tor';if(!(yield* walkTile(s,st))){s.lan=0;s.wh=0;return false}}s.atG=g;s.act='hält Nachtwache am Tor und lässt die Leute durch';yield* wait(s,20);return true}}
@@ -3384,7 +3385,7 @@ function animPerson(P,s,t,dt,kid){const R=P.root;
  if(s.age>=60&&A!=='sit')lean+=.16;
  R.scale.setScalar(.64*(s.age<15?.5+.5*Math.min(1,s.age/15):1));
  P.hip.position.y=bob;P.hip.rotation.x=lean;P.hip.rotation.y=twist;P.lL.rotation.x=lL;P.lR.rotation.x=lR;P.aL.rotation.x=aL;P.aR.rotation.x=aR;P.aL.rotation.z=-aLz;P.aR.rotation.z=-aRz;P.head.rotation.y=headY;
- const tk=s.lan?'lantern':s.hb?'halberd':TOOLFOR[A];P.tool.visible=!!tk&&!s.carry;if(tk&&TOOLG[tk]&&P.tool.geometry!==TOOLG[tk])P.tool.geometry=TOOLG[tk];{const lit=tk==='lantern'&&P.tool.visible&&nightNow();if(lit&&!P.glow){P.glow=new TH.Group();const c=new TH.Mesh(new TH.BoxGeometry(.05,.06,.05),new TH.MeshBasicMaterial({color:0xffe08a}));P.glow.add(c);const sp=new TH.Sprite(new TH.SpriteMaterial({map:glowTex(),color:0xffc860,transparent:true,opacity:.85,blending:TH.AdditiveBlending,depthWrite:false}));sp.scale.set(.55,.55,1);P.glow.add(sp);P.glow.position.set(0,-.04,.14);P.tool.add(P.glow);const pm=new TH.Mesh(new TH.PlaneGeometry(1,1),new TH.MeshBasicMaterial({map:glowTex(),color:0xffb84a,transparent:true,opacity:.4,blending:TH.AdditiveBlending,depthWrite:false}));pm.rotation.x=-Math.PI/2;pm.position.set(.08,.012,.1);pm.scale.set(1.1,1.1,1);P.pool=pm;P.root.add(pm)}if(P.glow){P.glow.visible=lit;P.pool.visible=lit}}
+ const gd=s.job==='wachstube'&&s.age>=15,dk=gd&&darkNow(),tk=dk||gd&&s.wh?'halberd':s.lan?'lantern':TOOLFOR[A];P.tool.visible=!!tk&&!s.carry;if(tk&&TOOLG[tk]&&P.tool.geometry!==TOOLG[tk])P.tool.geometry=TOOLG[tk];{const lit=dk&&!s.carry||tk==='lantern'&&P.tool.visible&&darkNow();if(lit&&!P.glow){P.lanL=new TH.Mesh(TOOLG.lantern,vc);P.lanL.position.set(0,-.16,0);P.aL.add(P.lanL);P.glow=new TH.Group();const c=new TH.Mesh(new TH.BoxGeometry(.05,.06,.05),new TH.MeshBasicMaterial({color:0xffe08a}));P.glow.add(c);const sp=new TH.Sprite(new TH.SpriteMaterial({map:glowTex(),color:0xffc860,transparent:true,opacity:.85,blending:TH.AdditiveBlending,depthWrite:false}));sp.scale.set(.55,.55,1);P.glow.add(sp);P.glow.position.set(0,-.04,.14);P.lanL.add(P.glow);const pm=new TH.Mesh(new TH.PlaneGeometry(1,1),new TH.MeshBasicMaterial({map:glowTex(),color:0xffb84a,transparent:true,opacity:.4,blending:TH.AdditiveBlending,depthWrite:false}));pm.rotation.x=-Math.PI/2;pm.position.set(-.08,.075,.1);pm.scale.set(1.1,1.1,1);P.pool=pm;P.root.add(pm)}if(P.glow){P.lanL.visible=lit;P.pool.visible=lit}}
  P.tool.rotation.x=A==='fish'?-1.0:A==='dig'?.9:A==='scythe'?.7:Math.PI/2*.0;
  cartVis(P,s);P.carry.visible=!!s.carry&&!cartOf(s);if(s.carry){{const gg=GOODG[s.carry]||GOODG.Holz;if(P.carry.geometry!==gg)P.carry.geometry=gg}if(s.carry==='Bretter'||s.carry==='Holz'){P.carry.position.set(.09,.43,.02);P.carry.rotation.set(0,Math.PI/2,0)}else{P.carry.position.set(0,.3,.14);P.carry.rotation.set(0,0,0)}}
  if(A==='fish'){if(!P.fl){P.fl=new TH.Line(new TH.BufferGeometry().setFromPoints([new TH.Vector3(),new TH.Vector3()]),new TH.LineBasicMaterial({color:0xeeeeee}));P.bob=new TH.Mesh(sph(.03,6,4),new TH.MeshLambertMaterial({color:0xdd3333}));scene.add(P.fl,P.bob)}
@@ -3742,7 +3743,7 @@ function frame(t,dt){for(const o of OLI)o.visible=!ECO;{const of=cam.d>34;if(of!
     bt.position.set(q.x,-.08+Math.sin(q.x*1.7+t*1.3)*.018+Math.cos(q.z*1.3+t*1.1)*.018,q.z);bt.rotation.y=q.h;const oa=bt.userData.oars;if(oa){const rw=q.row&&sd>0;q.ph=(q.ph||0)+(rw?sd*7:0);for(const o2 of oa){o2.p.rotation.y=rw?o2.sx*.5*Math.sin(q.ph):o2.p.rotation.y*.9;o2.p.rotation.z=rw?o2.sx*.16*Math.max(0,Math.cos(q.ph)):o2.p.rotation.z*.9}}q.row=0}})}if(m.anim.car&&(G.time<(b.useT||0)||(festOn()&&G.fest.n==='Jahrmarkt')))m.anim.car.rotation.y+=sd*.9;if(m.anim.bucket)m.anim.bucket.position.y=b.working?.42+Math.abs(Math.sin(t*.8))*.3:.45;
   if(doSmoke&&m.chim&&b.built&&(HOME[b.type]||homeW(b)?(hour()>6&&hour()<22):b.working||b.worker&&(hour()>5.5&&hour()<8||hour()>17&&hour()<20.5)||season()===3&&b.worker&&hour()>6&&hour()<21)){const ry=m.g.rotation.y,c=Math.cos(ry),sn=Math.sin(ry),cx=m.chim.x,cz=m.chim.z;smoke(m.g.position.x+cx*c+cz*sn,m.g.position.y+m.chim.y,m.g.position.z-cx*sn+cz*c)}}
  const selOn=G.sel&&!G.sel.dead&&$('info').style.display==='block';if(G.sel&&!selOn&&!G.place&&$('ov').style.display!=='flex')G.sel=null;if(selOn){const m=bm.get(G.sel);selRing.visible=!!m;if(m)selRing.position.set(bcx(G.sel),m.y+.06,bcy(G.sel))}else selRing.visible=false;
- if(G.selS&&!G.selS.inside){sSel.visible=true;sSel.position.set(G.selS.x/T,hAt(G.selS.x/T,G.selS.y/T)+.03,G.selS.y/T)}else sSel.visible=false;
+ if(G.selS&&!G.selS.inside){sSel.visible=true;sSel.position.set(G.selS.x/T,hAt(G.selS.x/T,G.selS.y/T)+.1,G.selS.y/T)}else sSel.visible=false;
  const rb=G.place&&G.ghost?{type:G.place,x:G.ghost.x,y:G.ghost.y,r:G.ghost.r|0}:G.sel&&!G.sel.dead?G.sel:null;
  const rr=rb?(B[rb.type].r||(G.place&&(rb.type==='scheune'||rb.type==='lager')?STR:0)):0;if(rr){radRing.scale.set(rr,rr,1);radRing.position.set(bcx(rb),hAt(bcx(rb),bcy(rb))+.3,bcy(rb));const stR=rr===STR&&!B[rb.type].r;radRing.material.color.set(stR?0x6fcf5a:0xfff2c8);radDisc.material.color.set(0x6fcf5a);radRing.visible=true;radDisc.visible=stR;if(stR){radDisc.scale.set(rr,rr,1);radDisc.position.copy(radRing.position)}}else{radRing.visible=false;radDisc.visible=false}
  updGhost();updAnimals(t,dt);updFall(sd);updParticles(dt);
