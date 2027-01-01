@@ -274,7 +274,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <h4 class="mh" id="synch">Ein Dorf auf allen Geräten</h4>
   <div id="sync"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.106</small></div>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.107</small></div>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -1407,9 +1407,10 @@ function hofScan(){const vis=new Uint8Array(N),Q=[];for(let x=0;x<W;x++)for(cons
   if(ok&&R.length<=120){id=id%250+1;for(const k of R)HOF[k]=id;regs.push(R)}else for(const k of R)HOF[k]=0}
  const sig=regs.map(R=>R.join(',')).join('|');if(sig!==hofSig){hofSig=sig;window.hofDraw&&window.hofDraw(regs);if(regs.length&&!G.st.hof1){G.st.hof1=1;chron('Ein Häuserblock ist geschlossen – mitten drin entsteht ein Innenhof')}}}
 
+const OPENB={brunnen:1,zierbrunnen:1,denkmal:1,markt:1,jahrmarkt:1,tanzboden:1,kegelbahn:1,badestelle:1,angelplatz:1,bootssteg:1,friedhof:1};
 function townTick(){let ch=false;for(const b of G.b){if(b.dead||!b.built||!isTB(b))continue;const F=fpOf(b);let ec=0;
  [[-1,0],[F[0],1]].forEach(([lx,bit])=>{let blk=false,str=false;for(let ly=0;ly<=F[1];ly++){const i=LT(b,lx,ly);if(i<0){blk=true;continue}if(ly<F[1]&&occ[i]&&occ[i]!==b.ix+1)blk=true;if(pave[i]||rplan[i])str=true}if(!blk)ec|=1<<bit;if(str)ec|=4<<bit});
-  if(b.type==='eckhaus'){[[-1,0],[F[0],1]].forEach(([lx,sd])=>{for(let ly=0;ly<Math.min(2,F[1]);ly++){const i=LT(b,lx,ly);if(i>=0&&!(occ[i]&&occ[i]!==b.ix+1))ec|=256<<(sd*2+ly)}});ec|=b.eb||0;let nl=0;for(let ly=-1;ly<=F[1];ly++)for(let lx=-1;lx<=F[0];lx++){if(lx>=0&&lx<F[0]&&ly>=0&&ly<F[1])continue;const i=LT(b,lx,ly);const o=i>=0&&occ[i]?G.b[occ[i]-1]:null;if(o&&o!==b&&isTB(o)&&o.built)nl=Math.max(nl,Math.min(3,o.lvl||1))}ec|=nl<<6}
+  if(b.type==='eckhaus'){[[-1,0],[F[0],1]].forEach(([lx,sd])=>{for(let ly=0;ly<Math.min(2,F[1]);ly++){const i=LT(b,lx,ly);const o=i>=0&&occ[i]&&occ[i]!==b.ix+1?G.b[occ[i]-1]:null;if(i>=0&&(!o||OPENB[o.type]))ec|=256<<(sd*2+ly)}});ec|=b.eb||0;let nl=0;for(let ly=-1;ly<=F[1];ly++)for(let lx=-1;lx<=F[0];lx++){if(lx>=0&&lx<F[0]&&ly>=0&&ly<F[1])continue;const i=LT(b,lx,ly);const o=i>=0&&occ[i]?G.b[occ[i]-1]:null;if(o&&o!==b&&isTB(o)&&o.built)nl=Math.max(nl,Math.min(3,o.lvl||1))}ec|=nl<<6}
  if((b.ec||0)!==ec){b.ec=ec;if(V&&V.rebuild)V.rebuild(b);ch=true}}if(V)V.fillDirty=true;try{hofScan();backScan()}catch(e){console.warn('hof',e)}}
 function growFit(b,F1){const[nx,ny]=growAt(b,F1),gp=G.place,gm=G.mv,pf=G.pfp,pz=PLZOK[b.type],own=[];for(let i=0;i<N;i++)if(occ[i]===b.ix+1){own.push(i);occ[i]=0}G.place=b.type;G.mv=b;G.pfp=F1;if(b.type==='rathaus')PLZOK.rathaus=1;let ok=false,why='';try{ok=canPlace(nx,ny,b.r|0);if(!ok)why=canWhy(nx,ny,b.r|0)}finally{G.place=gp;G.mv=gm;G.pfp=pf;if(b.type==='rathaus')PLZOK.rathaus=pz;for(const i of own)occ[i]=b.ix+1}return{ok,why,nx,ny}}
 function canRot(b,r,x=b.x,y=b.y){const gp=G.place,gm=G.mv,pf=G.pfp,own=[];for(let i=0;i<N;i++)if(occ[i]===b.ix+1){own.push(i);occ[i]=0}G.place=b.type;G.mv=b;G.pfp=fpOf(b);let ok=false,why='';try{ok=canPlace(x,y,r);if(!ok)why=canWhy(x,y,r)}finally{G.place=gp;G.mv=gm;G.pfp=pf;for(const i of own)occ[i]=b.ix+1}return ok||why}
@@ -3240,7 +3241,7 @@ let MNA=0;function model(type,lvl=1,big=false,sd=1,tw=0,fpx=null,ec=0){LV=lvl;TS
  for(const k in anim)g.add(anim[k]);
  // Kamin auch an Betrieben (3.2): wo das Modell keinen hat, sitzt einer im Dach
  if(!chim&&CHIMT[type]&&!((type==='bauhuette'||type==='saege')&&(M5||1)<3)){st.geometry.computeBoundingBox();const Bq=st.geometry.boundingBox,cx=Bq.min.x+(Bq.max.x-Bq.min.x)*.7,cz=Bq.min.z+(Bq.max.z-Bq.min.z)*.42,top=Bq.max.y*.88+.12,cm=mesh(merge([bx(.13,.5,.13,'#7d6658',cx,top-.25,cz),bx(.17,.05,.17,'#5d4a3e',cx,top+.02,cz)]));g.add(cm);chim=new TH.Vector3(cx,top+.1,cz)}
- {let z=tw?1:(SZ[type]||1);if(!tw&&!TOWN[type]){if(M5===1)z*=.88;if(M5===2)z*=.95}if(!grown&&(NEWM[type]||type==='schweine'||type==='schaefer'))z*=Math.min(fpx[0]/FT[0],fpx[1]/FT[1]);g.scale.set(z,z,z);if(chim)chim=chim.clone().multiplyScalar(z)}
+ {let z=tw?1:(SZ[type]||1);if(!tw&&!TOWN[type]){if(M5===1)z*=.88;if(M5===2)z*=.95}if(!grown&&!tw&&(NEWM[type]||type==='schweine'||type==='schaefer'))z*=Math.min(fpx[0]/FT[0],fpx[1]/FT[1]);g.scale.set(z,z,z);if(chim)chim=chim.clone().multiplyScalar(z)}
  let sign=null;const sk=SIGNK[type];if(sk){st.geometry.computeBoundingBox();const top=st.geometry.boundingBox.max.y;const sp=new TH.Sprite(new TH.SpriteMaterial({map:signTex(sk),transparent:true,depthWrite:false}));sp.scale.set(.5,.5,1);sp.renderOrder=10;sp.position.set(0,top+.36,0);sp.visible=SIGNS_ON;sp.raycast=()=>{};g.add(sp);sign=sp}
  return{g,st,wm,anim,chim,sign}}
 function campModel(){const a=[],wins=[];
