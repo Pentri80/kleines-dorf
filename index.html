@@ -274,7 +274,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <h4 class="mh" id="synch">Ein Dorf auf allen Geräten</h4>
   <div id="sync"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.115</small></div>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.116</small></div>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -843,7 +843,7 @@ const JOBS={
   b.note='';const i=L[(Math.random()*Math.min(L.length,30))|0];return yield* gather(s,b,i,6,'dig','Beeren',()=>{if(season()===2)b.out.Beeren=(b.out.Beeren||0)+1;if(Math.random()<.5){b.out.Beeren=(b.out.Beeren||0)+1;flow('Beeren','p',1)}return true},['geht an den Waldrand','pflückt Beeren und Pilze','trägt den Korb heim'])},
  *heiler(s,b){yield* enter(s,b);const sick=G.s.find(x=>x.sick>0&&!x.cured);if(sick&&G.stock.Kraeuter>0){G.stock.Kraeuter--;sick.cured=true;s.act=`pflegt ${sick.name}`;yield* walkPx(s,sick.x,sick.y+6);yield* wait(s,4);sick.sick=Math.min(sick.sick,DAY*.06);return true}
   if((b.out.Kraeuter||0)>=3)return yield* selfDeliver(s,b,'Kraeuter');if(season()===3){yield* offSeason(s,b,'Winter – keine Kräuter');return true}
-  const L=tilesNear(b,16,i=>!tree[i]&&!occ[i]&&!yard[i]&&!water[i]&&!isMt(i)&&field[i]<0&&!resv[i]&&wear[i]<20);if(!L.length)return false;b.note='';const i=L[(Math.random()*Math.min(L.length,30))|0];
+  const L=tilesNear(b,16,i=>!tree[i]&&!occ[i]&&!yard[i]&&!water[i]&&!isMt(i)&&field[i]<0&&!resv[i]&&wear[i]<20&&!HOF[i]&&!pave[i]&&!rplan[i]);if(!L.length)return false;b.note='';const i=L[(Math.random()*Math.min(L.length,30))|0];
   return yield* gather(s,b,i,6,'dig','Kraeuter',()=>true,['sucht Heilkräuter','schneidet Kräuter','trägt die Kräuter heim'])},
  *imker(s,b){if(season()===3){yield* enter(s,b);yield* offSeason(s,b,'Winter – die Bienen ruhen');return true}if(G.full&&G.full.Honig&&bypNeed(b))return yield* craft(s,b,[],'Wachs',1,30,'schneidet Waben für Wachs');const r=yield* craft(s,b,[],'Honig',1,30,'kümmert sich um die Bienenkörbe');if(r&&unlocked('kerzen')&&Math.random()<.6&&!b.dead){b.out.Wachs=(b.out.Wachs||0)+1;flow('Wachs','p',1)}return r},
  *schaefer(s,b){const tg=Math.min(3,b.lvl||1);b.pl=(b.pl||[]).filter(t=>pas[t]===b.ix+1);
