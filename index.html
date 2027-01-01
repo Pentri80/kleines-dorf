@@ -274,7 +274,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <h4 class="mh" id="synch">Ein Dorf auf allen Geräten</h4>
   <div id="sync"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.113</small></div>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.115</small></div>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -1832,9 +1832,11 @@ let paveM=null,paveS=null,paveSig='';
 const STONEV=(()=>{const V=[];let q=91;const rr=()=>{q=(q*16807)%2147483647;return q/2147483647};for(let v=0;v<7;v++){const n=6+(v%3),P=[0,.026,0],I=[];const a0=rr()*6.28;for(let k=0;k<n;k++){const a=a0+k/n*Math.PI*2+(rr()-.5)*.5,r=.5*(.8+rr()*.22);P.push(Math.cos(a)*r,.003+rr()*.003,Math.sin(a)*r)}for(let k=0;k<n;k++)I.push(0,1+(k+1)%n,1+k);const g=new TH.BufferGeometry();g.setAttribute('position',new TH.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();V.push(g)}return V})();
 // 10.3: Standard ist helles Sandsteinpflaster; das dunkle Basaltpflaster bleibt erhalten (später als Aufwertung für große Städte)
 const PVDARK=false;
-function paveUpd(){let n=0,sg=0;for(let i=0;i<N;i++)if(pave[i]){n++;sg=(sg*31+i)%1000003}const pv4=i=>{const x=i%W;return x>0&&pave[i-1]===1||x<W-1&&pave[i+1]===1||i>=W&&pave[i-W]===1||i<N-W&&pave[i+W]===1},tO=i=>{if(!occ[i])return false;const b=G.b[occ[i]-1];return !!b&&!b.dead&&b.built&&!OPENG[b.type]&&pv4(i)};let tc=0;for(const b of G.b)if(!b.dead&&b.built)tc=(tc*17+b.ix+1+(isTB(b)?7:0))%1000003;const sig=n+':'+sg+':'+tc;if(sig===paveSig)return;paveSig=sig;WLD=true;decoDirty=true;
+// 10.114: Gebäude mit Garten im Grundstück – dort kein Pflaster darunterziehen
+const PVGRD=b=>b.type==='badhaus'&&!b.tw&&lvS(b)>=4&&fpOf(b)[0]>=3;
+function paveUpd(){let n=0,sg=0;for(let i=0;i<N;i++)if(pave[i]){n++;sg=(sg*31+i)%1000003}const pv4=i=>{const x=i%W;return x>0&&pave[i-1]===1||x<W-1&&pave[i+1]===1||i>=W&&pave[i-W]===1||i<N-W&&pave[i+W]===1},tO=i=>{if(!occ[i])return false;const b=G.b[occ[i]-1];return !!b&&!b.dead&&b.built&&!OPENG[b.type]&&!PVGRD(b)&&pv4(i)};let tc=0;for(const b of G.b)if(!b.dead&&b.built)tc=(tc*17+b.ix+1+(isTB(b)?7:0)+(PVGRD(b)?13:0))%1000003;const sig=n+':'+sg+':'+tc;if(sig===paveSig)return;paveSig=sig;WLD=true;decoDirty=true;
  for(const m of[paveM,paveS])if(m){world.remove(m);if(m.isGroup){for(const c of m.children)c.dispose()}else if(m.isInstancedMesh)m.dispose();else m.geometry.dispose()}paveM=paveS=null;if(!n)return;
- const opn=i=>{if(!occ[i])return false;const b=G.b[occ[i]-1];return !!b&&!b.dead&&!!OPENG[b.type]},nbp=(x,z)=>x>=0&&z>=0&&x<W&&z<H&&(pave[z*W+x]===1&&!opn(z*W+x)||tO(z*W+x)),FD=.4,RW=.58;
+ const opn=i=>{if(!occ[i])return false;const b=G.b[occ[i]-1];return !!b&&!b.dead&&(!!OPENG[b.type]||b.built&&PVGRD(b))},nbp=(x,z)=>x>=0&&z>=0&&x<W&&z<H&&(pave[z*W+x]===1&&!opn(z*W+x)||tO(z*W+x)),FD=.4,RW=.58;
  const segOf=(x,z)=>{const L=[];for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){const ax=x+dx,az=z+dz;if(!nbp(ax,az))continue;let any=false;for(const[ex,ez]of[[1,0],[0,1],[1,1],[-1,1]]){if(nbp(ax+ex,az+ez)){L.push([ax+.5,az+.5,ax+ex+.5,az+ez+.5]);any=true}}if(!any&&!nbp(ax-1,az)&&!nbp(ax,az-1)&&!nbp(ax-1,az-1)&&!nbp(ax+1,az-1))L.push([ax+.5,az+.5,ax+.5,az+.5])}return L};
  const dseg=(px,pz,q)=>{const vx=q[2]-q[0],vz=q[3]-q[1],l2=vx*vx+vz*vz;let t=l2?((px-q[0])*vx+(pz-q[1])*vz)/l2:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-q[0]-vx*t,pz-q[1]-vz*t)};
  const cand=new Set();for(let i=0;i<N;i++)if(pave[i]){const x=i%W,z=i/W|0;for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const ax=x+dx,az=z+dz;if(ax<0||az<0||ax>=W||az>=H)continue;const j=az*W+ax;if(pave[j]||!water[j])cand.add(j)}}
@@ -3777,8 +3779,12 @@ function icons(types){const sc=new TH.Scene(),c=new TH.PerspectiveCamera(30,116/
  const out={};R.setSize(116,100,false);R.setClearColor(0x000000,0);
  for(const t of types){M5=B[t]&&(B[t].w||HOME[t])&&t!=='scheune'&&!TOWN[t]?1:0;const m=model(t);M5=0;sc.add(m.g);c.position.set(2.6,3.2,4.6);c.lookAt(0,.62,0);R.render(sc,c);out[t]=R.domElement.toDataURL();sc.remove(m.g)}
  R.setClearColor(0x9cc7e0,1);resize();return out}
-const ICB={};function iconB(b){const st=FIVE(b)?lvS(b):0,k=b.type+'|'+(b.lvl??1)+'|'+st+(b.tw?'|tw':'');if(ICB[k])return ICB[k];if(b.tw&&icons[b.type])return icons[b.type];const sc=new TH.Scene(),c=new TH.PerspectiveCamera(30,116/100,.1,50);sc.add(new TH.HemisphereLight(0xffffff,0x8a7a5a,.75));const dl=new TH.DirectionalLight(0xffffff,.7);dl.position.set(-3,6,5);sc.add(dl);
- R.setSize(116,100,false);R.setClearColor(0x000000,0);M5=st;const m=model(b.type,b.lvl??1);M5=0;sc.add(m.g);c.position.set(2.6,3.2,4.6);c.lookAt(0,.62,0);R.render(sc,c);ICB[k]=R.domElement.toDataURL();R.setClearColor(0x9cc7e0,1);resize();return ICB[k]}
+// 10.115: Gebäude-Symbole werden nicht mehr sofort (je Symbol zweimal die Zeichenfläche umgebaut), sondern gesammelt im Hintergrund gezeichnet – bis dahin das Bau-Symbol
+const ICB={},ICQ=new Map();let icT=0;
+function icDrain(){icT=0;if(!ICQ.size)return;const sc=new TH.Scene(),c=new TH.PerspectiveCamera(30,116/100,.1,50);sc.add(new TH.HemisphereLight(0xffffff,0x8a7a5a,.75));const dl=new TH.DirectionalLight(0xffffff,.7);dl.position.set(-3,6,5);sc.add(dl);
+ R.setSize(116,100,false);R.setClearColor(0x000000,0);const t0=performance.now();for(const[k,q]of ICQ){ICQ.delete(k);if(ICB[k])continue;M5=q.st;const m=model(q.type,q.lvl);M5=0;sc.add(m.g);c.position.set(2.6,3.2,4.6);c.lookAt(0,.62,0);R.render(sc,c);ICB[k]=R.domElement.toDataURL();sc.remove(m.g);if(performance.now()-t0>40)break}
+ R.setClearColor(0x9cc7e0,1);resize();if(ICQ.size)icT=setTimeout(icDrain,60);try{window.dispatchEvent(new Event('dorf-icons'))}catch(e){}}
+function iconB(b){const st=FIVE(b)?lvS(b):0,k=b.type+'|'+(b.lvl??1)+'|'+st+(b.tw?'|tw':'');if(ICB[k])return ICB[k];if(!ICQ.has(k))ICQ.set(k,{type:b.type,lvl:b.lvl??1,st});if(!icT)icT=setTimeout(icDrain,30);return(window.__icons&&window.__icons[b.type])||ICB[k]||''}
 
 return{applyEco:()=>{R.setPixelRatio(ECO?Math.min(1.25,devicePixelRatio||1):Math.min(2,devicePixelRatio||1));const ms=ECO?1024:2048;if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}R.shadowMap.type=ECO?TH.PCFShadowMap:TH.PCFSoftShadowMap;resize();R.shadowMap.needsUpdate=true},model,iconB,setSigns:on=>{for(const m of bm.values())if(m.sign)m.sign.visible=on&&!m.cut},rebuild,graves,delS,R,scene,camera,cam,world:s=>{buildWorld(s);initFauna()},addB,builtB,delB,addS,clear,center,resize,frame,pick,pickArr,ground,fall,chips,icons,syncAnimals,falling,hAt,terrDirty:false,deepW:[],tuft:[],flower:[]};
 })();
@@ -4218,7 +4224,7 @@ const grpOf=t=>Object.keys(NAV).find(g=>NAV[g].t.includes(t));
 function navSync(){const op=$('ov').style.display==='flex';document.body.classList.toggle('drw',op||$('bs').style.display==='flex');for(const b of document.querySelectorAll('#dock [data-nav]'))b.classList.toggle('on',op&&b.dataset.nav===ovGroup);$('bbtn').classList.toggle('on',$('bs').style.display==='flex')}
 function ovHead(){const g=NAV[ovGroup];$('ovh').textContent=g.n;$('ovseg').innerHTML=g.t.length>1?g.t.map(t=>`<button class="btn${t===ovTab?' on':''}" data-t="${t}">${TABN[t]}</button>`).join(''):'';$('ovi').style.display=ovTab==='k'?'none':'';$('ovi').classList.toggle('on',showIntro);navSync()}
 function openOv(t,keep){closeSheet();const g=grpOf(t),o=$('ov');if(!keep&&o.style.display==='flex'&&ovGroup===g){closeOv();return}ovGroup=g;ovTab=t;lastT[g]=t;o.style.display='flex';$('ovc').scrollTop=0;ovHead();ovRender()}
-function closeOv(){$('ov').style.display='none';navSync()}
+function closeOv(){$('ov').style.display='none';navSync()} window.addEventListener('dorf-icons',()=>{if($('ov').style.display==='flex'&&ovTab!=='k')ovRender()});
 for(const b of document.querySelectorAll('#dock [data-nav]'))b.onclick=()=>openOv(lastT[b.dataset.nav]);
 $('ovseg').onclick=e=>{const t=e.target.closest('[data-t]');if(!t)return;ovTab=lastT[ovGroup]=t.dataset.t;$('ovc').scrollTop=0;ovHead();ovRender()};
 $('ovi').onclick=()=>{showIntro=!showIntro;try{localStorage.setItem('kd_intro',showIntro?'1':'0')}catch(e){}ovHead();$('ovc').__h='';ovRender()};
