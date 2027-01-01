@@ -274,7 +274,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <h4 class="mh" id="synch">Ein Dorf auf allen Geräten</h4>
   <div id="sync"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.117</small></div>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.118</small></div>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -3324,7 +3324,13 @@ Object.assign(GOODG,{Stein:merge([P(dod(.075),'#9aa0a5',0,0,0,1.1,.75,.95),P(dod
 const TOOLG={lantern:merge([bx(.012,.012,.12,'#3a3028',0,0,.06),bx(.07,.09,.07,'#2e2620',0,-.04,.14),bx(.05,.06,.05,'#ffd36a',0,-.04,.14)]),halberd:merge([bx(.022,.022,.9,'#6b4a2a',0,0,.1),bx(.012,.1,.1,'#a8b0b6',0,.03,.55),bx(.012,.03,.12,'#a8b0b6',0,0,.62)]),axe:merge([bx(.022,.022,.34,'#7a5230',0,0,.13),bx(.016,.09,.06,'#9aa3aa',0,.03,.28)]),pick:merge([bx(.022,.022,.34,'#7a5230',0,0,.13),bx(.016,.024,.24,'#8c959c',0,.02,.29,1.57,0,0)]),hammer:merge([bx(.02,.02,.2,'#7a5230',0,0,.08),bx(.05,.04,.07,'#8c959c',0,.015,.18)]),
  shovel:merge([bx(.02,.02,.4,'#7a5230',0,0,.16),bx(.09,.012,.1,'#8c959c',0,0,.38)]),rod:merge([bx(.012,.012,.85,'#8a6a44',0,0,.4)]),scythe:merge([bx(.02,.02,.46,'#7a5230',0,0,.2),bx(.26,.008,.035,'#c4c8cc',-.12,0,.42,0,.25,0)])};
 
-function personGeo(s,kid){const sk=s.skin,hr=s.age>=60?(s.age>=70?'#e4e1da':'#b9b5ad'):s.hair,skd=new TH.Color(sk).multiplyScalar(.86).getStyle(),brow=new TH.Color(hr).multiplyScalar(.6).getStyle();
+// 10.118: Figuren-Geometrie wird nach Aussehen zwischengespeichert und geteilt – vorher bekam jede Figur (und jede neu gebaute nach Berufswechsel) eigene Geometrie, die nie freigegeben wurde (Speicher lief bei großen Städten voll)
+const PGC=new Map(),PGR=new Map();function pgRel(p){if(!p||!p.gk)return;for(const k of p.gk){const n=(PGR.get(k)||1)-1;if(n>0){PGR.set(k,n);continue}PGR.delete(k);const g=PGC.get(k);PGC.delete(k);if(g){const o=smC.get(g);if(o){o.dispose();smC.delete(g)}g.dispose()}}p.gk=null}
+function personGeo(s,kid){if(s.look==null)s.look=Math.random();const lk=s.look,lb=lk<.2?0:lk<.35?1:lk<.45?2:lk<.5?3:lk<.55?4:5,a=s.age,ab=a<15?0:a<25?1:a<=28?2:a<60?3:a<70?4:5,kd=kid?1:0,jr=s.job+'/'+(s.role||''),
+ K={head:['h',kd,s.skin,s.hair,s.f?1:0,lb,ab,jr].join('|'),body:['b',kd,s.tun,s.skin,s.f?1:0,lb,ab,jr].join('|'),leg:['l',kd,s.trou,s.skin,jr].join('|'),arm:['a',kd,s.tun,s.skin,s.f?1:0,jr].join('|')};
+ const out={gk:Object.values(K)};let miss=false;for(const p in K){out[p]=PGC.get(K[p]);if(!out[p])miss=true}if(!miss)return out;
+ const g0=personGeo0(s,kid);for(const p in K){if(out[p]){if(g0[p]!==out[p]&&g0[p].dispose)g0[p].dispose()}else{out[p]=g0[p];PGC.set(K[p],g0[p])}}return out}
+function personGeo0(s,kid){const sk=s.skin,hr=s.age>=60?(s.age>=70?'#e4e1da':'#b9b5ad'):s.hair,skd=new TH.Color(sk).multiplyScalar(.86).getStyle(),brow=new TH.Color(hr).multiplyScalar(.6).getStyle();
  const job=s.job,apron=job==='baecker'||job==='muehle'||job==='gasthaus'||job==='metzger'||job==='brauerei'||job==='schmied',apC=job==='schmied'?'#5a3a22':job==='brauerei'?'#7a5a3a':'#fbfaf5';
  if(s.look==null)s.look=Math.random();
  const head=[P(sph(.085,16,12),sk,0,0,0,1,1.02,1),P(sph(.02,8,6),sk,-.084,0,0,.6,1,1),P(sph(.02,8,6),sk,.084,0,0,.6,1,1)];
@@ -3348,16 +3354,16 @@ function personGeo(s,kid){const sk=s.skin,hr=s.age>=60?(s.age>=70?'#e4e1da':'#b9
  const leg=c=>merge([P(cyl(.032,.027,.19,10),c,0,-.095,0),P(cyl(.03,.03,.04,10),s.f?c:'#d8ccb0',0,-.15,0),P(sph(.037,10,8),'#3a2614',0,-.19,.018,1,.62,1.5),bx(.05,.006,.03,'#2a1a10',0,-.205,.02)]);
  const arm=c=>merge([P(sph(.03,8,6),c,0,0,0),P(cyl(.027,.022,.15,10),c,0,-.075,0),P(cyl(.025,.025,.02,10),new TH.Color(c).multiplyScalar(.75).getStyle(),0,-.14,0),P(sph(.029,10,8),sk,0,-.158,0),P(sph(.011,5,4),sk,.022,-.155,.012)]);
  return{head:merge(head),body:merge(body),leg:leg(s.trou),arm:arm(tun)}}
-const hitMat=new TH.MeshBasicMaterial({visible:false}),people=new TH.Group();scene.add(people);
+const hitMat=new TH.MeshBasicMaterial({visible:false}),HITG=new TH.BoxGeometry(.4,.6,.4),people=new TH.Group();scene.add(people);
 let _glT=null;function glowTex(){if(_glT)return _glT;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,240,200,1)');g.addColorStop(.25,'rgba(255,200,110,.6)');g.addColorStop(1,'rgba(255,170,60,0)');x.fillStyle=g;x.fillRect(0,0,64,64);_glT=new TH.CanvasTexture(c);return _glT}
-function mkPerson(s,kid){const g=personGeo(s,kid),root=new TH.Group(),hip=new TH.Group();root.add(hip);
+function mkPerson(s,kid){const g=personGeo(s,kid);for(const k of g.gk)PGR.set(k,(PGR.get(k)||0)+1);const root=new TH.Group(),hip=new TH.Group();root.add(hip);
  const body=mesh(g.body,vc,true,.006);body.position.y=.3;hip.add(body);const head=mesh(g.head,vc,true,0);head.position.y=.5;hip.add(head);const hol=new TH.Mesh(sph(.088,14,10),olMat(.006));hol.scale.set(1.06,1.04,1.02);head.add(hol);
  const mk=(geo,x,y)=>{const p=new TH.Group();p.position.set(x,y,0);const m=mesh(geo,vc,true,.006);p.add(m);hip.add(p);return p};
  const lL=mk(g.leg,-.04,.2),lR=mk(g.leg,.04,.2),aL=mk(g.arm,-.1,.375),aR=mk(g.arm,.1,.375);
- const hit=new TH.Mesh(new TH.BoxGeometry(.4,.6,.4),hitMat);hit.position.y=.3;root.add(hit);hit.userData.s=s;
+ const hit=new TH.Mesh(HITG,hitMat);hit.position.y=.3;root.add(hit);hit.userData.s=s;
  const tool=new TH.Mesh(TOOLG.axe,vc);tool.castShadow=true;tool.position.set(0,-.16,0);tool.visible=false;aR.add(tool);
  const carry=new TH.Mesh(GOODG.Holz,vc);carry.castShadow=true;carry.visible=false;hip.add(carry);
- people.add(root);return{root,hip,body,head,lL,lR,aL,aR,tool,carry,hit,job:pkey(s),ang:0,fl:null}}
+ people.add(root);return{root,hip,body,head,lL,lR,aL,aR,tool,carry,hit,job:pkey(s),ang:0,fl:null,gk:g.gk}}
 const cartOf=s=>s.cart||(s.lkC?(s.carry?{[s.carry]:s.cn||1}:{}):null)||(s.job==='bauhuette'&&s.age>=15?(s.load||(s.carry?{[s.carry]:s.cn||1}:{})):null);
 function mkWagon(big){const c=new TH.Group();c.rotation.order='YXZ';const w='#9a6a38',d='#6b4423',ir='#4a4a4a',L=col=>new TH.MeshLambertMaterial({color:col}),BL=big?.82:.56,BW=big?.36:.32,z0=-(BL/2+.3),m=(par,geo,col,x,y,z,rx,ry,rz)=>{const o=new TH.Mesh(geo,L(col));o.position.set(x,y,z);o.rotation.set(rx||0,ry||0,rz||0);o.castShadow=true;par.add(o);return o};
  const body=new TH.Group();c.add(body);m(body,new TH.BoxGeometry(BW,.025,BL),w,0,.2,z0);
@@ -3652,8 +3658,8 @@ function demoTick(dt){for(let k=DEMO.length-1;k>=0;k--){const d=DEMO[k];d.t+=dt;
 function delB(b){const m=bm.get(b);if(!m)return;if(b.built&&!b.noDemo)demoStart(m.g,m.y,bcx(b),bcy(b));else bG.remove(m.g);if(m.boats)for(const bt of m.boats)bG.remove(bt);if(b.type==='badestelle'||isTB(b))V.terrDirty=true;if(m.plot)bG.remove(m.plot);PLOTD=true;if(m.ss)bG.remove(m.ss);if(m.sc)bG.remove(m.sc,m.pile);if(m.usc)bG.remove(m.usc);bm.delete(b);chips(bcx(b),m.y+.4,bcy(b),'#9a8a6a',24);syncAnimals();decoDirty=true;V.terrDirty=true}
 const pm=new Map();
 function addS(s){pm.set(s,mkPerson(s))}
-function delS(s){const p=pm.get(s);if(!p)return;people.remove(p.root);if(p.wag)p.wag.parent&&p.wag.parent.remove(p.wag);if(p.cart)p.cart.parent&&p.cart.parent.remove(p.cart);if(p.fl)scene.remove(p.fl,p.bob);pm.delete(s)}
-function clear(){for(const d of DEMO)bG.remove(d.g);DEMO.length=0;for(const[,m]of bm){bG.remove(m.g);if(m.plot)bG.remove(m.plot);if(m.ss)bG.remove(m.ss);if(m.sc)bG.remove(m.sc,m.pile);if(m.usc)bG.remove(m.usc)}bm.clear();for(const[,p]of pm){people.remove(p.root);if(p.wag)people.remove(p.wag);if(p.cart)people.remove(p.cart);if(p.fl)scene.remove(p.fl,p.bob)}pm.clear();chick=[];falling.clear();fallG.clear();stumpT.fill(0)}
+function delS(s){const p=pm.get(s);if(!p)return;people.remove(p.root);pgRel(p);if(p.wag)p.wag.parent&&p.wag.parent.remove(p.wag);if(p.cart)p.cart.parent&&p.cart.parent.remove(p.cart);if(p.fl)scene.remove(p.fl,p.bob);pm.delete(s)}
+function clear(){for(const d of DEMO)bG.remove(d.g);DEMO.length=0;for(const[,m]of bm){bG.remove(m.g);if(m.plot)bG.remove(m.plot);if(m.ss)bG.remove(m.ss);if(m.sc)bG.remove(m.sc,m.pile);if(m.usc)bG.remove(m.usc)}bm.clear();for(const[,p]of pm){people.remove(p.root);if(p.wag)people.remove(p.wag);if(p.cart)people.remove(p.cart);if(p.fl)scene.remove(p.fl,p.bob);pgRel(p)}pm.clear();chick=[];falling.clear();fallG.clear();stumpT.fill(0)}
 
 /* ---------- Auswahl, Geist, Reichweite ---------- */
 const selRing=new TH.Mesh(new TH.RingGeometry(1.3,1.42,48),new TH.MeshBasicMaterial({color:0xffd36b,transparent:true,opacity:.9,depthWrite:false}));selRing.rotation.x=-Math.PI/2;selRing.visible=false;scene.add(selRing);
@@ -3756,7 +3762,7 @@ function frame(t,dt){for(const o of OLI)o.visible=!ECO;{const of=cam.d>34;if(of!
  if(!V.tcp&&(t-lastTer>(ECO?6:3)||V.terrDirty)){lastTer=t;V.terrDirty=false;V.tcp={P:tcPrep(),k:0}}if(V.tcp){const cnt=tGeo.attributes.position.count,k1=Math.min(cnt,V.tcp.k+Math.ceil(cnt/(ECO?16:8)));updTerrCol(V.tcp.k,k1,V.tcp.P);V.tcp.k=k1;if(k1>=cnt){tGeo.attributes.color.needsUpdate=true;V.tcp=null}}
  if(waterM&&waterM.material.userData.sh)waterM.material.userData.sh.uniforms.uT.value=t;
  const sd=G.paused?0:dt*G.speed*TS;
- const vr=cam.d*1.2+8;for(const[s,p]of pm){const off=s.inside||Math.abs(s.x/T-cam.tx)>vr||Math.abs(s.y/T-cam.tz)>vr;if(off){if(p.root.parent)p.root.parent.remove(p.root);if(p.wag)p.wag.visible=false;if(p.cart)p.cart.visible=false;continue}if(!p.root.parent)people.add(p.root);p.root.visible=true;const key=pkey(s);if(p.job!==key){people.remove(p.root);for(const w of[p.wag,p.cart])if(w&&w.parent)w.parent.remove(w);if(p.fl)scene.remove(p.fl,p.bob);const np=mkPerson(s);np.ang=p.ang;pm.set(s,np);continue}animPerson(p,s,t,dt)}
+ const vr=cam.d*1.2+8;for(const[s,p]of pm){const off=s.inside||Math.abs(s.x/T-cam.tx)>vr||Math.abs(s.y/T-cam.tz)>vr;if(off){if(p.root.parent)p.root.parent.remove(p.root);if(p.wag)p.wag.visible=false;if(p.cart)p.cart.visible=false;continue}if(!p.root.parent)people.add(p.root);p.root.visible=true;const key=pkey(s);if(p.job!==key){people.remove(p.root);pgRel(p);for(const w of[p.wag,p.cart])if(w&&w.parent)w.parent.remove(w);if(p.fl)scene.remove(p.fl,p.bob);const np=mkPerson(s);np.ang=p.ang;pm.set(s,np);continue}animPerson(p,s,t,dt)}
  smokeT+=sd;const doSmoke=smokeT>.3;if(doSmoke)smokeT=0;
  for(const[b,m]of bm){if(!b.built){cutUpd(b,m);const left=Math.max(0,sum(b.have)-Math.round(b.prog*sum(bCost(b))));if(m.pile.children.length!==left){m.pile.clear();for(let k=0;k<left;k++){const pm2=mesh(pileGeo[b.have.Stein&&k%2?'Stein':'Bretter']);pm2.position.set((k%3)*-.25,Math.floor(k/3)*.11,0);m.pile.add(pm2)}}continue}
   if(b.upg&&!m.usc){m.usc=mesh(scaffoldGeo);m.usc.position.copy(m.g.position);m.usc.rotation.y=RTH[b.r|0];m.usc.scale.set(1.08,1.15,1.08);bG.add(m.usc)}else if(!b.upg&&m.usc){bG.remove(m.usc);m.usc=null}
