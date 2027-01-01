@@ -274,7 +274,7 @@ body.drw #dock{border-radius:0;border-top-color:transparent}
   <div id="pvd" style="display:none;margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:rgba(226,182,100,.1)"><p id="pvt" style="margin:0 0 10px"></p><div class="row"><button class="btn pri" id="pvx">Abbrechen</button><button class="btn" id="pvn">Dörfer tauschen</button></div></div>
   <h4 class="mh" id="synch">Ein Dorf auf allen Geräten</h4>
   <div id="sync"></div>
-  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.102</small></div>
+  <small>Spielstand wird automatisch auf diesem Gerät gespeichert. · Version 10.103</small></div>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -1195,7 +1195,7 @@ const SEAS=['Frühling','Sommer','Herbst','Winter'],season=()=>Math.floor(G.time
 const SEAC=['#bfe3a6','#f0d878','#e8a868','#dfe9f2'];
 function freshG(seed,time,stock){for(const g of GOODS)stock[g]=stock[g]==null?0:Math.max(0,Math.round(+stock[g]||0));G={seed,time,b:[],s:[],nid:1,tut:0,tf:{},hn:[],stock,lres:{},speed:1,paused:false,hungry:false,foodAcc:0,medals:[],wst:null,growT:0,sel:null,place:null,ghost:null,acc:0,happy:55,lastT:time,prio:{},nextImm:3000,tier:1,tradeD:3,st:{births:0,wed:0,cwed:0,bt:time+DAY},goals:[],pride:0,immQ:[],chron:[],warnD:0};for(const g of GOODS){G.lres[g]=0;G.stock[g]=G.stock[g]||0}}
 function newGame(hard){if(W!==96){try{localStorage.removeItem('kleinesdorf1')}catch(e){}noSave=true;location.reload();return}
- const seed=(Math.random()*1e9)|0;V.clear();GATE.clear();freshG(seed,DAY*7.2/24,{Holz:6,Bretter:22,Stein:12,Fisch:20,Brot:8,Beeren:8,Werkzeug:0});
+ const seed=(Math.random()*1e9)|0;V.clear();GATE.clear();freshG(seed,DAY*7.2/24,{Holz:6,Bretter:22,Stein:12,Fisch:20,Beeren:16,Werkzeug:0});
  genWorld(seed);G.mt=pickMt([{x:47,y:48}]);applyMtn(true);G.poi=mkPoi(seed);seen.fill(0);revealAt(48,50,22,true);V.world(seed);mkB('lager',47,48,true,0);const[x,y]=doorPx(lager()),P=()=>[x+(Math.random()-.5)*50,y+10+Math.random()*30];
  for(const[ma,fa,kids]of[[34,36,[14,9,5]],[27,29,[3]]]){const m=mkS(...P(),{f:true,age:ma+Math.random()}),v=mkS(...P(),{f:false,age:fa+Math.random()});m.partner=v;v.partner=m;
   for(const ka of kids)mkS(...P(),{age:ka+Math.random()*.5,mom:m,dad:v,skin:rnd([m.skin,v.skin]),hair:rnd([m.hair,v.hair])})}
